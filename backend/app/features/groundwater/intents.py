@@ -114,8 +114,11 @@ def _comparable_years(ctx: Context, label: str, rows: list, is_unit: bool) -> li
     return [r for r in rows if r.assessed_as == newest]
 
 
-def _group_items(ctx: Context) -> tuple[list[Item], list]:
-    """The talukas or districts inside the named places, and rows left out."""
+def _group_items(ctx: Context, counting: bool = False) -> tuple[list[Item], list]:
+    """The talukas or districts inside the named places, and rows left out.
+
+    A count takes every unit, as the state report does. A ranking does not.
+    """
     rows = ctx.scope_rows(ctx.year)
     if ctx.plan.group_by == "district":
         groups: dict[str, list] = {}
@@ -125,7 +128,12 @@ def _group_items(ctx: Context) -> tuple[list[Item], list]:
             Item(n, ctx.say("district_name", name=n), g, False)
             for n, g in groups.items()
         ], []
-    kept, out = ctx.same_kind(rows)
+    if counting:
+        if len({r.assessed_as for r in rows}) > 1:
+            ctx.warn("mixed_count")
+        kept, out = rows, []
+    else:
+        kept, out = ctx.same_kind(rows)
     return [Item(r.unit_name, r.unit_name, [r], True) for r in kept], out
 
 
@@ -151,12 +159,12 @@ def _ordered(ctx: Context, items: list[Item], metric: str) -> list[Item]:
 
 
 def rank(ctx: Context) -> Result:
-    items, out = _group_items(ctx)
+    items, _ = _group_items(ctx, counting=bool(ctx.plan.category))
     if not items:
         return ctx.no_data()
     ctx.use(items)
     if ctx.plan.category:
-        return _in_category(ctx, items, out, table=False)
+        return _in_category(ctx, items, table=False)
     unranked = [i.label for i in items if value_of(i, ctx.metric) is None]
     if unranked:
         ctx.warn("not_ranked", names=", ".join(unranked))
@@ -184,14 +192,11 @@ def rank(ctx: Context) -> Result:
     return ctx.answer(text, drawn)
 
 
-def _in_category(ctx: Context, items: list[Item], out: list, table: bool) -> Result:
+def _in_category(ctx: Context, items: list[Item], table: bool) -> Result:
     """The count of one category and the list behind it."""
     wanted = ctx.plan.category
     found = [i for i in items if category_for(i) == wanted]
     found = _ordered(ctx, found, "stage_pct")
-    if out:
-        left = sum(r.category == wanted for r in out)
-        ctx.warn("left_out_in_category", count=left, category=ctx.say(wanted))
     shown = _cut(ctx, found)
     figures = [value_of(i, "stage_pct") for i in shown]
     listed = ", ".join(
@@ -218,12 +223,12 @@ def _in_category(ctx: Context, items: list[Item], out: list, table: bool) -> Res
 
 
 def category_count(ctx: Context) -> Result:
-    items, out = _group_items(ctx)
+    items, _ = _group_items(ctx, counting=True)
     if not items:
         return ctx.no_data()
     ctx.use(items)
     if ctx.plan.category:
-        return _in_category(ctx, items, out, table=True)
+        return _in_category(ctx, items, table=True)
     categories = [category_for(i) for i in items]
     present = [c for c in (*CATEGORIES, None) if c in categories]
     names = [ctx.say(c or "not_given") for c in present]

@@ -109,14 +109,15 @@ def test_count_gives_number_and_list(conn: Connection) -> None:
     )
     assert result.chart["kind"] == "table"
     assert set(column(result, 0)) == {"over_exploited"}
-    assert f"{len(result.chart['x'])} of 356 talukas" in result.text
-    assert any("urban" in w for w in result.warnings)
+    assert f"{len(result.chart['x'])} of 359 talukas" in result.text
+    assert any("different ways" in w for w in result.warnings)
 
 
 def test_count_of_every_category(conn: Connection) -> None:
     result = execute(plan("category_count", MH, years=[2024]), conn)
     assert result.chart["kind"] == "bar"
-    assert sum(column(result, 0)) == 353
+    # The 2024 report: safe 302, semi critical 41, critical 7, over 8, saline 1.
+    assert column(result, 0) == [302, 41, 7, 8, 1]
 
 
 def test_compare_two_districts(conn: Connection) -> None:

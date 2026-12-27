@@ -117,6 +117,7 @@ Times are ISO 8601 text in SQLite.
 }
 ```
 - `action`: `query`, `clarify`, `refuse`. A place or year we do not hold is refused
+- A category count takes every unit, as the state report does, with a note. Ranking and comparing keep units with different `assessed_as` apart
 - `group_by`: `district`, `unit` or null. What a rank or list is made of. `category`: the category asked for, or null
 - Place `level`: `state`, `district`, `unit` (a unit also names its `district`). `years`: null means the latest year, and the answer says which
 - `intent`: `value`, `compare`, `trend`, `rank`, `category_count`, `sector_split`, `profile`, `timeseries`, `float_map`, `coverage`, `side_by_side`, `category_change`

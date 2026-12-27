@@ -159,10 +159,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "{names}: तुलना में शामिल नहीं, क्योंकि आकलन इकाई {kinds} है, {kept} नहीं।",
         "{names}: तुलनेत घेतलेले नाही, कारण मूल्यांकन एकक {kinds} आहे, {kept} नाही.",
     ),
-    "left_out_in_category": _t(
-        "Of those left out, {count} are {category}.",
-        "छोड़े गए में से {count} {category} हैं।",
-        "वगळलेल्यांपैकी {count} {category} आहेत.",
+    "mixed_count": _t(
+        "Counts include units assessed in different ways, as the state report does.",
+        "गिनती में अलग-अलग तरीके से आँकी गई इकाइयाँ शामिल हैं, राज्य रिपोर्ट की तरह।",
+        "मोजणीत वेगवेगळ्या पद्धतीने मूल्यांकन केलेली एकके आहेत, राज्य अहवालाप्रमाणे.",
     ),
     "years_left_out": _t(
         "{place}: {years} not compared, because it was assessed on a different unit.",
