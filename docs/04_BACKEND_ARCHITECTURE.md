@@ -49,7 +49,7 @@ SELECT u.district,
        100.0 * SUM(g.extract_total_ham) / NULLIF(SUM(g.extractable_ham), 0) AS stage_pct,
        COUNT(*) AS units
 FROM gw_assessment g JOIN unit u ON u.unit_id = g.unit_id
-WHERE u.state = :state AND g.year_label = :year
+WHERE u.state = :state AND g.assessment_year = :year
   AND g.extractable_ham > 0 AND g.extract_total_ham IS NOT NULL
 GROUP BY u.district
 ORDER BY stage_pct DESC
@@ -75,16 +75,16 @@ def fill(text: str, slots: dict[str, str]) -> str | None:
 
 ## 5a. Category change query
 ```sql
-SELECT u.district, u.block,
+SELECT u.district, u.unit_name,
        a.category AS from_category, b.category AS to_category,
        a.stage_pct AS from_stage, b.stage_pct AS to_stage
 FROM gw_assessment a
-JOIN gw_assessment b ON b.unit_id = a.unit_id AND b.year_label = :year_to
+JOIN gw_assessment b ON b.unit_id = a.unit_id AND b.assessment_year = :year_to
 JOIN unit u ON u.unit_id = a.unit_id
-WHERE u.state = :state AND a.year_label = :year_from
+WHERE u.state = :state AND a.assessment_year = :year_from
   AND a.assessed_as = b.assessed_as
   AND a.category <> b.category
-ORDER BY u.district, u.block
+ORDER BY u.district, u.unit_name
 LIMIT :limit;
 ```
 Also report how many units were left out (present in only one year, no category, or different `assessed_as`). A change can come from method or boundary revisions, so say "category changed", not "water improved".

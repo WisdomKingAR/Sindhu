@@ -11,6 +11,13 @@ Updated 27 Dec 2026.
 | Name | Sindhu |
 | Dropped | Hormuz / Pakistan angle; "our model finds new research results" |
 
+## Decided 27 Dec
+- **Go** on PS38, Maharashtra first. The ten-row hand check matched (read from the page images by an AI assistant).
+- AI coding tools: allowed. Hosted LLM APIs and internet at the finale: allowed. (Reported by the team.)
+- Reusing the Round 1 prototype at the finale: we think **not** allowed. Not confirmed.
+- Round 1 text: en, hi, mr. Beta languages, LLM narrator, map and follow-ups are left for later.
+- The planner is built and scored before the executor.
+
 ## Strongest argument against this direction
 - Both halves have been built before. INGRES chatbot was SIH 2025 PS 25066 (an unofficial tracker shows 80 submissions) and ARGO chat projects exist on GitHub, some with multilingual answers and source tracing.
 - "Unified" is mostly one screen: inland groundwater and offshore floats have no link we can show.

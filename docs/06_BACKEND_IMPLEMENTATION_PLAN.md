@@ -3,6 +3,8 @@
 Team: 4 people, 3-4 hours a day each until 4 January, mostly working with an AI assistant. Everyone must be able to explain the code they submit. Dates are targets, not measured estimates.
 
 ## Part A — Round 1 (28 Dec to 2 Jan)
+**Changed 27 Dec:** tables are loaded from `data/tables/`, and the planner is built and scored before the executor. Steps run back to back; the dates below are not followed, except the 2 January submission.
+
 | Date | Work | Done when |
 |---|---|---|
 | 28 Dec | Get Maharashtra tables (INGRES export, or state/national report PDF). Find the unit type for each year. Ask organisers the questions in 01 §7. Write the 15 core test questions in three languages and the 12 extra rows (12) | Files saved with source URL and date |

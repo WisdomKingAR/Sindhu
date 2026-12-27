@@ -11,13 +11,15 @@
 ## Slides
 | # | Title | Content |
 |---|---|---|
-| 1 | Cover | Sindhu, PS38, team VAST |
-| 2 | Team | Aaryan, Tejas (leader), Shreya, Vaidehi |
-| 3 | The problem | Data is public but hard to ask. One named user and one example question. INGRES and ARGO in one line each |
-| 4 | Solution | One chat for both, western coast, source on every answer, one screenshot |
-| 5 | How it works | Flow from 03 (question -> plan -> fixed query -> chart); stack; "the model never types a number" |
-| 6 | What is different, and limits | Per-language test counts including failures and refusals; category change view; Konkani. Limits from below. Use the line under "What we can say" only after the test is run |
-| 7 | Prototype | Screenshot, link or recording, next steps to 21 January |
+| 1 | Cover | Sindhu, PS38 number and title, team VAST, short abstract |
+| 2 | Team | Aaryan, Tejas (leader), Shreya, Vaidehi, with year of study |
+| 3 | Problem and solution | Three cards, one user and question, flow, screenshot |
+| 4 | Technical approach | Question, plan, validate, fixed query, fill and cite; stack logos |
+| 5 | What is different | Comparison from the papers we read. Use the line under "What we can say" only after the test is run |
+| 6 | Results | Correct plans per language with failures, category counts, change view, ocean profile |
+| 7 | Feasibility, limits, prototype | Risks, limits, next steps, recording link, references |
+
+Design: colours and fonts from the organisers' template (red E82828, cream F5F0E8, brown 463030; Oswald headings, Courier New labels). Layout ideas from the reference deck in `event/`, never its text or figures. Every number traces to a test, table or paper.
 
 ## What we can say (only with our own results beside it)
 "In the three IEEE Argo chat papers we read, we found no clearly defined count of correct answers on a stated set of questions. We report one per language, with failures and refusals."

@@ -71,8 +71,8 @@ The rules already published: at most 7 slides, software only, open or simulated 
 3. May the prototype built for Round 1 be reused at the finale?
 
 ## 8. Demo script (3 minutes)
-1. "Which talukas in Nashik district are over-exploited?"
-2. "आणि पुणे?"
+1. "Which talukas in Jalgaon district are over-exploited?"
+2. "आणि अमरावती?" (only if follow-ups are built)
 3. Open "Show the query".
 4. "Which talukas in Maharashtra changed category between the last two assessments?"
 5. "Salinity with depth in the Arabian Sea over the last 3 months"

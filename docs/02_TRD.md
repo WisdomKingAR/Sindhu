@@ -38,21 +38,25 @@ CREATE TABLE source (
 );
 CREATE TABLE unit (
   unit_id TEXT PRIMARY KEY, state TEXT NOT NULL, district TEXT NOT NULL,
-  block TEXT, unit_type TEXT, lat REAL, lon REAL
+  unit_name TEXT NOT NULL,  -- taluka or block
+  unit_type TEXT, lat REAL, lon REAL
 );
 CREATE TABLE place_alias (
   alias TEXT NOT NULL, lang TEXT NOT NULL, level TEXT NOT NULL,
-  state TEXT NOT NULL, canonical TEXT NOT NULL,
-  PRIMARY KEY (alias, level, state, canonical)
+  state TEXT NOT NULL,
+  district TEXT NOT NULL,  -- separates repeated taluka names
+  canonical TEXT NOT NULL,
+  PRIMARY KEY (alias, level, state, district, canonical)
 );
 CREATE TABLE gw_assessment (
-  unit_id TEXT NOT NULL REFERENCES unit(unit_id), year_label TEXT NOT NULL,
+  unit_id TEXT NOT NULL REFERENCES unit(unit_id),
+  assessment_year INTEGER NOT NULL,  -- the report's 'as on' year
   recharge_ham REAL, extractable_ham REAL,
   extract_irrigation_ham REAL, extract_domestic_ham REAL,
   extract_industrial_ham REAL, extract_total_ham REAL,
   assessed_as TEXT,  -- unit the report computed on, e.g. watershed or taluka
   stage_pct REAL, category TEXT, source_id TEXT REFERENCES source(source_id),
-  PRIMARY KEY (unit_id, year_label)
+  PRIMARY KEY (unit_id, assessment_year)
 );
 CREATE TABLE argo_profile (
   profile_id TEXT PRIMARY KEY, wmo TEXT NOT NULL, cycle INTEGER,
@@ -65,10 +69,12 @@ CREATE TABLE argo_level (
   PRIMARY KEY (profile_id, pres_dbar)
 );
 CREATE INDEX ix_unit_place ON unit(state, district);
-CREATE INDEX ix_gw_year ON gw_assessment(year_label);
+CREATE INDEX ix_gw_year ON gw_assessment(assessment_year);
 CREATE INDEX ix_argo_basin_time ON argo_profile(basin, time);
 ```
 Times are ISO 8601 text in SQLite.
+
+`unit.district` uses the 2025 district names. `unit_id` looks like `mh|ahilyanagar|karjat`. A bare name that is both a district and a taluka means the district, and the answer says so. A taluka name in two districts asks which one. `recharge_ham` is empty for Maharashtra 2023 and stays empty.
 
 ## 5. Query plan (contract between LLM and code)
 ```json
@@ -80,7 +86,7 @@ Times are ISO 8601 text in SQLite.
   "metric": "stage_pct",
   "places": [{"level": "district", "name": "Nashik", "state": "Maharashtra"}],
   "basin": null,
-  "years": ["2023-2024", "2024-2025"],
+  "years": [2024, 2025],
   "date_from": null,
   "date_to": null,
   "category": null,
@@ -134,7 +140,7 @@ Errors: `{"error": {"code": "string", "message": "string"}}` with `VALIDATION_ER
 | Units | ham at taluka/block level; 1 bcm = 100,000 ham |
 | Assessment unit | Karnataka, Gujarat (taluka or urban area) and Goa report by taluka. Maharashtra assesses by watershed and apportions to talukas, in both 2023 and 2024. Kerala reports by block |
 | Category change | Compare only rows with the same `assessed_as`. If it differs, show both values and say they are not directly comparable |
-| Year labels | Store exactly as the portal shows; never merge by guesswork |
+| Years | Store the assessment year from the report title (2023, 2024, 2025) and show it as "2024 assessment". Never convert it to a range |
 | Boundaries | Units are redrawn between years: warn on trends |
 | ARGO mode | A and D use `*_ADJUSTED`; R uses raw |
 | ARGO QC | Keep flags 1 and 2 only |
