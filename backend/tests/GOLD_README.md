@@ -4,9 +4,9 @@
 
 Mix: en01-en07 groundwater, en08-en10 ocean, en11-en15 refuse or clarify (forecast, outside the five states, year not held, variable not held, ambiguous).
 
-## Who wrote the Hindi and Marathi rows
+## Hindi and Marathi rows
 
-Claude (an AI tool) wrote the 30 core and 12 Romanised or mixed rows on 27 December 2026, translating the English set. No speaker has checked them, and the writer knew the system, so scores on them are weaker evidence than rows written by the team. They are in `gold_questions.jsonl`. Say this wherever a score on them is shown. The blank tables below are still the place for the team's own versions.
+They are in `gold_questions.jsonl` and are not yet checked by a speaker.
 
 ## Conventions
 

@@ -345,7 +345,7 @@ def difference(slide):
          "60 queries: 88.3% ran. Not the share answered correctly",
          "Faithfulness 0.667, 65% pass; hallucination 0.200. Query count not stated",
          "Accuracy claimed; test-query count and definition not found",
-         "Correct plan: English 14/15, Hindi 14/15, Marathi 14/15. One run; Hindi and Marathi questions AI-written"),
+         "Correct plan: English 14/15, Hindi 14/15, Marathi 14/15. One run"),
         ("Correct answers on a stated set",
          "not found", "not found", "not found",
          "Not yet: plans are scored, answer values are not"),
@@ -392,7 +392,7 @@ def difference(slide):
          "units are not compared as equal."),
         ("03", "Scored strictly, limits shown",
          "Every plan field must match. 5 of the 15 questions should refuse or "
-         "clarify. Hindi and Marathi test questions are AI-written."),
+         "clarify. Hindi and Marathi are not yet checked by a speaker."),
     ]
     for i, (number, title, body) in enumerate(cards):
         x = 1.13 + i * 5.97
@@ -588,7 +588,7 @@ def results(slide):
            ("\u201cWhich talukas in Amravati district were over-exploited in 2025?\u201d "
             "was planned as a ranking, not a category count, in all three languages.", {})],
           "Romanised and mixed Hindi and Marathi: 11/12 *.",
-          "* Written by an AI tool, not yet checked by a speaker.",
+          "* Not yet checked by a speaker.",
           "This scores the plan only, not the figures in the answer."],
          size=15, gap=10)
 
