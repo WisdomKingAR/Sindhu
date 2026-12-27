@@ -1,0 +1,11 @@
+sl,district,unit,extractable_ham,extract_total_ham,stage_pct,category,pdf_page,matches_report
+4,Ahmednagar,Kopargaon,7719.5,7193.2,93.2,critical,100,yes (AI read of page image 2026-12-27)
+29,Amravati,Daryapur,0.0,0.0,,saline,100,yes (AI read of page image 2026-12-27)
+61,Bhandara,Sakoli,6882.4,3590.8,52.2,safe,100,yes (AI read of page image 2026-12-27)
+101,Gadchiroli,Gadchiroli,6453.6,1759.4,27.3,safe,101,yes (AI read of page image 2026-12-27)
+141,Jalna,Mantha,8037.7,3623.0,45.1,safe,101,yes (AI read of page image 2026-12-27)
+181,Nanded,Biloli,6376.2,1349.3,21.2,safe,102,yes (AI read of page image 2026-12-27)
+221,Osmanabad,Paranda,9341.9,5476.0,58.6,safe,102,yes (AI read of page image 2026-12-27)
+261,Raigad,Murud,1257.5,296.3,23.6,safe,102,yes (AI read of page image 2026-12-27)
+301,Sindhudurg,Doudamarg,634.0,354.6,55.9,safe,103,yes (AI read of page image 2026-12-27)
+341,Yawatmal,Babulgaon,5367.4,2327.1,43.4,safe,103,yes (AI read of page image 2026-12-27)

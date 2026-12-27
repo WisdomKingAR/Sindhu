@@ -1,0 +1,19 @@
+.env
+.venv/
+node_modules/
+__pycache__/
+*.db
+data/reports/
+papers/
+search_exports/
+data/blockwise_lists/
+earlier_drafts/
+event/
+data/ocean/*.csv
+data/ocean/*.parquet
+.pytest_cache/
+.ruff_cache/
+# locally installed agent skills, third party, never committed
+.agents/
+.claude/
+skills-lock.json

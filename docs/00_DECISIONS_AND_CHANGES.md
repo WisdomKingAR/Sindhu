@@ -1,0 +1,60 @@
+# 00 — Decisions, Risks and Changes
+
+Updated 27 Dec 2026.
+
+## Decisions
+| Decision | Detail |
+|---|---|
+| Problem statement | PS38, conditionally: open to a better case. Go / no-go on the night of 29 Dec, fallback PS31 |
+| Area | Maharashtra, Goa, Karnataka, Gujarat, Kerala (confirmed 27 Dec). Arabian Sea Argo |
+| Languages | Design for 7, show measured results for en, hi, mr. No speaker for gu, kn, kok, ml: follow the worst-case plan |
+| Name | Sindhu |
+| Dropped | Hormuz / Pakistan angle; "our model finds new research results" |
+
+## Strongest argument against this direction
+- Both halves have been built before. INGRES chatbot was SIH 2025 PS 25066 (an unofficial tracker shows 80 submissions) and ARGO chat projects exist on GitHub, some with multilingual answers and source tracing.
+- "Unified" is mostly one screen: inland groundwater and offshore floats have no link we can show.
+- The data is the risk: no documented API, PDF extraction, unit types that differ.
+- PS31 would reuse CivicFix and be safer to finish.
+
+## Case for it
+- Clear users and a real access problem, with public data and software only.
+- The team has the skills (pandas, SQL, FastAPI, React, PDF tables, Hindi and Marathi).
+- A measured, honest test and a west-coast focus are things we can defend in front of judges.
+
+## Differentiators we can try to earn
+One assistant for both datasets; western focus; accuracy and refusal counts per language; view of units that changed category; Konkani. None of these is proven until built. The design itself is not new (RELATED_WORK.md). We are not adding a separate refusal classifier or a transliteration step for Round 1: the test set measures refusals and Romanised input first.
+
+## What changed from the first draft
+| Change | Why |
+|---|---|
+| West-coast scope and 7 languages | Team decision |
+| New `category_change` intent, `assessed_as` column | A view worth showing, and unit types are not uniform |
+| Narrator uses placeholders | The old guard checked that a number existed, not that it belonged to that place; a minus sign was also ignored |
+| Digit translation table removed | Python already reads other Indian scripts' digits |
+| Test values are per state | National totals cannot match a five-state load |
+| Held-out test set, counts per language | Prompt examples must not leak into the score |
+| Dated plan replaces the 24-hour plan | Real dates: deck 2 Jan, finale 21 Jan |
+| Wider ARGO box (60-77 E, 6-24 N) | Cover the Kerala to Gujarat coast |
+| Map tiles allowed in CSP, map kept regional | Tiles would be blocked; national borders are sensitive |
+| Evaluation and deck docs added | The deck is the next deadline and had no document |
+
+## Not verified
+- INGRES portal: did not load for us on 27 Dec (DNS error). We use the report PDFs.
+- Maharashtra, Karnataka, Gujarat and Goa taluka tables are extracted and match report totals. The team's 10-taluka hand check is pending (due 29 Dec).
+- Kerala 2024 (152 blocks, unit is block) and Maharashtra 2025 (359) extracted 27 Dec. Category counts for all five states match the CGWB block-wise lists. Ocean data still not downloaded.
+- Gemini quality in Gujarati, Kannada, Konkani, Malayalam.
+- argopy snippet and all code here: written, not run against live data.
+
+## Worst case: gu, kn, kok, ml have no speaker
+| What can go wrong | What we do |
+|---|---|
+| The question is misunderstood | Machine-translated check (12). Under 8 of 10 correct plans: remove that language from the menu |
+| The answer sentence is wrong or odd | Always show the English template sentence beside it, labelled "not checked by a speaker". Numbers come from code in both |
+| Konkani is read as Marathi or Hindi (shared script) | The chosen menu language wins over detection |
+| It breaks on the day | `BETA_LANGUAGES` in `.env` switches each one off without a code change |
+| A judge who speaks it finds an error | Say it is unchecked before they try it. Claim measured results for en, hi, mr only |
+| We are told four beta languages look like padding | Drop them from the menu and list them as next steps |
+
+## Open
+No team questions open. Organiser questions are in 01 section 7.

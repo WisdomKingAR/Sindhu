@@ -1,0 +1,151 @@
+# 02 — Technical Requirements (TRD)
+
+## 1. Core rule
+**The LLM never produces a number.** It turns a question into a query plan and may word a sentence with placeholders such as `{v1}`. Code fills every number, place and category, and produces charts and citations.
+
+## 2. Stack
+| Layer | Choice |
+|---|---|
+| Frontend | React + Vite + Tailwind CSS |
+| Charts / map | react-plotly.js, react-leaflet |
+| Backend | Python 3.12+, FastAPI, Pydantic |
+| Database | SQLite (local) -> Supabase Postgres (later), via SQLAlchemy |
+| Name matching | rapidfuzz |
+| Ocean ingest | argopy, xarray, pandas |
+| Groundwater ingest | pandas, openpyxl, pdfplumber |
+| LLM | Gemini API through one `llm.py`; model set by `GEMINI_MODEL` |
+| Voice (optional) | Sarvam AI |
+
+Check the current model name and rate limits in Google AI Studio before building. Free-tier prompts may be used to improve Google products.
+
+## 3. Non-functional requirements
+| Area | Requirement |
+|---|---|
+| Latency | Median under 6 s; cached under 1 s |
+| Availability | Works on one laptop; LLM outage gives cached or template answers |
+| Accuracy | Stage % is recomputed from sums, never averaged |
+| Security | See 09_SECURITY_STANDARD_PROMPT.md |
+| Portability | Same SQL runs on SQLite and Postgres |
+| Accessibility | Keyboard usable; categories shown with text, not colour alone |
+
+The planner needs the LLM, so offline mode only answers cached questions.
+
+## 4. Data model (SQLite; also valid on Postgres)
+```sql
+CREATE TABLE source (
+  source_id TEXT PRIMARY KEY, title TEXT NOT NULL, url TEXT NOT NULL,
+  retrieved_on TEXT NOT NULL, note TEXT
+);
+CREATE TABLE unit (
+  unit_id TEXT PRIMARY KEY, state TEXT NOT NULL, district TEXT NOT NULL,
+  block TEXT, unit_type TEXT, lat REAL, lon REAL
+);
+CREATE TABLE place_alias (
+  alias TEXT NOT NULL, lang TEXT NOT NULL, level TEXT NOT NULL,
+  state TEXT NOT NULL, canonical TEXT NOT NULL,
+  PRIMARY KEY (alias, level, state, canonical)
+);
+CREATE TABLE gw_assessment (
+  unit_id TEXT NOT NULL REFERENCES unit(unit_id), year_label TEXT NOT NULL,
+  recharge_ham REAL, extractable_ham REAL,
+  extract_irrigation_ham REAL, extract_domestic_ham REAL,
+  extract_industrial_ham REAL, extract_total_ham REAL,
+  assessed_as TEXT,  -- unit the report computed on, e.g. watershed or taluka
+  stage_pct REAL, category TEXT, source_id TEXT REFERENCES source(source_id),
+  PRIMARY KEY (unit_id, year_label)
+);
+CREATE TABLE argo_profile (
+  profile_id TEXT PRIMARY KEY, wmo TEXT NOT NULL, cycle INTEGER,
+  time TEXT NOT NULL, lat REAL, lon REAL, basin TEXT NOT NULL,
+  data_mode TEXT, source_id TEXT REFERENCES source(source_id)
+);
+CREATE TABLE argo_level (
+  profile_id TEXT NOT NULL REFERENCES argo_profile(profile_id),
+  pres_dbar REAL NOT NULL, temp_c REAL, psal REAL,
+  PRIMARY KEY (profile_id, pres_dbar)
+);
+CREATE INDEX ix_unit_place ON unit(state, district);
+CREATE INDEX ix_gw_year ON gw_assessment(year_label);
+CREATE INDEX ix_argo_basin_time ON argo_profile(basin, time);
+```
+Times are ISO 8601 text in SQLite.
+
+## 5. Query plan (contract between LLM and code)
+```json
+{
+  "action": "query",
+  "language": "en",
+  "domain": "groundwater",
+  "intent": "trend",
+  "metric": "stage_pct",
+  "places": [{"level": "district", "name": "Nashik", "state": "Maharashtra"}],
+  "basin": null,
+  "years": ["2023-2024", "2024-2025"],
+  "date_from": null,
+  "date_to": null,
+  "category": null,
+  "limit": 20,
+  "message": null
+}
+```
+- `action`: `query`, `clarify`, `refuse`
+- `intent`: `value`, `compare`, `trend`, `rank`, `category_count`, `sector_split`, `profile`, `timeseries`, `float_map`, `coverage`, `side_by_side`, `category_change`
+- `language`: `en`, `hi`, `mr`, `gu`, `kn`, `kok`, `ml`. The planner detects it; a chosen toggle overrides it
+- `metric`: `stage_pct`, `extract_total_ham`, `recharge_ham`, `extractable_ham`, `temp_c`, `psal`
+
+## 6. API
+| Method | Path | Purpose |
+|---|---|---|
+| POST | /api/chat | Ask a question |
+| GET | /api/catalog | Available states, years, basins, date range |
+| GET | /api/export.csv?query_id= | Rows behind a chart |
+| GET | /health | Status |
+
+Request
+```json
+{"session_id": "uuid", "message": "Is groundwater in Nashik safe?", "language": "auto"}
+```
+`message`: 1-500 characters. `language`: `auto`, `en`, `hi`, `mr`, `gu`, `kn`, `kok`, `ml`.
+
+Response
+```json
+{
+  "type": "answer",
+  "language": "en",
+  "text": "string",
+  "chart": {"kind": "bar", "x": [], "series": [{"name": "string", "y": []}],
+            "x_label": "string", "y_label": "string", "invert_y": false, "thresholds": []},
+  "map": {"points": [{"lat": 0, "lon": 0, "label": "string", "category": null}]},
+  "sources": [{"title": "string", "url": "string", "period": "string", "retrieved_on": "string"}],
+  "query": {"id": "string", "plan": {}, "sql": "string", "row_count": 0},
+  "warnings": [],
+  "suggestions": []
+}
+```
+`type` is `answer`, `clarify` or `refuse`. `chart`, `map`, `query` may be null. Chart kinds: `stat`, `bar`, `hbar`, `line`, `stacked`, `profile`, `table`. For `profile`, x is the measured value, `y` is pressure and `invert_y` is true.
+
+Errors: `{"error": {"code": "string", "message": "string"}}` with `VALIDATION_ERROR` (422), `RATE_LIMITED` (429), `LLM_UNAVAILABLE` (503), `NOT_FOUND` (404), `INTERNAL_ERROR` (500).
+
+## 7. Domain rules
+| Rule | Detail |
+|---|---|
+| Categories | Safe <=70; Semi-critical >70-90; Critical >90-100; Over-exploited >100 |
+| Saline units | May have no stage value: show "not computed" |
+| Units | ham at taluka/block level; 1 bcm = 100,000 ham |
+| Assessment unit | Karnataka, Gujarat (taluka or urban area) and Goa report by taluka. Maharashtra assesses by watershed and apportions to talukas, in both 2023 and 2024. Kerala reports by block |
+| Category change | Compare only rows with the same `assessed_as`. If it differs, show both values and say they are not directly comparable |
+| Year labels | Store exactly as the portal shows; never merge by guesswork |
+| Boundaries | Units are redrawn between years: warn on trends |
+| ARGO mode | A and D use `*_ADJUSTED`; R uses raw |
+| ARGO QC | Keep flags 1 and 2 only |
+| ARGO coverage | Floats are offshore. Never present a profile as coastal water, and never suggest it explains groundwater |
+| Pressure | Decibars, close to but not equal to metres |
+| Averages | Interpolate to standard levels first; show profile count |
+
+### Beta languages
+`BETA_LANGUAGES` (env, default `gu,kn,kok,ml`) lists the unchecked languages that are switched on. For these, `text` holds the local sentence followed by the English template sentence, and `warnings` says it is not checked by a speaker. A language not listed is answered in English with a warning. `GET /api/catalog` returns the list so the menu matches.
+
+## 8. Test values
+Check loaded rows against the **state** report for the same year, not national totals: we load only five states. Hand-check 10 random talukas and each state total.
+
+National figures (2025 compilation) for context only: recharge 448.52 bcm; extractable 407.75; extraction 247.22; stage 60.63%; 6,762 units, 730 over-exploited. Source: https://cgwb.gov.in/GWRA/GWRA_2025.pdf
