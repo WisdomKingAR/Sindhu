@@ -9,6 +9,7 @@ from app.core import models
 from app.core.db import public_settings
 from app.core.ratelimit import SlidingWindow
 from app.features.chat.errors import ApiError
+from app.features.planner.words import spoken_years
 from app.features.voice.audio import MAX_SECONDS, BadAudio, is_silent, read_wav
 from app.features.voice.recognizer import (
     BETA_LANGUAGES,
@@ -82,7 +83,9 @@ def transcribe(
     except BadAudio as error:
         raise ApiError("VALIDATION_ERROR", str(error)) from None
     try:
-        text = "" if is_silent(pcm) else recognizer.transcribe(pcm, language)
+        text = (
+            "" if is_silent(pcm) else spoken_years(recognizer.transcribe(pcm, language))
+        )
     except Unavailable:
         raise ApiError("VOICE_UNAVAILABLE", NOT_AVAILABLE) from None
     response.headers["Cache-Control"] = "no-store"

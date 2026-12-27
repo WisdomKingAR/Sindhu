@@ -23,6 +23,7 @@ from app.features.planner.decision import Decide, draft_plan
 from app.features.planner.messages import say
 from app.features.planner.prompt import HELD_YEARS, OCEAN_YEARS, SYSTEM
 from app.features.planner.result import PlanResult, stop, suggestions_for
+from app.features.planner.words import spoken_years
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,7 @@ def make_plan(
     setting does. `asked` is set when we just asked which place `previous` means, and
     then a reply that is only a place needs no model.
     """
+    question = spoken_years(question)
     chosen = None if language == "auto" else language
     if previous and asked is not None:
         plan = _fill_place(question, index, previous, asked)

@@ -102,6 +102,34 @@ SCRIPTS = {
 }
 
 
+# Speech to text writes a year as words ("दो हज़ार पच्चीस"). Entry n is the word for n + 1.
+_HINDI = (
+    "एक दो तीन चार पांच|पाँच छह|छः सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह|पन्द्रह सोलह सत्रह अठारह "
+    "उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस"
+)
+_MARATHI = (
+    "एक दोन तीन चार पाच सहा सात आठ नऊ दहा अकरा बारा तेरा चौदा पंधरा सोळा सतरा अठरा "
+    "एकोणीस वीस एकवीस बावीस तेवीस चोवीस पंचवीस सव्वीस सत्तावीस अठ्ठावीस एकोणतीस तीस"
+)
+SPOKEN_NUMBERS = {
+    spelling: number
+    for words in (_HINDI, _MARATHI)
+    for number, word in enumerate(words.split(), 1)
+    for spelling in word.split("|")
+}
+SPOKEN_YEAR = re.compile(
+    r"(?:दो|दोन)\s+(?:हज\u093c?ार|ह\u095bार)\s+("
+    + "|".join(sorted(SPOKEN_NUMBERS, key=len, reverse=True))
+    # The word must end here (Marathi may glue "मध्ये" on), and "पाँच सौ" is not a year.
+    + r")(?=मध्ये|च्या|साली|(?![\u0900-\u0963]))(?!\s+(?:सौ|शे))"
+)
+
+
+def spoken_years(text: str) -> str:
+    """The same text with a year said in Hindi or Marathi words written in digits."""
+    return SPOKEN_YEAR.sub(lambda said: str(2000 + SPOKEN_NUMBERS[said.group(1)]), text)
+
+
 def script_language(question: str) -> str | None:
     """A language that has a script of its own. Devanagari and Latin are shared."""
     return next((lang for lang, s in SCRIPTS.items() if s.search(question)), None)
