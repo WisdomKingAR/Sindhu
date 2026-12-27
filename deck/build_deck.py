@@ -345,7 +345,7 @@ def difference(slide):
          "60 queries: 88.3% ran. Not the share answered correctly",
          "Faithfulness 0.667, 65% pass; hallucination 0.200. Query count not stated",
          "Accuracy claimed; test-query count and definition not found",
-         "14 of 15 English questions gave the correct plan. One run"),
+         "Correct plan: English 14/15, Hindi 14/15, Marathi 14/15. One run; Hindi and Marathi questions AI-written"),
         ("Correct answers on a stated set",
          "not found", "not found", "not found",
          "Not yet: plans are scored, answer values are not"),
@@ -392,7 +392,7 @@ def difference(slide):
          "units are not compared as equal."),
         ("03", "Scored strictly, limits shown",
          "Every plan field must match. 5 of the 15 questions should refuse or "
-         "clarify. Hindi and Marathi are not measured."),
+         "clarify. Hindi and Marathi test questions are AI-written."),
     ]
     for i, (number, title, body) in enumerate(cards):
         x = 1.13 + i * 5.97
@@ -575,19 +575,20 @@ def results(slide):
     text(slide, 1.38, 3.45, 4.8, 1.15, "14 / 15", size=66, font=HEAD, bold=True,
          color=RED)
     text(slide, 1.38, 4.7, 4.75, 0.7,
-         "English test questions gave the correct plan. One run, 27 Dec.", size=16)
-    rows = [("English", "14 / 15"), ("Hindi", "not measured"),
-            ("Marathi", "not measured")]
+         "English test questions gave the correct plan. One run each, 27 Dec.", size=16)
+    rows = [("English", "14 / 15"), ("Hindi", "14 / 15 *"),
+            ("Marathi", "14 / 15 *")]
     for i, (language, score) in enumerate(rows):
         y = 5.65 + i * 0.5
         chip(slide, 1.38, y, 1.9, language, size=13, h=0.42)
         chip(slide, 3.36, y, 2.72, score, size=13, h=0.42, dashed=i > 0,
-             color=CREAM if i == 0 else GREY)
+             color=CREAM)
     text(slide, 1.38, 7.35, 4.75, 3.2,
          [[("The one miss: ", {"bold": True, "color": RED}),
            ("\u201cWhich talukas in Amravati district were over-exploited in 2025?\u201d "
-            "was planned as a ranking, not a category count.", {})],
-          "The 5 rows that should refuse or ask back did so.",
+            "was planned as a ranking, not a category count, in all three languages.", {})],
+          "Romanised and mixed Hindi and Marathi: 11/12 *.",
+          "* Written by an AI tool, not yet checked by a speaker.",
           "This scores the plan only, not the figures in the answer."],
          size=15, gap=10)
 
@@ -647,7 +648,7 @@ def feasibility(slide):
           "No link shown between ocean and groundwater.",
           "Free tier: Google may use question text to improve its products."]),
         ("Next steps", BROWN,
-         ["Measure Hindi and Marathi.",
+         ["Check Hindi and Marathi with speakers.",
           "Check answer values against the reports.",
           "Load Goa, Karnataka, Gujarat and Kerala.",
           "Speech and translation (planned, not built)."]),
