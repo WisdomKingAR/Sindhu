@@ -28,6 +28,7 @@ TEMPLATE = ROOT / "event" / "Webathon-3.0-PPT-Template.pptx"
 OUTPUT = ROOT / "deck" / "Sindhu_Round1.pptx"
 DATABASE = ROOT / "backend" / "data" / "sindhu.db"
 SHOT = ROOT / "deck" / "shots" / "answer.png"  # made by deck/capture.py
+LOGOS = ROOT / "deck" / "logos"  # Simple Icons, see deck/SOURCES.md
 
 # The ocean averaging is the app's own code, so the slide matches the app.
 sys.dont_write_bytecode = True
@@ -123,10 +124,16 @@ def box(slide, x, y, w, h, fill=DARK, line=BROWN, width=1.25, dashed=False,
 
 
 def chip(slide, x, y, w, label, fill=DARK2, line=BROWN, color=CREAM, size=14,
-         h=0.42, dashed=False):
+         h=0.42, dashed=False, logo=None):
     shape = box(slide, x, y, w, h, fill=fill, line=line, dashed=dashed, radius=0.08)
     text(slide, 0, 0, 0, 0, label, size=size, color=color, font=MONO, bold=True,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, shape=shape)
+    if logo:
+        side = 0.25
+        picture = slide.shapes.add_picture(str(LOGOS / f"{logo}.png"), Inches(x + 0.1),
+                                           Inches(y + (h - side) / 2), height=Inches(side))
+        picture._element.nvPicPr.cNvPr.set("descr", f"{logo} logo")
+        shape.text_frame.margin_left = Inches(0.3)
     return shape
 
 
@@ -324,13 +331,20 @@ def technical(slide):
     box(slide, 14.95, 2.75, 3.95, 7.95)
     text(slide, 15.2, 2.92, 3.5, 0.45, "Stack, by feature", size=20, font=HEAD, bold=True)
     groups = [
-        ("frontend", ["React + Vite", "Tailwind CSS", "Plotly"], False),
+        ("frontend", ["React", "Vite", "Tailwind", "Plotly"], False),
         ("backend", ["Python", "FastAPI", "Pydantic", "rapidfuzz"], False),
         ("data", ["SQLite", "SQLAlchemy", "pandas", "argopy"], False),
         ("query plan", ["gemini-decision-2"], False),
         ("speech, language", ["IndicConformer: voice", "IndicTrans2: beta",
                               "Bodhan: tried on Kaggle"], False),
     ]
+    logos = {
+        "React": "react", "Vite": "vite", "Tailwind": "tailwindcss", "Plotly": "plotly",
+        "Python": "python", "FastAPI": "fastapi", "Pydantic": "pydantic",
+        "SQLite": "sqlite", "SQLAlchemy": "sqlalchemy", "pandas": "pandas",
+        "gemini-decision-2": "googlegemini", "IndicConformer: voice": "huggingface",
+        "IndicTrans2: beta": "huggingface", "Bodhan: tried on Kaggle": "kaggle",
+    }
     y = 3.42
     for label, items, later in groups:
         text(slide, 15.2, y, 3.5, 0.26, label, size=13, color=RED, font=MONO, bold=True)
@@ -340,7 +354,7 @@ def technical(slide):
             col, rowno = (0, i) if wide else (i % 2, i // 2)
             chip(slide, 15.2 + col * 1.77, y + rowno * 0.40, 3.47 if wide else 1.70, item,
                  size=12, h=0.34, line=GREY if later else BROWN, dashed=later,
-                 fill=DARK if later else DARK2)
+                 fill=DARK if later else DARK2, logo=logos.get(item))
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
          "Built: web app, API, planner, data, answers, Hindi and Marathi voice input, "

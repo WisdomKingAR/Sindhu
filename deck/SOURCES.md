@@ -45,3 +45,9 @@ connected to the app. Read aloud is built but off, so the slides do not claim it
 Repository or recording link (slide 7).
 
 PS38 title: https://webathon.mhsscoe.acm.org/ (Track 05), read 27 Dec. Year of study: as given by Aaryan, all four in 2nd year.
+
+## Logos and icons
+Logos in `logos/`: Simple Icons 15.0.0 from `cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/`, downloaded
+27 Dec, recoloured cream. The set is CC0; each logo remains its owner's trademark, and only tools
+the project uses are shown. The Hugging Face mark stands for models fetched from there. Other icons
+are characters of the Segoe MDL2 Assets font in Windows.
