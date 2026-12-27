@@ -6,7 +6,7 @@ import ChartKey from './features/results/ChartKey.jsx'
 import ResultPanel from './features/results/ResultPanel.jsx'
 import { canRecord } from './features/voice/recorder.js'
 import Header from './shared/Header.jsx'
-import { getCatalog, getVoice, USE_MOCK } from './shared/api/client.js'
+import { getCatalog, getSpeech, getVoice, USE_MOCK } from './shared/api/client.js'
 import { useMediaQuery, useStoredState } from './shared/hooks.js'
 import { I18nProvider, translate } from './shared/i18n/I18nContext.jsx'
 import { BETA_ANSWER_LANGUAGES, loadFontFor } from './shared/i18n/languages.js'
@@ -19,6 +19,7 @@ export default function App() {
   const [savedAnswer, setAnswerLang] = useStoredState('sindhu.answer', 'auto', ANSWER_CODES)
   const [betaCodes, setBetaCodes] = useState([])
   const [voice, setVoice] = useState(null)
+  const [reader, setReader] = useState(null) // what the server can read aloud
   // A saved beta choice counts only while the catalog still offers it.
   const answerLang = ['auto', ...UI_CODES, ...betaCodes].includes(savedAnswer) ? savedAnswer : 'auto'
   // The speech model needs to be told the language. It is the answer language, or the
@@ -66,6 +67,17 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    let live = true
+    getSpeech()
+      .then((found) => live && setReader(found))
+      // No answer means no read aloud button.
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [])
+
   function pick(text, lang) {
     if (isWide) inputRef.current?.focus()
     chat.send(text, lang)
@@ -99,7 +111,7 @@ export default function App() {
             aria-label={t('conversation')}
             className="flex min-w-0 flex-1 flex-col md:min-h-0 md:border-r md:border-line"
           >
-            <MessageList chat={chat} isWide={isWide} onPick={pick} />
+            <MessageList chat={chat} isWide={isWide} onPick={pick} reader={reader} />
             <div className="sticky bottom-0 md:static">
               <Composer onSend={chat.send} pending={chat.pending} inputRef={inputRef} speech={speech} />
             </div>

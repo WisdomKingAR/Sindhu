@@ -47,3 +47,9 @@ export const StopIcon = () => (
     <path d="M7 7h10v10H7z" />
   </Icon>
 )
+
+export const SpeakerIcon = () => (
+  <Icon>
+    <path d="M4 10v4h3l5 4V6l-5 4H4ZM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+  </Icon>
+)

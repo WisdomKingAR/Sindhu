@@ -21,6 +21,8 @@ The project name is "Sindhu". A quick web search (27 Dec 2026) showed no obvious
 | 11_FRONTEND_GUIDELINES.md | Frontend coding rules |
 | 12_EVALUATION.md | The test set (45 core rows, 12 extra) and how we report it |
 | 13_ROUND1_DECK.md | Slide-by-slide plan for 2 January |
+| 14_VOICE.md | Voice input: set up, safety, what was measured |
+| 15_TRANSLATION_AND_SPEECH.md | Beta language answers and read aloud: set up, safety, what was measured |
 | DATA_LINKS.md | Where to download the data |
 
 **Use order:** read 00-03, check the data (06, day 1-2), run prompt 08, then prompt 07, then prompt 09. Write the test questions (12) before the planner prompt.

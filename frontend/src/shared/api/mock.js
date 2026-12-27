@@ -244,6 +244,8 @@ export async function mockFetch(url, init = {}) {
   if (url.endsWith('/api/catalog')) return reply(200, { languages: ['en', 'hi', 'mr'] })
   // The mock cannot hear, so it offers no microphone.
   if (url.endsWith('/api/voice')) return reply(200, { languages: [], beta_languages: [] })
+  // Nor can it speak.
+  if (url.endsWith('/api/speech')) return reply(200, { languages: [] })
   await wait(init.signal)
   const { message, language } = JSON.parse(init.body)
   // Typing "sample error" shows the error and Retry state.

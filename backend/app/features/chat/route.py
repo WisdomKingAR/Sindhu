@@ -1,5 +1,6 @@
 """The HTTP routes. They parse, call and return."""
 
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
@@ -7,9 +8,9 @@ from pydantic import ValidationError
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core import llm
+from app.core import llm, models
 from app.core.config import get_settings
-from app.core.db import get_engine
+from app.core.db import get_engine, public_settings
 from app.core.ratelimit import SlidingWindow
 from app.core.schema import ChatRequest
 from app.features.answer.templates import CHECKED
@@ -19,6 +20,7 @@ from app.features.chat.shapes import Reply
 from app.features.groundwater.queries import held_years
 from app.features.planner.decision import Decide
 from app.features.planner.planner import Generate
+from app.features.translate.service import Translator
 
 PER_MINUTE = SlidingWindow(limit=10, seconds=60)
 LLM_PER_DAY = SlidingWindow(limit=500, seconds=24 * 60 * 60)
@@ -70,6 +72,16 @@ def get_decide() -> Decide:
     return _call_decisions
 
 
+@lru_cache
+def get_translator() -> Translator:
+    translator = Translator(enabled=public_settings().translation)
+    models.register("translate", translator.release)
+    return translator
+
+
+TranslatorDep = Annotated[Translator, Depends(get_translator)]
+
+
 def limit_requests(request: Request) -> None:
     address = request.client.host if request.client else "unknown"
     if not PER_MINUTE.allow(address):
@@ -82,9 +94,10 @@ def chat(
     engine: EngineDep,
     generate: Annotated[Generate | None, Depends(get_generate)],
     decide: Annotated[Decide, Depends(get_decide)],
+    translator: TranslatorDep,
 ) -> Reply:
     try:
-        return service.reply_to(body, engine, generate, decide)
+        return service.reply_to(body, engine, generate, decide, translator)
     except llm.LLMError:
         raise ApiError(
             "LLM_UNAVAILABLE", "The language model is not reachable. Try again."
@@ -92,7 +105,7 @@ def chat(
 
 
 @router.get("/api/catalog")
-def catalog(engine: EngineDep) -> dict:
+def catalog(engine: EngineDep, translator: TranslatorDep) -> dict:
     with engine.connect() as connection:
         basins, date_range = queries.ocean_coverage(connection)
         return {
@@ -101,7 +114,7 @@ def catalog(engine: EngineDep) -> dict:
             "basins": basins,
             "date_range": date_range,
             "languages": list(CHECKED),
-            "beta_languages": [],
+            "beta_languages": translator.languages(),
         }
 
 

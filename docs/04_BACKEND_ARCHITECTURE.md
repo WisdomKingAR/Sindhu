@@ -13,8 +13,9 @@ backend/
       groundwater/     # queries.py (SQL), charts.py
       ocean/           # queries.py (SQL), charts.py
       answer/          # templates.py, narrator.py, guard.py
-      voice/           # speech to text, text to speech
-      translate/       # translation
+      voice/           # speech to text
+      translate/       # translation of answers
+      speech/          # read aloud (text to speech)
   ingest/  schema.sql  ingest_ingres.py  ingest_argo.py  aliases.csv
   tests/   one folder per feature, plus gold_questions.jsonl and dev_questions.jsonl
   data/    sindhu.db   (git-ignored)
@@ -24,7 +25,7 @@ A folder is created when its feature is built.
 
 ## 2. Module rules
 - Routes are thin. Each feature owns its code and tests.
-- Only a feature's `queries.py` runs SQL. Only `core/llm.py` calls Gemini. Only `voice/` and `translate/` load speech and translation models.
+- Only a feature's `queries.py` runs SQL. Only `core/llm.py` calls Gemini. Only `voice/`, `translate/` and `speech/` load speech and translation models.
 - Features import from `core/`. One feature uses another only through its public functions.
 - Table and column names come from a fixed map, never from user or LLM text.
 

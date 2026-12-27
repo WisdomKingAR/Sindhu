@@ -14,10 +14,13 @@ from app.features.answer.templates import CHECKED, say
 from app.features.chat.shapes import CellChart, Reply
 from app.features.groundwater.executor import execute
 from app.features.places.matcher import PlaceIndex
+from app.features.places.native import with_english_names
 from app.features.places.queries import load_aliases
 from app.features.planner.decision import Decide
 from app.features.planner.planner import Generate, PlanResult, make_plan
 from app.features.planner.prompt import PROMPT_VERSION
+from app.features.planner.words import script_language
+from app.features.translate.service import Translator
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +50,7 @@ def reply_to(
     engine: Engine,
     generate: Generate | None,
     decide: Decide | None = None,
+    translator: Translator | None = None,
 ) -> Reply:
     """`generate` is used when it is given, otherwise `decide` (see route.py)."""
     session = str(request.session_id)
@@ -66,7 +70,7 @@ def reply_to(
 
         index = PlaceIndex(load_aliases(connection))
         planned = make_plan(
-            request.message,
+            _readable(request, index),
             index,
             request.language,
             last.plan if last else None,
@@ -75,11 +79,51 @@ def reply_to(
             last.asked if last else None,
         )
         reply = _run(planned, connection)
+        if planned.plan.action == "query" and planned.plan.language not in CHECKED:
+            reply = _in_beta(reply, planned.plan.language, index, translator)
     logger.info("intent=%s type=%s", planned.plan.intent, reply.type)
     sessions.put(session, _next_turn(planned))
     if reply.type == "answer":
         answers.put(key, (reply, planned.plan))
     return reply
+
+
+def _readable(request: ChatRequest, index: PlaceIndex) -> str:
+    """The question with place names the planner can read. Only the names change."""
+    spoken = script_language(request.message)  # None for Devanagari and Latin
+    if spoken is None:
+        return request.message
+    return with_english_names(index, request.message, spoken) or request.message
+
+
+def _in_beta(
+    reply: Reply, language: str, index: PlaceIndex, translator: Translator | None
+) -> Reply:
+    """The English reply in a beta language, above the English, if that is safe.
+
+    Figures and place names are hidden from the translator (translate/).
+    """
+    name = LANGUAGE_NAMES[language]
+    translated = None
+    if translator and language in translator.languages():
+        names = {row.canonical for _, row in index.rows} | {"Arabian Sea"}
+        translated = translator.answer(reply.text, language, names)
+        note = f"This could not be translated into {name} safely, so it is in English."
+    else:
+        note = f"{name} is not available yet, so this is in English."
+    if translated is None:
+        return reply.model_copy(update={"warnings": [note, *reply.warnings]})
+    note = (
+        f"Machine translated into {name} and not checked by a speaker."
+        " The English below is the answer."
+    )
+    return reply.model_copy(
+        update={
+            "text": f"{translated}\n{reply.text}",
+            "language": language,
+            "warnings": [note, *reply.warnings],
+        }
+    )
 
 
 def _next_turn(planned: PlanResult) -> Turn | None:
@@ -99,10 +143,7 @@ def _run(planned: PlanResult, connection: Connection) -> Reply:
     notes = list(planned.notes)
     language = plan.language
     if language not in CHECKED:
-        notes.append(
-            f"{LANGUAGE_NAMES[language]} is not available yet, so this is in English."
-        )
-        language = "en"
+        language = "en"  # reply_to translates it, if it can
     if plan.domain == "ocean":
         return _ocean(plan, language, notes, connection)
     if plan.intent == "side_by_side":

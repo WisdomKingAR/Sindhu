@@ -27,7 +27,7 @@ function Announcer({ turn }) {
   )
 }
 
-export default function MessageList({ chat, isWide, onPick }) {
+export default function MessageList({ chat, isWide, onPick, reader }) {
   const { lang, t } = useI18n()
   const { turns, selectedId, pending, select, retry } = chat
   const latest = turns.at(-1)
@@ -72,6 +72,7 @@ export default function MessageList({ chat, isWide, onPick }) {
               onSelect={select}
               onPick={onPick}
               onRetry={retry}
+              reader={reader}
             />
           ))}
           </ol>

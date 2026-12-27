@@ -117,6 +117,15 @@ class Recognizer:
                 self._transcribe = self._first_load()
             return self._transcribe(pcm, language).strip()
 
+    def release(self) -> None:
+        """Drop the model unless a recording is being written out."""
+        if not self._lock.acquire(blocking=False):
+            return
+        try:
+            self._transcribe = None
+        finally:
+            self._lock.release()
+
     def _first_load(self) -> Transcribe:
         folder = self._find() if self.ready() else None
         if folder is None:

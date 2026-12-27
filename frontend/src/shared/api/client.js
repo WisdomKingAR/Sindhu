@@ -4,6 +4,8 @@
 export const TIMEOUT_MS = 30_000
 // The first recording also loads the speech model.
 export const VOICE_TIMEOUT_MS = 180_000
+// Reading an answer aloud takes minutes on a laptop processor (docs/15).
+export const SPEECH_TIMEOUT_MS = 20 * 60_000
 
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -23,7 +25,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, init = {}, timeout = TIMEOUT_MS) {
+// A good reply is JSON, or a file when `file` is set. An error is always JSON.
+async function request(path, init = {}, timeout = TIMEOUT_MS, file = false) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeout)
   try {
@@ -33,7 +36,7 @@ async function request(path, init = {}, timeout = TIMEOUT_MS) {
     const response = await transport(`${BASE_URL}${path}`, { ...init, signal: controller.signal })
     let body = null
     try {
-      body = await response.json()
+      body = file && response.ok ? await response.blob() : await response.json()
     } catch (error) {
       if (controller.signal.aborted) throw error
     }
@@ -147,4 +150,28 @@ export async function transcribe({ audio, language }) {
   )
   if (typeof body?.text !== 'string') throw new ApiError('BAD_RESPONSE')
   return body.text.trim()
+}
+
+// Which languages the server can read aloud. Empty without a speech model.
+export async function getSpeech() {
+  const body = await request('/api/speech')
+  return {
+    languages: asTexts(body?.languages),
+    maxChars: body?.max_chars > 0 && Number.isFinite(body.max_chars) ? body.max_chars : 0,
+  }
+}
+
+export async function speak({ text, language }) {
+  const audio = await request(
+    '/api/speech',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, language }),
+    },
+    SPEECH_TIMEOUT_MS,
+    true,
+  )
+  if (!audio.size) throw new ApiError('BAD_RESPONSE')
+  return audio
 }

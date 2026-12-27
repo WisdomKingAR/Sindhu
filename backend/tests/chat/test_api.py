@@ -60,11 +60,35 @@ def model() -> FakeModel:
     return FakeModel()
 
 
+class FakeTranslator:
+    """No model. Offers nothing until a test says otherwise."""
+
+    def __init__(self) -> None:
+        self.offered: list[str] = []
+        self.reply: str | None = "અનુવાદ"
+        self.asked: list[tuple[str, str]] = []
+
+    def languages(self) -> list[str]:
+        return self.offered
+
+    def answer(self, text: str, language: str, names) -> str | None:
+        self.asked.append((language, text))
+        return self.reply
+
+
 @pytest.fixture
-def client(path: Path, model: FakeModel) -> Iterator[TestClient]:
+def translator() -> FakeTranslator:
+    return FakeTranslator()
+
+
+@pytest.fixture
+def client(
+    path: Path, model: FakeModel, translator: FakeTranslator
+) -> Iterator[TestClient]:
     engine = db.make_engine(f"sqlite:///file:{path.as_posix()}?mode=ro&uri=true")
     app.dependency_overrides[db.get_engine] = lambda: engine
     app.dependency_overrides[route.get_generate] = lambda: model
+    app.dependency_overrides[route.get_translator] = lambda: translator
     route.reset_state()
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()
@@ -136,6 +160,30 @@ def test_beta_language_is_answered_in_english_with_warning(
     body = ask(client, language="gu").json()
     assert body["language"] == "en"
     assert any("Gujarati" in w for w in body["warnings"])
+
+
+def test_beta_answer_is_translated_above_the_english(
+    client: TestClient, model: FakeModel, translator: FakeTranslator
+) -> None:
+    translator.offered = ["gu"]
+    model.reply = EMPTY | {"language": "gu"}
+    body = ask(client, language="gu").json()
+    first, english = body["text"].split("\n", 1)
+    assert body["language"] == "gu" and first == "અનુવાદ"
+    assert "Raver (135.34%), Yawal (109.48%)" in english
+    assert "not checked by a speaker" in body["warnings"][0]
+    assert translator.asked == [("gu", english)]
+    assert client.get("/api/catalog").json()["beta_languages"] == ["gu"]
+
+
+def test_unsafe_translation_leaves_the_english(
+    client: TestClient, model: FakeModel, translator: FakeTranslator
+) -> None:
+    translator.offered, translator.reply = ["gu"], None
+    model.reply = EMPTY | {"language": "gu"}
+    body = ask(client, language="gu").json()
+    assert body["language"] == "en" and "Raver (135.34%)" in body["text"]
+    assert "could not be translated" in body["warnings"][0]
 
 
 def ocean_plan() -> dict:

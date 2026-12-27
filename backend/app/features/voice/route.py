@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
 
+from app.core import models
 from app.core.db import public_settings
 from app.core.ratelimit import SlidingWindow
 from app.features.chat.errors import ApiError
@@ -13,6 +14,7 @@ from app.features.voice.recognizer import (
     BETA_LANGUAGES,
     LANGUAGES,
     Recognizer,
+    Transcribe,
     Unavailable,
     load_model,
 )
@@ -27,10 +29,15 @@ router = APIRouter()
 @lru_cache
 def get_recognizer() -> Recognizer:
     settings = public_settings()
-    return Recognizer(
-        enabled=settings.voice_input,
-        load=partial(load_model, decoding=settings.voice_decoding),
-    )
+    load = partial(load_model, decoding=settings.voice_decoding)
+
+    def make_room(*args: object) -> Transcribe:
+        models.free("speech")  # both together do not fit in memory
+        return load(*args)
+
+    recognizer = Recognizer(enabled=settings.voice_input, load=make_room)
+    models.register("voice", recognizer.release)
+    return recognizer
 
 
 RecognizerDep = Annotated[Recognizer, Depends(get_recognizer)]

@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     voice_input: bool = True
     voice_decoding: Literal["ctc", "rnnt"] = "ctc"
 
+    # Translated answers and read aloud (docs/15). Each works only if its
+    # libraries are installed and its model is downloaded.
+    translation: bool = True
+    # Off: in a check on 27 Dec 2026 some figures were spoken wrongly or not at all.
+    speech_output: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

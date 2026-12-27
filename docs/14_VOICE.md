@@ -11,8 +11,8 @@ Speech to text for the question box. Speech accuracy is **not measured**. Do not
 empty when the libraries or the model are missing, and then no microphone is shown. The model has
 no English. The spoken language is the answer language, or the screen language when that is Auto.
 
-The beta languages are offered for voice only if the answer menu offers them. Today the catalog
-lists none, so the microphone appears for Hindi and Marathi only.
+The beta languages are offered for voice only if the answer menu offers them, which it does when
+the translation model is set up (docs/15). Without it the microphone appears for Hindi and Marathi only.
 
 ## Model
 | | |

@@ -2,13 +2,20 @@ import ErrorState from '../../shared/ErrorState.jsx'
 import Loading from '../../shared/Loading.jsx'
 import { useI18n } from '../../shared/i18n/I18nContext.jsx'
 import ResultPanel from '../results/ResultPanel.jsx'
+import PlayButton, { textToRead } from '../voice/PlayButton.jsx'
 import Warnings from '../trust/Warnings.jsx'
 import SuggestionChips from './SuggestionChips.jsx'
 
 // One question and its reply. On narrow screens the result sits right under it.
-export default function Turn({ turn, isWide, selected, pending, onSelect, onPick, onRetry }) {
+export default function Turn(props) {
+  const { turn, isWide, selected, pending, onSelect, onPick, onRetry, reader } = props
   const { lang, t } = useI18n()
   const { response, status } = turn
+  const spoken = response?.type === 'answer' ? textToRead(response) : ''
+  const readable =
+    reader?.languages.includes(response?.language) &&
+    spoken.length > 0 &&
+    spoken.length <= reader.maxChars
 
   return (
     <li id={turn.id} className="scroll-mt-4 space-y-3">
@@ -31,6 +38,8 @@ export default function Turn({ turn, isWide, selected, pending, onSelect, onPick
           <p lang={response.language} className="whitespace-pre-wrap wrap-anywhere">
             {response.text}
           </p>
+
+          {readable && <PlayButton text={spoken} language={response.language} />}
 
           {response.type !== 'answer' && (
             <Warnings items={response.warnings} lang={response.language} />

@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException
 from app.core.db import public_settings
 from app.features.chat.errors import ApiError
 from app.features.chat.route import router
+from app.features.speech.route import router as speech_router
 from app.features.voice.audio import MAX_AUDIO_BYTES
 from app.features.voice.route import TRANSCRIBE_PATH
 from app.features.voice.route import router as voice_router
@@ -46,6 +47,7 @@ def where(error: BaseException) -> str:
 app = FastAPI(title="Sindhu", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
 app.include_router(voice_router)
+app.include_router(speech_router)
 
 
 @app.middleware("http")
