@@ -20,7 +20,9 @@ from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.oxml.ns import qn
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.oxml import parse_xml
+from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -741,6 +743,20 @@ def feasibility(slide):
 
 # ---------------------------------------------------------------- build
 
+def solid_background(slide):
+    """Make the template's background picture the slide's own background too.
+
+    The template draws it as a picture filling a shape, which some viewers skip,
+    leaving cream text on white."""
+    group = shape_by_id(slide, 2)
+    blip = group._element.findall(".//" + qn("a:blip"))[0]
+    image = slide.part.rels[blip.get(qn("r:embed"))].target_part
+    bg = parse_xml(
+        f'<p:bg {nsdecls("p", "a", "r")}><p:bgPr><a:blipFill><a:blip r:embed="'
+        f'{slide.part.relate_to(image, RT.IMAGE)}"/><a:stretch><a:fillRect/></a:stretch>'
+        "</a:blipFill><a:effectLst/></p:bgPr></p:bg>")
+    slide.element.cSld.insert(0, bg)
+
 def main():
     prs = Presentation(TEMPLATE)
     slides = list(prs.slides)
@@ -761,6 +777,8 @@ def main():
         prs.part.drop_rel(slide_id.rId)
         id_list.remove(slide_id)
 
+    for slide in prs.slides:
+        solid_background(slide)
     prs.save(OUTPUT)
     print(f"wrote {OUTPUT} ({len(prs.slides)} slides)")
 
