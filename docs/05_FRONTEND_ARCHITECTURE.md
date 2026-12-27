@@ -1,19 +1,15 @@
 # 05 — Frontend Architecture
 
-## 1. Layout
+## 1. Layout (by feature)
 ```
 frontend/src/
   main.jsx  App.jsx  index.css
-  api/client.js            # one fetch wrapper, timeout, error mapping
-  api/mock.js              # sample responses
-  hooks/useChat.js         # messages, session_id, sending
-  components/
-    Chat/        MessageList  Composer  SuggestionChips
-    Result/      ResultPanel  ChartPanel  StatCard  DataTable  MapPanel
-    Trust/       SourceDrawer  QueryViewer  Warnings
-    common/      LanguageToggle  ErrorState  Loading
-  i18n/strings.js          # en, hi, mr interface text
-  i18n/languages.js        # answer languages and their beta flag
+  shared/          api/client.js, api/mock.js, ErrorState, Loading, i18n/
+  features/
+    chat/          MessageList  Composer  SuggestionChips  useChat.js
+    results/       ResultPanel  ChartPanel  StatCard  DataTable  MapPanel
+    trust/         SourceDrawer  QueryViewer  Warnings
+    voice/         MicButton  PlayButton
 ```
 
 ## 2. Screen

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.core.config import Settings
 
 
 def test_missing_key_stops_startup(monkeypatch: pytest.MonkeyPatch) -> None:

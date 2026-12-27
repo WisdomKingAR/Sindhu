@@ -1,31 +1,31 @@
 # 04 — Backend Architecture
 
-## 1. Layout
+## 1. Layout (by feature)
 ```
 backend/
   app/
-    main.py        # app, CORS, errors, routes
-    config.py      # env settings (fails fast)
-    db.py          # SQLAlchemy engines
-    schema.py      # Pydantic: ChatRequest, QueryPlan, ChatResponse
-    llm.py         # the only file that calls the LLM
-    planner.py     # question -> QueryPlan
-    places.py      # alias matching
-    executor.py    # intent -> SQL template
-    charts.py      # rows -> chart and map
-    narrator.py    # rows -> text, plus templates
-    guard.py       # placeholder check and fill
-    cache.py       # answers and sessions (in memory)
-    ratelimit.py
+    main.py            # app, CORS, errors, mounts the feature routes
+    core/              # config.py, db.py, llm.py, schema.py, ratelimit.py, cache.py
+    features/
+      chat/            # route and the steps of one question
+      planner/         # question -> QueryPlan
+      places/          # alias matching
+      groundwater/     # queries.py (SQL), charts.py
+      ocean/           # queries.py (SQL), charts.py
+      answer/          # templates.py, narrator.py, guard.py
+      voice/           # speech to text, text to speech
+      translate/       # translation
   ingest/  schema.sql  ingest_ingres.py  ingest_argo.py  aliases.csv
-  tests/   gold_questions.jsonl  dev_questions.jsonl  test_pipeline.py  test_guard.py  test_executor.py
+  tests/   one folder per feature, plus gold_questions.jsonl and dev_questions.jsonl
   data/    sindhu.db   (git-ignored)
   .env.example  requirements.txt
 ```
+A folder is created when its feature is built.
 
 ## 2. Module rules
-- Routes are thin. Each module has one job.
-- Only `executor.py` runs queries. Only `llm.py` calls the provider.
+- Routes are thin. Each feature owns its code and tests.
+- Only a feature's `queries.py` runs SQL. Only `core/llm.py` calls Gemini. Only `voice/` and `translate/` load speech and translation models.
+- Features import from `core/`. One feature uses another only through its public functions.
 - Table and column names come from a fixed map, never from user or LLM text.
 
 ## 3. Database layer

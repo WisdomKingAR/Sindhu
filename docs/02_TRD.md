@@ -14,9 +14,18 @@
 | Ocean ingest | argopy, xarray, pandas |
 | Groundwater ingest | pandas, openpyxl, pdfplumber |
 | LLM | Gemini API through one `llm.py`; model set by `GEMINI_MODEL` |
-| Voice (optional) | Sarvam AI |
+| Speech to text, translation, text to speech | Indian open models from Hugging Face (AI4Bharat or Bodhan AI), chosen after a speed test. See section 2a |
 
 Check the current model name and rate limits in Google AI Studio before building. Free-tier prompts may be used to improve Google products.
+
+### 2a. Speech and translation
+| Rule | Detail |
+|---|---|
+| Order | Built after one text question works end to end |
+| Numbers | A translation model never sees a filled number or place. Translate the sentence with placeholders, check they survived, then fill |
+| Speech to text | Show the transcript and let the user correct it before it is sent. Place names are easy to mishear |
+| Hosting | Candidate models are gated: a team member accepts the terms and keeps the token in `.env` |
+| Claims | Speech and translation quality is unchecked until tested. Name the model and its licence |
 
 ## 3. Non-functional requirements
 | Area | Requirement |
