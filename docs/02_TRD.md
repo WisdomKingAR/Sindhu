@@ -111,11 +111,14 @@ Times are ISO 8601 text in SQLite.
   "date_from": null,
   "date_to": null,
   "category": null,
+  "group_by": null,
   "limit": 20,
   "message": null
 }
 ```
-- `action`: `query`, `clarify`, `refuse`
+- `action`: `query`, `clarify`, `refuse`. A place or year we do not hold is refused
+- `group_by`: `district`, `unit` or null. What a rank or list is made of. `category`: the category asked for, or null
+- Place `level`: `state`, `district`, `unit` (a unit also names its `district`). `years`: null means the latest year, and the answer says which
 - `intent`: `value`, `compare`, `trend`, `rank`, `category_count`, `sector_split`, `profile`, `timeseries`, `float_map`, `coverage`, `side_by_side`, `category_change`
 - `language`: `en`, `hi`, `mr`, `gu`, `kn`, `kok`, `ml`. The planner detects it; a chosen toggle overrides it
 - `metric`: `stage_pct`, `extract_total_ham`, `recharge_ham`, `extractable_ham`, `temp_c`, `psal`

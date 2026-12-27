@@ -1,0 +1,522 @@
+alias,lang,level,state,district,canonical
+Maharashtra,en,state,Maharashtra,,Maharashtra
+Maharastra,en,state,Maharashtra,,Maharashtra
+महाराष्ट्र,mr,state,Maharashtra,,Maharashtra
+Ahilyanagar,en,district,Maharashtra,Ahilyanagar,Ahilyanagar
+Ahmednagar,en,district,Maharashtra,Ahilyanagar,Ahilyanagar
+Ahmadnagar,en,district,Maharashtra,Ahilyanagar,Ahilyanagar
+Ahilya Nagar,en,district,Maharashtra,Ahilyanagar,Ahilyanagar
+अहिल्यानगर,mr,district,Maharashtra,Ahilyanagar,Ahilyanagar
+Akola,en,district,Maharashtra,Akola,Akola
+अकोला,mr,district,Maharashtra,Akola,Akola
+Amravati,en,district,Maharashtra,Amravati,Amravati
+Amraoti,en,district,Maharashtra,Amravati,Amravati
+अमरावती,mr,district,Maharashtra,Amravati,Amravati
+Beed,en,district,Maharashtra,Beed,Beed
+Bid,en,district,Maharashtra,Beed,Beed
+Bir,en,district,Maharashtra,Beed,Beed
+बीड,mr,district,Maharashtra,Beed,Beed
+Bhandara,en,district,Maharashtra,Bhandara,Bhandara
+भंडारा,mr,district,Maharashtra,Bhandara,Bhandara
+Buldhana,en,district,Maharashtra,Buldhana,Buldhana
+Buldana,en,district,Maharashtra,Buldhana,Buldhana
+बुलढाणा,mr,district,Maharashtra,Buldhana,Buldhana
+Chandrapur,en,district,Maharashtra,Chandrapur,Chandrapur
+चंद्रपूर,mr,district,Maharashtra,Chandrapur,Chandrapur
+चंद्रपुर,hi,district,Maharashtra,Chandrapur,Chandrapur
+Chhatrapati Sambhajinagar,en,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Aurangabad,en,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Sambhajinagar,en,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Sambhaji Nagar,en,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Chhatrapati Sambhaji Nagar,en,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+छत्रपती संभाजीनगर,mr,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+छत्रपति संभाजीनगर,hi,district,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Dharashiv,en,district,Maharashtra,Dharashiv,Dharashiv
+Osmanabad,en,district,Maharashtra,Dharashiv,Dharashiv
+धाराशिव,mr,district,Maharashtra,Dharashiv,Dharashiv
+Dhule,en,district,Maharashtra,Dhule,Dhule
+Dhulia,en,district,Maharashtra,Dhule,Dhule
+धुळे,mr,district,Maharashtra,Dhule,Dhule
+धुले,hi,district,Maharashtra,Dhule,Dhule
+Gadchiroli,en,district,Maharashtra,Gadchiroli,Gadchiroli
+गडचिरोली,mr,district,Maharashtra,Gadchiroli,Gadchiroli
+गढ़चिरौली,hi,district,Maharashtra,Gadchiroli,Gadchiroli
+Gondia,en,district,Maharashtra,Gondia,Gondia
+Gondiya,en,district,Maharashtra,Gondia,Gondia
+गोंदिया,mr,district,Maharashtra,Gondia,Gondia
+Hingoli,en,district,Maharashtra,Hingoli,Hingoli
+हिंगोली,mr,district,Maharashtra,Hingoli,Hingoli
+Jalgaon,en,district,Maharashtra,Jalgaon,Jalgaon
+जळगाव,mr,district,Maharashtra,Jalgaon,Jalgaon
+जलगांव,hi,district,Maharashtra,Jalgaon,Jalgaon
+Jalna,en,district,Maharashtra,Jalna,Jalna
+जालना,mr,district,Maharashtra,Jalna,Jalna
+Kolhapur,en,district,Maharashtra,Kolhapur,Kolhapur
+कोल्हापूर,mr,district,Maharashtra,Kolhapur,Kolhapur
+कोल्हापुर,hi,district,Maharashtra,Kolhapur,Kolhapur
+Latur,en,district,Maharashtra,Latur,Latur
+लातूर,mr,district,Maharashtra,Latur,Latur
+Mumbai,en,district,Maharashtra,Mumbai,Mumbai
+Bombay,en,district,Maharashtra,Mumbai,Mumbai
+Mumbai City,en,district,Maharashtra,Mumbai,Mumbai
+मुंबई,mr,district,Maharashtra,Mumbai,Mumbai
+Mumbai Sub,en,district,Maharashtra,Mumbai Sub,Mumbai Sub
+Mumbai Suburban,en,district,Maharashtra,Mumbai Sub,Mumbai Sub
+मुंबई उपनगर,mr,district,Maharashtra,Mumbai Sub,Mumbai Sub
+Nagpur,en,district,Maharashtra,Nagpur,Nagpur
+नागपूर,mr,district,Maharashtra,Nagpur,Nagpur
+नागपुर,hi,district,Maharashtra,Nagpur,Nagpur
+Nanded,en,district,Maharashtra,Nanded,Nanded
+नांदेड,mr,district,Maharashtra,Nanded,Nanded
+नांदेड़,hi,district,Maharashtra,Nanded,Nanded
+Nandurbar,en,district,Maharashtra,Nandurbar,Nandurbar
+नंदुरबार,mr,district,Maharashtra,Nandurbar,Nandurbar
+Nashik,en,district,Maharashtra,Nashik,Nashik
+Nasik,en,district,Maharashtra,Nashik,Nashik
+नाशिक,mr,district,Maharashtra,Nashik,Nashik
+नासिक,hi,district,Maharashtra,Nashik,Nashik
+Palghar,en,district,Maharashtra,Palghar,Palghar
+पालघर,mr,district,Maharashtra,Palghar,Palghar
+Parbhani,en,district,Maharashtra,Parbhani,Parbhani
+परभणी,mr,district,Maharashtra,Parbhani,Parbhani
+Pune,en,district,Maharashtra,Pune,Pune
+Poona,en,district,Maharashtra,Pune,Pune
+पुणे,mr,district,Maharashtra,Pune,Pune
+Raigad,en,district,Maharashtra,Raigad,Raigad
+रायगड,mr,district,Maharashtra,Raigad,Raigad
+रायगढ़,hi,district,Maharashtra,Raigad,Raigad
+Ratnagiri,en,district,Maharashtra,Ratnagiri,Ratnagiri
+रत्नागिरी,mr,district,Maharashtra,Ratnagiri,Ratnagiri
+Sangli,en,district,Maharashtra,Sangli,Sangli
+सांगली,mr,district,Maharashtra,Sangli,Sangli
+Satara,en,district,Maharashtra,Satara,Satara
+सातारा,mr,district,Maharashtra,Satara,Satara
+Sindhudurg,en,district,Maharashtra,Sindhudurg,Sindhudurg
+Sindhudurga,en,district,Maharashtra,Sindhudurg,Sindhudurg
+सिंधुदुर्ग,mr,district,Maharashtra,Sindhudurg,Sindhudurg
+Solapur,en,district,Maharashtra,Solapur,Solapur
+Sholapur,en,district,Maharashtra,Solapur,Solapur
+सोलापूर,mr,district,Maharashtra,Solapur,Solapur
+सोलापुर,hi,district,Maharashtra,Solapur,Solapur
+Thane,en,district,Maharashtra,Thane,Thane
+Thana,en,district,Maharashtra,Thane,Thane
+ठाणे,mr,district,Maharashtra,Thane,Thane
+Wardha,en,district,Maharashtra,Wardha,Wardha
+वर्धा,mr,district,Maharashtra,Wardha,Wardha
+Washim,en,district,Maharashtra,Washim,Washim
+Vashim,en,district,Maharashtra,Washim,Washim
+वाशीम,mr,district,Maharashtra,Washim,Washim
+वाशिम,hi,district,Maharashtra,Washim,Washim
+Yavatmal,en,district,Maharashtra,Yavatmal,Yavatmal
+Yawatmal,en,district,Maharashtra,Yavatmal,Yavatmal
+Yeotmal,en,district,Maharashtra,Yavatmal,Yavatmal
+यवतमाळ,mr,district,Maharashtra,Yavatmal,Yavatmal
+यवतमाल,hi,district,Maharashtra,Yavatmal,Yavatmal
+Akola,en,unit,Maharashtra,Ahilyanagar,Akola
+Jamkhed,en,unit,Maharashtra,Ahilyanagar,Jamkhed
+Karjat,en,unit,Maharashtra,Ahilyanagar,Karjat
+Kopargaon,en,unit,Maharashtra,Ahilyanagar,Kopargaon
+Nagar,en,unit,Maharashtra,Ahilyanagar,Nagar
+Newasa,en,unit,Maharashtra,Ahilyanagar,Newasa
+Parner,en,unit,Maharashtra,Ahilyanagar,Parner
+Pathardi,en,unit,Maharashtra,Ahilyanagar,Pathardi
+Rahuri,en,unit,Maharashtra,Ahilyanagar,Rahuri
+Rhata,en,unit,Maharashtra,Ahilyanagar,Rhata
+Sangamner,en,unit,Maharashtra,Ahilyanagar,Sangamner
+Shevgaon,en,unit,Maharashtra,Ahilyanagar,Shevgaon
+Shrigonda,en,unit,Maharashtra,Ahilyanagar,Shrigonda
+Shrirampur,en,unit,Maharashtra,Ahilyanagar,Shrirampur
+Akola,en,unit,Maharashtra,Akola,Akola
+अकोला,mr,unit,Maharashtra,Akola,Akola
+Akot,en,unit,Maharashtra,Akola,Akot
+Balapur,en,unit,Maharashtra,Akola,Balapur
+Barsi Takli,en,unit,Maharashtra,Akola,Barsi Takli
+Murtizapur,en,unit,Maharashtra,Akola,Murtizapur
+Patur,en,unit,Maharashtra,Akola,Patur
+Telhara,en,unit,Maharashtra,Akola,Telhara
+Achlapur,en,unit,Maharashtra,Amravati,Achlapur
+Amravati,en,unit,Maharashtra,Amravati,Amravati
+Amraoti,en,unit,Maharashtra,Amravati,Amravati
+अमरावती,mr,unit,Maharashtra,Amravati,Amravati
+Anjangaon Surji,en,unit,Maharashtra,Amravati,Anjangaon Surji
+Bhatkuli,en,unit,Maharashtra,Amravati,Bhatkuli
+Chandur Bazar,en,unit,Maharashtra,Amravati,Chandur Bazar
+Chandur Railway,en,unit,Maharashtra,Amravati,Chandur Railway
+Chikhaldara,en,unit,Maharashtra,Amravati,Chikhaldara
+Daryapur,en,unit,Maharashtra,Amravati,Daryapur
+Dhamangaon Railway,en,unit,Maharashtra,Amravati,Dhamangaon Railway
+Dharni,en,unit,Maharashtra,Amravati,Dharni
+Morshi,en,unit,Maharashtra,Amravati,Morshi
+Nandgaon,en,unit,Maharashtra,Amravati,Nandgaon
+Tiwsa,en,unit,Maharashtra,Amravati,Tiwsa
+Warud,en,unit,Maharashtra,Amravati,Warud
+Ambejogai,en,unit,Maharashtra,Beed,Ambejogai
+Ashti,en,unit,Maharashtra,Beed,Ashti
+Beed,en,unit,Maharashtra,Beed,Beed
+Bid,en,unit,Maharashtra,Beed,Beed
+Bir,en,unit,Maharashtra,Beed,Beed
+बीड,mr,unit,Maharashtra,Beed,Beed
+Dharur,en,unit,Maharashtra,Beed,Dharur
+Gevrai,en,unit,Maharashtra,Beed,Gevrai
+Kaij,en,unit,Maharashtra,Beed,Kaij
+Majalgaon,en,unit,Maharashtra,Beed,Majalgaon
+Parli,en,unit,Maharashtra,Beed,Parli
+Patoda,en,unit,Maharashtra,Beed,Patoda
+Shirur Ka,en,unit,Maharashtra,Beed,Shirur Ka
+Wadvani,en,unit,Maharashtra,Beed,Wadvani
+Bhandara,en,unit,Maharashtra,Bhandara,Bhandara
+भंडारा,mr,unit,Maharashtra,Bhandara,Bhandara
+Lakhandur,en,unit,Maharashtra,Bhandara,Lakhandur
+Lakhani,en,unit,Maharashtra,Bhandara,Lakhani
+Mohadi,en,unit,Maharashtra,Bhandara,Mohadi
+Pauni,en,unit,Maharashtra,Bhandara,Pauni
+Sakoli,en,unit,Maharashtra,Bhandara,Sakoli
+Tumsar,en,unit,Maharashtra,Bhandara,Tumsar
+Buldhana,en,unit,Maharashtra,Buldhana,Buldhana
+Buldana,en,unit,Maharashtra,Buldhana,Buldhana
+बुलढाणा,mr,unit,Maharashtra,Buldhana,Buldhana
+Chikhali,en,unit,Maharashtra,Buldhana,Chikhali
+Deulgaon Raja,en,unit,Maharashtra,Buldhana,Deulgaon Raja
+Jalgaon,en,unit,Maharashtra,Buldhana,Jalgaon
+Khamgaon,en,unit,Maharashtra,Buldhana,Khamgaon
+Lonar,en,unit,Maharashtra,Buldhana,Lonar
+Malakapur,en,unit,Maharashtra,Buldhana,Malakapur
+Mehkar,en,unit,Maharashtra,Buldhana,Mehkar
+Motala,en,unit,Maharashtra,Buldhana,Motala
+Nandura,en,unit,Maharashtra,Buldhana,Nandura
+Sangrampur,en,unit,Maharashtra,Buldhana,Sangrampur
+Shegaon,en,unit,Maharashtra,Buldhana,Shegaon
+Sindkhed Raja,en,unit,Maharashtra,Buldhana,Sindkhed Raja
+Ballarpur,en,unit,Maharashtra,Chandrapur,Ballarpur
+Bhadravati,en,unit,Maharashtra,Chandrapur,Bhadravati
+Brahmapuri,en,unit,Maharashtra,Chandrapur,Brahmapuri
+Chandrapur,en,unit,Maharashtra,Chandrapur,Chandrapur
+चंद्रपूर,mr,unit,Maharashtra,Chandrapur,Chandrapur
+चंद्रपुर,hi,unit,Maharashtra,Chandrapur,Chandrapur
+Chimmur,en,unit,Maharashtra,Chandrapur,Chimmur
+Gondpipri,en,unit,Maharashtra,Chandrapur,Gondpipri
+Jiwati,en,unit,Maharashtra,Chandrapur,Jiwati
+Korpana,en,unit,Maharashtra,Chandrapur,Korpana
+Mul,en,unit,Maharashtra,Chandrapur,Mul
+Nagbhind,en,unit,Maharashtra,Chandrapur,Nagbhind
+Pobhurna,en,unit,Maharashtra,Chandrapur,Pobhurna
+Rajura,en,unit,Maharashtra,Chandrapur,Rajura
+Sawali,en,unit,Maharashtra,Chandrapur,Sawali
+Sindewali,en,unit,Maharashtra,Chandrapur,Sindewali
+Warora,en,unit,Maharashtra,Chandrapur,Warora
+Chhatrapati Sambhajinagar,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Aurangabad,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Sambhajinagar,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Sambhaji Nagar,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Chhatrapati Sambhaji Nagar,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+छत्रपती संभाजीनगर,mr,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+छत्रपति संभाजीनगर,hi,unit,Maharashtra,Chhatrapati Sambhajinagar,Chhatrapati Sambhajinagar
+Fulambre,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Fulambre
+Gangapur,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Gangapur
+Kannad,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Kannad
+Khuldabad,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Khuldabad
+Paithan,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Paithan
+Sillod,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Sillod
+Soyegaon,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Soyegaon
+Vaijapur,en,unit,Maharashtra,Chhatrapati Sambhajinagar,Vaijapur
+Bhoom,en,unit,Maharashtra,Dharashiv,Bhoom
+Dharashiv,en,unit,Maharashtra,Dharashiv,Dharashiv
+Osmanabad,en,unit,Maharashtra,Dharashiv,Dharashiv
+धाराशिव,mr,unit,Maharashtra,Dharashiv,Dharashiv
+Kalamb,en,unit,Maharashtra,Dharashiv,Kalamb
+Lohara,en,unit,Maharashtra,Dharashiv,Lohara
+Omerga,en,unit,Maharashtra,Dharashiv,Omerga
+Paranda,en,unit,Maharashtra,Dharashiv,Paranda
+Tuljapur,en,unit,Maharashtra,Dharashiv,Tuljapur
+Washi,en,unit,Maharashtra,Dharashiv,Washi
+Dhule,en,unit,Maharashtra,Dhule,Dhule
+Dhulia,en,unit,Maharashtra,Dhule,Dhule
+धुळे,mr,unit,Maharashtra,Dhule,Dhule
+धुले,hi,unit,Maharashtra,Dhule,Dhule
+Sakri,en,unit,Maharashtra,Dhule,Sakri
+Shirpur,en,unit,Maharashtra,Dhule,Shirpur
+Sindkheda,en,unit,Maharashtra,Dhule,Sindkheda
+Aheri,en,unit,Maharashtra,Gadchiroli,Aheri
+Armori,en,unit,Maharashtra,Gadchiroli,Armori
+Bhamragad,en,unit,Maharashtra,Gadchiroli,Bhamragad
+Chamorshi,en,unit,Maharashtra,Gadchiroli,Chamorshi
+Dhanora,en,unit,Maharashtra,Gadchiroli,Dhanora
+Etapalli,en,unit,Maharashtra,Gadchiroli,Etapalli
+Gadchiroli,en,unit,Maharashtra,Gadchiroli,Gadchiroli
+गडचिरोली,mr,unit,Maharashtra,Gadchiroli,Gadchiroli
+गढ़चिरौली,hi,unit,Maharashtra,Gadchiroli,Gadchiroli
+Korchi,en,unit,Maharashtra,Gadchiroli,Korchi
+Kurkheda,en,unit,Maharashtra,Gadchiroli,Kurkheda
+Mulchera,en,unit,Maharashtra,Gadchiroli,Mulchera
+Soroncha,en,unit,Maharashtra,Gadchiroli,Soroncha
+Wadsa,en,unit,Maharashtra,Gadchiroli,Wadsa
+Amgaon,en,unit,Maharashtra,Gondia,Amgaon
+Arjuni Moregaon,en,unit,Maharashtra,Gondia,Arjuni Moregaon
+Deori,en,unit,Maharashtra,Gondia,Deori
+Gondia,en,unit,Maharashtra,Gondia,Gondia
+Gondiya,en,unit,Maharashtra,Gondia,Gondia
+गोंदिया,mr,unit,Maharashtra,Gondia,Gondia
+Goregaon,en,unit,Maharashtra,Gondia,Goregaon
+Sadak Arjuni,en,unit,Maharashtra,Gondia,Sadak Arjuni
+Salekasa,en,unit,Maharashtra,Gondia,Salekasa
+Tirora,en,unit,Maharashtra,Gondia,Tirora
+Aundha,en,unit,Maharashtra,Hingoli,Aundha
+Basmath,en,unit,Maharashtra,Hingoli,Basmath
+Hingoli,en,unit,Maharashtra,Hingoli,Hingoli
+हिंगोली,mr,unit,Maharashtra,Hingoli,Hingoli
+Kalmnuri,en,unit,Maharashtra,Hingoli,Kalmnuri
+Sengaon,en,unit,Maharashtra,Hingoli,Sengaon
+Amalner,en,unit,Maharashtra,Jalgaon,Amalner
+Bhadgaon,en,unit,Maharashtra,Jalgaon,Bhadgaon
+Bhusawal,en,unit,Maharashtra,Jalgaon,Bhusawal
+Bodwad,en,unit,Maharashtra,Jalgaon,Bodwad
+Chalisgaon,en,unit,Maharashtra,Jalgaon,Chalisgaon
+Chopda,en,unit,Maharashtra,Jalgaon,Chopda
+Dharangaon,en,unit,Maharashtra,Jalgaon,Dharangaon
+Erandol,en,unit,Maharashtra,Jalgaon,Erandol
+Jalgaon,en,unit,Maharashtra,Jalgaon,Jalgaon
+जळगाव,mr,unit,Maharashtra,Jalgaon,Jalgaon
+जलगांव,hi,unit,Maharashtra,Jalgaon,Jalgaon
+Jamner,en,unit,Maharashtra,Jalgaon,Jamner
+Muktainagar,en,unit,Maharashtra,Jalgaon,Muktainagar
+Pachora,en,unit,Maharashtra,Jalgaon,Pachora
+Parola,en,unit,Maharashtra,Jalgaon,Parola
+Raver,en,unit,Maharashtra,Jalgaon,Raver
+Yawal,en,unit,Maharashtra,Jalgaon,Yawal
+Ambad,en,unit,Maharashtra,Jalna,Ambad
+Badnapur,en,unit,Maharashtra,Jalna,Badnapur
+Bhokardan,en,unit,Maharashtra,Jalna,Bhokardan
+Ghat Sawangi,en,unit,Maharashtra,Jalna,Ghat Sawangi
+Jafrabad,en,unit,Maharashtra,Jalna,Jafrabad
+Jalna,en,unit,Maharashtra,Jalna,Jalna
+जालना,mr,unit,Maharashtra,Jalna,Jalna
+Mantha,en,unit,Maharashtra,Jalna,Mantha
+Partur,en,unit,Maharashtra,Jalna,Partur
+Ajara,en,unit,Maharashtra,Kolhapur,Ajara
+Bhudargad,en,unit,Maharashtra,Kolhapur,Bhudargad
+Chandgad,en,unit,Maharashtra,Kolhapur,Chandgad
+Gadhinglaj,en,unit,Maharashtra,Kolhapur,Gadhinglaj
+Gaganbawada,en,unit,Maharashtra,Kolhapur,Gaganbawada
+Hatkanangale,en,unit,Maharashtra,Kolhapur,Hatkanangale
+Kagal,en,unit,Maharashtra,Kolhapur,Kagal
+Karvir,en,unit,Maharashtra,Kolhapur,Karvir
+Panhala,en,unit,Maharashtra,Kolhapur,Panhala
+Radhanagari,en,unit,Maharashtra,Kolhapur,Radhanagari
+Shahuwadi,en,unit,Maharashtra,Kolhapur,Shahuwadi
+Shirol,en,unit,Maharashtra,Kolhapur,Shirol
+Ahmedpur,en,unit,Maharashtra,Latur,Ahmedpur
+Anantpal Sh,en,unit,Maharashtra,Latur,Anantpal Sh
+Ausa,en,unit,Maharashtra,Latur,Ausa
+Chakur,en,unit,Maharashtra,Latur,Chakur
+Devani,en,unit,Maharashtra,Latur,Devani
+Jalkot,en,unit,Maharashtra,Latur,Jalkot
+Latur,en,unit,Maharashtra,Latur,Latur
+लातूर,mr,unit,Maharashtra,Latur,Latur
+Nilanga,en,unit,Maharashtra,Latur,Nilanga
+Renapur,en,unit,Maharashtra,Latur,Renapur
+Udgir,en,unit,Maharashtra,Latur,Udgir
+Andheri,en,unit,Maharashtra,Mumbai Sub,Andheri
+Borivali,en,unit,Maharashtra,Mumbai Sub,Borivali
+Kurla,en,unit,Maharashtra,Mumbai Sub,Kurla
+Mumbai,en,unit,Maharashtra,Mumbai,Mumbai
+Bombay,en,unit,Maharashtra,Mumbai,Mumbai
+Mumbai City,en,unit,Maharashtra,Mumbai,Mumbai
+मुंबई,mr,unit,Maharashtra,Mumbai,Mumbai
+Bhiwapur,en,unit,Maharashtra,Nagpur,Bhiwapur
+Hingana,en,unit,Maharashtra,Nagpur,Hingana
+Kalameshwar,en,unit,Maharashtra,Nagpur,Kalameshwar
+Kamtee,en,unit,Maharashtra,Nagpur,Kamtee
+Katol,en,unit,Maharashtra,Nagpur,Katol
+Kuhi,en,unit,Maharashtra,Nagpur,Kuhi
+Mouda,en,unit,Maharashtra,Nagpur,Mouda
+Nagpur Rural,en,unit,Maharashtra,Nagpur,Nagpur Rural
+Nagpur Urban,en,unit,Maharashtra,Nagpur,Nagpur Urban
+Narkhed,en,unit,Maharashtra,Nagpur,Narkhed
+Parshioni,en,unit,Maharashtra,Nagpur,Parshioni
+Ramtek,en,unit,Maharashtra,Nagpur,Ramtek
+Saoner,en,unit,Maharashtra,Nagpur,Saoner
+Umred,en,unit,Maharashtra,Nagpur,Umred
+Ardhapur,en,unit,Maharashtra,Nanded,Ardhapur
+Bhokar,en,unit,Maharashtra,Nanded,Bhokar
+Biloli,en,unit,Maharashtra,Nanded,Biloli
+Degloor,en,unit,Maharashtra,Nanded,Degloor
+Dharmabad,en,unit,Maharashtra,Nanded,Dharmabad
+Hadgaon,en,unit,Maharashtra,Nanded,Hadgaon
+Himataytnahar,en,unit,Maharashtra,Nanded,Himataytnahar
+Kandhar,en,unit,Maharashtra,Nanded,Kandhar
+Kinwat,en,unit,Maharashtra,Nanded,Kinwat
+Loha,en,unit,Maharashtra,Nanded,Loha
+Mahur,en,unit,Maharashtra,Nanded,Mahur
+Mudkhed,en,unit,Maharashtra,Nanded,Mudkhed
+Mukhed,en,unit,Maharashtra,Nanded,Mukhed
+Naigaon,en,unit,Maharashtra,Nanded,Naigaon
+Nanded,en,unit,Maharashtra,Nanded,Nanded
+नांदेड,mr,unit,Maharashtra,Nanded,Nanded
+नांदेड़,hi,unit,Maharashtra,Nanded,Nanded
+Umari,en,unit,Maharashtra,Nanded,Umari
+Akkalkuva,en,unit,Maharashtra,Nandurbar,Akkalkuva
+Akrani,en,unit,Maharashtra,Nandurbar,Akrani
+Nandurbar,en,unit,Maharashtra,Nandurbar,Nandurbar
+नंदुरबार,mr,unit,Maharashtra,Nandurbar,Nandurbar
+Nawapur,en,unit,Maharashtra,Nandurbar,Nawapur
+Shahada,en,unit,Maharashtra,Nandurbar,Shahada
+Taloda,en,unit,Maharashtra,Nandurbar,Taloda
+Baglan Satana,en,unit,Maharashtra,Nashik,Baglan Satana
+Chandwad,en,unit,Maharashtra,Nashik,Chandwad
+Deola,en,unit,Maharashtra,Nashik,Deola
+Dindori,en,unit,Maharashtra,Nashik,Dindori
+Igatpuri,en,unit,Maharashtra,Nashik,Igatpuri
+Kalwan,en,unit,Maharashtra,Nashik,Kalwan
+Malegaon,en,unit,Maharashtra,Nashik,Malegaon
+Nandgaon,en,unit,Maharashtra,Nashik,Nandgaon
+Nasik,en,unit,Maharashtra,Nashik,Nasik
+Niphad,en,unit,Maharashtra,Nashik,Niphad
+Peth,en,unit,Maharashtra,Nashik,Peth
+Sinnar,en,unit,Maharashtra,Nashik,Sinnar
+Surgana,en,unit,Maharashtra,Nashik,Surgana
+Trambakeshwar,en,unit,Maharashtra,Nashik,Trambakeshwar
+Yeola,en,unit,Maharashtra,Nashik,Yeola
+Dahanu,en,unit,Maharashtra,Palghar,Dahanu
+Jawhar,en,unit,Maharashtra,Palghar,Jawhar
+Mokhada,en,unit,Maharashtra,Palghar,Mokhada
+Palghar,en,unit,Maharashtra,Palghar,Palghar
+पालघर,mr,unit,Maharashtra,Palghar,Palghar
+Talasari,en,unit,Maharashtra,Palghar,Talasari
+Vasai,en,unit,Maharashtra,Palghar,Vasai
+Vikramgad,en,unit,Maharashtra,Palghar,Vikramgad
+Wada,en,unit,Maharashtra,Palghar,Wada
+Gangakhed,en,unit,Maharashtra,Parbhani,Gangakhed
+Jintur,en,unit,Maharashtra,Parbhani,Jintur
+Manwat,en,unit,Maharashtra,Parbhani,Manwat
+Palam,en,unit,Maharashtra,Parbhani,Palam
+Parbhani,en,unit,Maharashtra,Parbhani,Parbhani
+परभणी,mr,unit,Maharashtra,Parbhani,Parbhani
+Pathari,en,unit,Maharashtra,Parbhani,Pathari
+Purna,en,unit,Maharashtra,Parbhani,Purna
+Selu,en,unit,Maharashtra,Parbhani,Selu
+Sonpepth,en,unit,Maharashtra,Parbhani,Sonpepth
+Ambegaon,en,unit,Maharashtra,Pune,Ambegaon
+Baramati,en,unit,Maharashtra,Pune,Baramati
+Bhor,en,unit,Maharashtra,Pune,Bhor
+Daund,en,unit,Maharashtra,Pune,Daund
+Haveli,en,unit,Maharashtra,Pune,Haveli
+Indapur,en,unit,Maharashtra,Pune,Indapur
+Junnar,en,unit,Maharashtra,Pune,Junnar
+Khed,en,unit,Maharashtra,Pune,Khed
+Maval,en,unit,Maharashtra,Pune,Maval
+Mulshi,en,unit,Maharashtra,Pune,Mulshi
+Pune City,en,unit,Maharashtra,Pune,Pune City
+Purandhar,en,unit,Maharashtra,Pune,Purandhar
+Shirur,en,unit,Maharashtra,Pune,Shirur
+Velhe,en,unit,Maharashtra,Pune,Velhe
+Alibag,en,unit,Maharashtra,Raigad,Alibag
+Karjat,en,unit,Maharashtra,Raigad,Karjat
+Khalapur,en,unit,Maharashtra,Raigad,Khalapur
+Mahad,en,unit,Maharashtra,Raigad,Mahad
+Mangaon,en,unit,Maharashtra,Raigad,Mangaon
+Mhasala,en,unit,Maharashtra,Raigad,Mhasala
+Murud,en,unit,Maharashtra,Raigad,Murud
+Panvel,en,unit,Maharashtra,Raigad,Panvel
+Pen,en,unit,Maharashtra,Raigad,Pen
+Poladpur,en,unit,Maharashtra,Raigad,Poladpur
+Roha,en,unit,Maharashtra,Raigad,Roha
+Shriwardhan,en,unit,Maharashtra,Raigad,Shriwardhan
+Sudhagad,en,unit,Maharashtra,Raigad,Sudhagad
+Tala,en,unit,Maharashtra,Raigad,Tala
+Uran,en,unit,Maharashtra,Raigad,Uran
+Chiplun,en,unit,Maharashtra,Ratnagiri,Chiplun
+Dapoli,en,unit,Maharashtra,Ratnagiri,Dapoli
+Guhagar,en,unit,Maharashtra,Ratnagiri,Guhagar
+Khed,en,unit,Maharashtra,Ratnagiri,Khed
+Lanja,en,unit,Maharashtra,Ratnagiri,Lanja
+Mandangad,en,unit,Maharashtra,Ratnagiri,Mandangad
+Rajapur,en,unit,Maharashtra,Ratnagiri,Rajapur
+Ratnagiri,en,unit,Maharashtra,Ratnagiri,Ratnagiri
+रत्नागिरी,mr,unit,Maharashtra,Ratnagiri,Ratnagiri
+Sangameshwar,en,unit,Maharashtra,Ratnagiri,Sangameshwar
+Atpadi,en,unit,Maharashtra,Sangli,Atpadi
+Jat,en,unit,Maharashtra,Sangli,Jat
+Kadegaon,en,unit,Maharashtra,Sangli,Kadegaon
+Kavathe Mahankal,en,unit,Maharashtra,Sangli,Kavathe Mahankal
+Khanapur,en,unit,Maharashtra,Sangli,Khanapur
+Miraj,en,unit,Maharashtra,Sangli,Miraj
+Palus,en,unit,Maharashtra,Sangli,Palus
+Shirala,en,unit,Maharashtra,Sangli,Shirala
+Tasgaon,en,unit,Maharashtra,Sangli,Tasgaon
+Walwa,en,unit,Maharashtra,Sangli,Walwa
+Jaoli,en,unit,Maharashtra,Satara,Jaoli
+Karad,en,unit,Maharashtra,Satara,Karad
+Khandala,en,unit,Maharashtra,Satara,Khandala
+Khatav,en,unit,Maharashtra,Satara,Khatav
+Koregaon,en,unit,Maharashtra,Satara,Koregaon
+Mahabaleshwar,en,unit,Maharashtra,Satara,Mahabaleshwar
+Man,en,unit,Maharashtra,Satara,Man
+Patan,en,unit,Maharashtra,Satara,Patan
+Phaltan,en,unit,Maharashtra,Satara,Phaltan
+Satara,en,unit,Maharashtra,Satara,Satara
+सातारा,mr,unit,Maharashtra,Satara,Satara
+Wai,en,unit,Maharashtra,Satara,Wai
+Devgad,en,unit,Maharashtra,Sindhudurg,Devgad
+Doudamarg,en,unit,Maharashtra,Sindhudurg,Doudamarg
+Kankavali,en,unit,Maharashtra,Sindhudurg,Kankavali
+Kudal,en,unit,Maharashtra,Sindhudurg,Kudal
+Malwan,en,unit,Maharashtra,Sindhudurg,Malwan
+Sawantwadi,en,unit,Maharashtra,Sindhudurg,Sawantwadi
+Vaibhavvwadi,en,unit,Maharashtra,Sindhudurg,Vaibhavvwadi
+Vengurla,en,unit,Maharashtra,Sindhudurg,Vengurla
+Akkalkot,en,unit,Maharashtra,Solapur,Akkalkot
+Barshi,en,unit,Maharashtra,Solapur,Barshi
+Karmala,en,unit,Maharashtra,Solapur,Karmala
+Madha,en,unit,Maharashtra,Solapur,Madha
+Malshiras,en,unit,Maharashtra,Solapur,Malshiras
+Mangalwedha,en,unit,Maharashtra,Solapur,Mangalwedha
+Mohol,en,unit,Maharashtra,Solapur,Mohol
+N.Solapur,en,unit,Maharashtra,Solapur,N.Solapur
+North Solapur,en,unit,Maharashtra,Solapur,N.Solapur
+Pandharpur,en,unit,Maharashtra,Solapur,Pandharpur
+S.Solapur,en,unit,Maharashtra,Solapur,S.Solapur
+South Solapur,en,unit,Maharashtra,Solapur,S.Solapur
+Sangola,en,unit,Maharashtra,Solapur,Sangola
+Ambarnath,en,unit,Maharashtra,Thane,Ambarnath
+Bhivandi,en,unit,Maharashtra,Thane,Bhivandi
+Kalyan,en,unit,Maharashtra,Thane,Kalyan
+Murbad,en,unit,Maharashtra,Thane,Murbad
+Shahapur,en,unit,Maharashtra,Thane,Shahapur
+Thane,en,unit,Maharashtra,Thane,Thane
+Thana,en,unit,Maharashtra,Thane,Thane
+ठाणे,mr,unit,Maharashtra,Thane,Thane
+Ulhasnagar,en,unit,Maharashtra,Thane,Ulhasnagar
+Arvi,en,unit,Maharashtra,Wardha,Arvi
+Ashti,en,unit,Maharashtra,Wardha,Ashti
+Deoli,en,unit,Maharashtra,Wardha,Deoli
+Hinganghat,en,unit,Maharashtra,Wardha,Hinganghat
+Karanja,en,unit,Maharashtra,Wardha,Karanja
+Samudrapur,en,unit,Maharashtra,Wardha,Samudrapur
+Seloo,en,unit,Maharashtra,Wardha,Seloo
+Wardha,en,unit,Maharashtra,Wardha,Wardha
+वर्धा,mr,unit,Maharashtra,Wardha,Wardha
+Karanja,en,unit,Maharashtra,Washim,Karanja
+Malegaon,en,unit,Maharashtra,Washim,Malegaon
+Mangrulpir,en,unit,Maharashtra,Washim,Mangrulpir
+Manora,en,unit,Maharashtra,Washim,Manora
+Risod,en,unit,Maharashtra,Washim,Risod
+Washim,en,unit,Maharashtra,Washim,Washim
+Vashim,en,unit,Maharashtra,Washim,Washim
+वाशीम,mr,unit,Maharashtra,Washim,Washim
+वाशिम,hi,unit,Maharashtra,Washim,Washim
+Arni,en,unit,Maharashtra,Yavatmal,Arni
+Babulgaon,en,unit,Maharashtra,Yavatmal,Babulgaon
+Daravha,en,unit,Maharashtra,Yavatmal,Daravha
+Digras,en,unit,Maharashtra,Yavatmal,Digras
+Ghatanji,en,unit,Maharashtra,Yavatmal,Ghatanji
+Kalamb,en,unit,Maharashtra,Yavatmal,Kalamb
+Mahagaon,en,unit,Maharashtra,Yavatmal,Mahagaon
+Maregaon,en,unit,Maharashtra,Yavatmal,Maregaon
+Ner,en,unit,Maharashtra,Yavatmal,Ner
+Omarkhed,en,unit,Maharashtra,Yavatmal,Omarkhed
+Pandharkavada,en,unit,Maharashtra,Yavatmal,Pandharkavada
+Pusad,en,unit,Maharashtra,Yavatmal,Pusad
+Ralegaon,en,unit,Maharashtra,Yavatmal,Ralegaon
+Wani,en,unit,Maharashtra,Yavatmal,Wani
+Yeotmal,en,unit,Maharashtra,Yavatmal,Yeotmal
+Zara Zamani,en,unit,Maharashtra,Yavatmal,Zara Zamani
