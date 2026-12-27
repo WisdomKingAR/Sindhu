@@ -1,0 +1,224 @@
+"""Answer profile, timeseries and float_map questions about the Arabian Sea.
+
+run() is the only entry point. It reads the database, never writes, and fills every
+number from code.
+"""
+
+import datetime
+import sqlite3
+from itertools import groupby
+from operator import itemgetter
+
+from app.core.schema import QueryPlan
+from app.features.ocean import charts, queries
+from app.features.ocean.templates import ENGLISH_ONLY, LANGUAGES, TEXT
+
+BASIN = "Arabian Sea"
+Window = tuple[datetime.date, datetime.date]  # both days included
+
+
+def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
+    warnings = [] if lang in LANGUAGES else [ENGLISH_ONLY]
+    words = TEXT[lang if lang in LANGUAGES else "en"]
+    builder = BUILDERS.get(plan.intent or "")
+    if plan.action != "query" or plan.domain != "ocean" or builder is None:
+        return refuse(words["unsupported"], warnings)
+
+    first, last = queries.coverage(conn, BASIN)
+    origin = queries.source(conn)
+    if first is None or origin is None:
+        return refuse(words["no_data"], warnings)
+    held = (datetime.date.fromisoformat(first[:10]), to_date(last))
+
+    windows = asked_windows(plan, held[1])
+    asked = bool(plan.date_from or plan.date_to or plan.years)
+    if not asked:
+        warnings.append(words["latest"].format(year=held[1].year))
+    clipped = [(max(a, held[0]), min(b, held[1])) for a, b in windows]
+    used = [(a, b) for a, b in clipped if a <= b]
+    dates = {"start": held[0].isoformat(), "end": held[1].isoformat()}
+    if not used:
+        return refuse(words["no_period"].format(**dates), warnings)
+    if asked and outside_data(windows, held):
+        warnings.append(words["partial"].format(**dates))
+
+    built = builder(plan, words, conn, used)
+    if built is None:
+        return refuse(words["no_period"].format(**dates), warnings)
+    text, chart, notes, period = built
+    if plan.places:
+        warnings.append(words["place"])
+    warnings += notes + [words["offshore"]]
+    title, url, retrieved_on = origin
+    sources = [
+        {"title": title, "url": url, "period": period, "retrieved_on": retrieved_on}
+    ]
+    return {
+        "status": "answer",
+        "text": text,
+        "chart": chart,
+        "sources": sources,
+        "warnings": warnings,
+    }
+
+
+def refuse(text: str, warnings: list[str]) -> dict:
+    return {
+        "status": "refuse",
+        "text": text,
+        "chart": None,
+        "sources": [],
+        "warnings": warnings,
+    }
+
+
+def to_date(stamp: str) -> datetime.date:
+    return datetime.date.fromisoformat(stamp[:10])
+
+
+def asked_windows(plan: QueryPlan, latest: datetime.date) -> list[Window]:
+    """Explicit dates win, then years, then the latest year held."""
+    if plan.date_from or plan.date_to:
+        return [(plan.date_from or datetime.date.min, plan.date_to or latest)]
+    years = sorted(set(plan.years or [latest.year]))
+    return [
+        (datetime.date(y, 1, 1), datetime.date(y, 12, 31))
+        for y in years
+        if datetime.MINYEAR <= y <= datetime.MAXYEAR
+    ]
+
+
+def outside_data(windows: list[Window], held: Window) -> bool:
+    """True when something asked for lies beyond the months we hold."""
+    return any(
+        (a != datetime.date.min and a.strftime("%Y-%m") < held[0].strftime("%Y-%m"))
+        or b.strftime("%Y-%m") > held[1].strftime("%Y-%m")
+        for a, b in windows
+    )
+
+
+def read(
+    conn: sqlite3.Connection, sql: str, windows: list[Window], **params: object
+) -> list[tuple]:
+    rows: list[tuple] = []
+    for first, last in windows:
+        bounds = {
+            "basin": BASIN,
+            "start": first.isoformat(),
+            "end": (last + datetime.timedelta(days=1)).isoformat(),
+        }
+        rows += queries.fetch(conn, sql, bounds | params)
+    return rows
+
+
+def period_of(times: list[str]) -> str:
+    """The first and last day that actually have data."""
+    return f"{min(times)[:10]} to {max(times)[:10]}"
+
+
+def profile(
+    plan: QueryPlan, words: dict, conn: sqlite3.Connection, windows: list[Window]
+) -> tuple | None:
+    deepest = charts.STANDARD_LEVELS[-1] + charts.MAX_GAP_DBAR
+    rows = read(conn, queries.LEVELS, windows, metric=plan.metric, max_pres=deepest)
+    points, profiles, floats = charts.average_profile(rows)
+    if not points:
+        return None
+    period = period_of([row[2] for row in rows if row[0] in profiles])
+    label = words[plan.metric]
+    text = words["profile"].format(
+        period=period,
+        label=label,
+        top=points[0][0],
+        first=f"{points[0][1]:.2f}",
+        bottom=points[-1][0],
+        last=f"{points[-1][1]:.2f}",
+        n=len(profiles),
+        f=len(floats),
+    )
+    chart = charts.chart(
+        "profile",
+        [value for _, value, _ in points],
+        [(f"{label}, n={len(profiles)}", [level for level, _, _ in points])],
+        x_label=label,
+        y_label=words["pressure"],
+        invert_y=True,
+    )
+    return text, chart, [words["mixed"]], period
+
+
+def timeseries(
+    plan: QueryPlan, words: dict, conn: sqlite3.Connection, windows: list[Window]
+) -> tuple | None:
+    rows = read(
+        conn,
+        queries.LEVELS,
+        windows,
+        metric=plan.metric,
+        max_pres=charts.SURFACE_DBAR,
+    )
+    by_month, floats = charts.monthly_surface(rows)
+    if not by_month:
+        return None
+    months = [m for first, last in windows for m in months_between(first, last)]
+    means = [charts.mean(by_month[m]) if m in by_month else None for m in months]
+    counts = [len(by_month.get(m, [])) for m in months]
+    held = {m: charts.mean(v) for m, v in by_month.items()}
+    low, high = min(held, key=held.get), max(held, key=held.get)
+    period = period_of([row[2] for row in rows])
+    label = words[plan.metric]
+    text = words["timeseries"].format(
+        surface=charts.SURFACE_DBAR,
+        period=period,
+        label=label,
+        low=f"{held[low]:.2f}",
+        low_month=low,
+        high=f"{held[high]:.2f}",
+        high_month=high,
+        n=sum(counts),
+        f=len(floats),
+    )
+    chart = charts.chart(
+        "line",
+        months,
+        [(label, means), (words["profiles"], counts)],
+        x_label=words["month"],
+        y_label=label,
+    )
+    notes = [words["empty_months"]] if None in means else []
+    return text, chart, notes, period
+
+
+def months_between(first: datetime.date, last: datetime.date) -> list[str]:
+    start = first.year * 12 + first.month - 1
+    end = last.year * 12 + last.month - 1
+    return [f"{n // 12}-{n % 12 + 1:02d}" for n in range(start, end + 1)]
+
+
+def float_map(
+    plan: QueryPlan, words: dict, conn: sqlite3.Connection, windows: list[Window]
+) -> tuple | None:
+    """There is no map in Round 1, so this is a table of each float's last position."""
+    rows = read(conn, queries.FLOATS, windows)
+    if not rows:
+        return None
+    labels, counts, lats, lons = [], [], [], []
+    for wmo, group in groupby(rows, key=itemgetter(0)):
+        seen = list(group)
+        _, time, lat, lon = seen[-1]
+        labels.append(f"{wmo} ({time[:10]})")
+        counts.append(len(seen))
+        lats.append(round(lat, 2))
+        lons.append(round(lon, 2))
+    period = period_of([row[1] for row in rows])
+    text = words["float_map"].format(period=period, f=len(labels), n=len(rows))
+    chart = charts.chart(
+        "table",
+        labels,
+        [(words["profiles"], counts), (words["lat"], lats), (words["lon"], lons)],
+        x_label=words["float"],
+    )
+    return text, chart, [], period
+
+
+BUILDERS = {"profile": profile, "timeseries": timeseries, "float_map": float_map}

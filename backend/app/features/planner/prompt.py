@@ -6,7 +6,7 @@ tests/gold_questions.jsonl, because that would spoil the score.
 
 import json
 
-PROMPT_VERSION = "planner-2"
+PROMPT_VERSION = "planner-3"
 
 # Update these when more data is loaded.
 HELD_STATE = "Maharashtra"
@@ -76,7 +76,7 @@ PLACES
 - Ocean plans have an empty places list and basin "Arabian Sea".
 
 OTHER FIELDS
-- years: groundwater only. The years the user named. null means the latest year, also
+- years: the years the user named, for groundwater and ocean. null means the latest year, also
   when the user says now or latest. For trend with no years use all of
   {YEARS_TEXT}. For category_change use the first and last year, and with no
   years use the latest two.
@@ -167,15 +167,16 @@ EXAMPLES: list[tuple[str, dict]] = [
         ),
     ),
     (
-        "ऑक्टोबर 2026 मध्ये अरबी समुद्रात खोलीनुसार क्षारता किती होती?",
+        "ऑक्टोबर 2025 मध्ये अरबी समुद्रात खोलीनुसार क्षारता किती होती?",
         _plan(
             "mr",
             domain="ocean",
             intent="profile",
             metric="psal",
             basin="Arabian Sea",
-            date_from="2026-10-01",
-            date_to="2026-10-31",
+            years=[2025],
+            date_from="2025-10-01",
+            date_to="2025-10-31",
         ),
     ),
     (

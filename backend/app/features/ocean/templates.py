@@ -1,0 +1,130 @@
+"""Sentences in en, hi and mr. Code fills every number; no model writes these."""
+
+LANGUAGES = ("en", "hi", "mr")
+
+TEXT = {
+    "en": {
+        "temp_c": "Temperature (°C)",
+        "psal": "Salinity (PSS-78)",
+        "pressure": "Pressure (dbar)",
+        "month": "Month",
+        "float": "Float WMO id (last profile date)",
+        "profiles": "Profiles",
+        "lat": "Last latitude (°N)",
+        "lon": "Last longitude (°E)",
+        "profile": (
+            "Arabian Sea, {period}: average {label} is {first} at {top} dbar and"
+            " {last} at {bottom} dbar, from {n} profiles by {f} floats."
+        ),
+        "timeseries": (
+            "Arabian Sea near the surface (top {surface} dbar), {period}: monthly"
+            " average {label} ranged from {low} ({low_month}) to {high}"
+            " ({high_month}), from {n} profiles by {f} floats."
+        ),
+        "float_map": (
+            "Arabian Sea, {period}: {f} Argo floats recorded {n} profiles. The table"
+            " gives each float's last position."
+        ),
+        "latest": "No period was asked for, so this shows {year}, the latest held.",
+        "partial": "We hold {start} to {end}. Dates outside that are not included.",
+        "offshore": (
+            "Argo floats are offshore. This is not coastal water and does not explain"
+            " groundwater."
+        ),
+        "mixed": (
+            "This averages different places and seasons. Some levels use fewer"
+            " profiles than others."
+        ),
+        "empty_months": "Months with no profile are left empty.",
+        "place": "This is for the whole Arabian Sea box, not for a named place.",
+        "no_data": "No ocean data is loaded.",
+        "no_period": "We hold Arabian Sea data from {start} to {end} only.",
+        "unsupported": (
+            "For the ocean I can show depth profiles, change over time and float"
+            " positions."
+        ),
+    },
+    "hi": {
+        "temp_c": "तापमान (°C)",
+        "psal": "लवणता (PSS-78)",
+        "pressure": "दाब (dbar)",
+        "month": "महीना",
+        "float": "फ्लोट WMO आईडी (आखिरी प्रोफ़ाइल की तारीख)",
+        "profiles": "प्रोफ़ाइल",
+        "lat": "आखिरी अक्षांश (°N)",
+        "lon": "आखिरी देशांतर (°E)",
+        "profile": (
+            "अरब सागर, {period}: औसत {label} {top} dbar पर {first} और {bottom} dbar पर"
+            " {last} है। आधार: {f} फ्लोट की {n} प्रोफ़ाइल।"
+        ),
+        "timeseries": (
+            "अरब सागर की सतह के पास (ऊपरी {surface} dbar), {period}: मासिक औसत {label}"
+            " {low} ({low_month}) से {high} ({high_month}) के बीच रहा। आधार: {f}"
+            " फ्लोट की {n} प्रोफ़ाइल।"
+        ),
+        "float_map": (
+            "अरब सागर, {period}: {f} आर्गो फ्लोट ने {n} प्रोफ़ाइल दर्ज कीं। तालिका में हर"
+            " फ्लोट की आखिरी स्थिति है।"
+        ),
+        "latest": "कोई अवधि नहीं पूछी गई, इसलिए सबसे नया उपलब्ध साल {year} दिखाया है।",
+        "partial": (
+            "हमारे पास {start} से {end} तक का डेटा है। उसके बाहर की तारीखें शामिल नहीं हैं।"
+        ),
+        "offshore": (
+            "आर्गो फ्लोट तट से दूर होते हैं। यह तटीय पानी नहीं है और इससे भूजल की व्याख्या नहीं होती।"
+        ),
+        "mixed": ("इस औसत में अलग-अलग जगहें और मौसम शामिल हैं। कुछ स्तरों पर कम प्रोफ़ाइल हैं।"),
+        "empty_months": "जिन महीनों में कोई प्रोफ़ाइल नहीं है, वे खाली छोड़े गए हैं।",
+        "place": "यह पूरे अरब सागर क्षेत्र के लिए है, किसी एक जगह के लिए नहीं।",
+        "no_data": "समुद्र का कोई डेटा लोड नहीं है।",
+        "no_period": "हमारे पास अरब सागर का डेटा सिर्फ़ {start} से {end} तक का है।",
+        "unsupported": (
+            "समुद्र के लिए मैं गहराई के साथ प्रोफ़ाइल, समय के साथ बदलाव और फ्लोट की"
+            " स्थिति दिखा सकता हूँ।"
+        ),
+    },
+    "mr": {
+        "temp_c": "तापमान (°C)",
+        "psal": "क्षारता (PSS-78)",
+        "pressure": "दाब (dbar)",
+        "month": "महिना",
+        "float": "फ्लोट WMO आयडी (शेवटच्या प्रोफाइलची तारीख)",
+        "profiles": "प्रोफाइल",
+        "lat": "शेवटचे अक्षांश (°N)",
+        "lon": "शेवटचे रेखांश (°E)",
+        "profile": (
+            "अरबी समुद्र, {period}: सरासरी {label} {top} dbar वर {first} आणि {bottom}"
+            " dbar वर {last} आहे. आधार: {f} फ्लोटचे {n} प्रोफाइल."
+        ),
+        "timeseries": (
+            "अरबी समुद्राच्या पृष्ठभागाजवळ (वरचे {surface} dbar), {period}: मासिक सरासरी"
+            " {label} {low} ({low_month}) ते {high} ({high_month}) दरम्यान होते. आधार:"
+            " {f} फ्लोटचे {n} प्रोफाइल."
+        ),
+        "float_map": (
+            "अरबी समुद्र, {period}: {f} आर्गो फ्लोटनी {n} प्रोफाइल नोंदवले. तक्त्यात"
+            " प्रत्येक फ्लोटची शेवटची जागा दिली आहे."
+        ),
+        "latest": "कालावधी विचारला नाही, म्हणून उपलब्ध असलेले सर्वात नवे वर्ष {year} दाखवले आहे.",
+        "partial": (
+            "आमच्याकडे {start} ते {end} पर्यंतचा डेटा आहे. त्याबाहेरील तारखा धरलेल्या नाहीत."
+        ),
+        "offshore": (
+            "आर्गो फ्लोट किनाऱ्यापासून दूर असतात. हे किनारी पाणी नाही आणि यावरून भूजलाचे"
+            " स्पष्टीकरण मिळत नाही."
+        ),
+        "mixed": ("या सरासरीत वेगवेगळ्या जागा आणि ऋतू आहेत. काही स्तरांवर कमी प्रोफाइल आहेत."),
+        "empty_months": "ज्या महिन्यांत प्रोफाइल नाही ते रिकामे ठेवले आहेत.",
+        "place": "हे संपूर्ण अरबी समुद्र क्षेत्रासाठी आहे, एखाद्या ठिकाणासाठी नाही.",
+        "no_data": "समुद्राचा कोणताही डेटा भरलेला नाही.",
+        "no_period": "आमच्याकडे अरबी समुद्राचा डेटा फक्त {start} ते {end} पर्यंतचा आहे.",
+        "unsupported": (
+            "समुद्रासाठी मी खोलीनुसार प्रोफाइल, काळानुसार बदल आणि फ्लोटची जागा दाखवू शकतो."
+        ),
+    },
+}
+
+ENGLISH_ONLY = (
+    "Ocean answers are written in English, Hindi and Marathi only, so this one is in"
+    " English."
+)
