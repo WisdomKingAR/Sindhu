@@ -345,7 +345,7 @@ def difference(slide):
          "60 queries: 88.3% ran. Not the share answered correctly",
          "Faithfulness 0.667, 65% pass; hallucination 0.200. Query count not stated",
          "Accuracy claimed; test-query count and definition not found",
-         "Correct plan: English 14/15, Hindi 14/15, Marathi 14/15. One run"),
+         "Correct plan: English 27/30, Hindi 26/30, Marathi 27/30. One run"),
         ("Correct answers on a stated set",
          "not found", "not found", "not found",
          "Not yet: plans are scored, answer values are not"),
@@ -391,7 +391,7 @@ def difference(slide):
          "Source, period and link on each data answer. Rows assessed on different "
          "units are not compared as equal."),
         ("03", "Scored strictly, limits shown",
-         "Every plan field must match. 5 of the 15 questions should refuse or "
+         "Every plan field must match. 9 of the 30 questions should refuse or "
          "clarify. Hindi and Marathi are not yet checked by a speaker."),
     ]
     for i, (number, title, body) in enumerate(cards):
@@ -572,21 +572,21 @@ def results(slide):
     # Planner score (one run of the 15 held-out English rows, 27 Dec 2026).
     box(slide, 1.13, 2.75, 5.2, 7.9, line=RED, width=2)
     text(slide, 1.38, 2.92, 4.8, 0.45, "Query planner", size=22, font=HEAD, bold=True)
-    text(slide, 1.38, 3.45, 4.8, 1.15, "14 / 15", size=66, font=HEAD, bold=True,
+    text(slide, 1.38, 3.45, 4.8, 1.15, "27 / 30", size=66, font=HEAD, bold=True,
          color=RED)
     text(slide, 1.38, 4.7, 4.75, 0.7,
          "English test questions gave the correct plan. One run each, 27 Dec.", size=16)
-    rows = [("English", "14 / 15"), ("Hindi", "14 / 15 *"),
-            ("Marathi", "14 / 15 *")]
+    rows = [("English", "27 / 30"), ("Hindi", "26 / 30 *"),
+            ("Marathi", "27 / 30 *")]
     for i, (language, score) in enumerate(rows):
         y = 5.65 + i * 0.5
         chip(slide, 1.38, y, 1.9, language, size=13, h=0.42)
         chip(slide, 3.36, y, 2.72, score, size=13, h=0.42, dashed=i > 0,
              color=CREAM)
     text(slide, 1.38, 7.35, 4.75, 3.2,
-         [[("The one miss: ", {"bold": True, "color": RED}),
-           ("\u201cWhich talukas in Amravati district were over-exploited in 2025?\u201d "
-            "was planned as a ranking, not a category count, in all three languages.", {})],
+         [[("Misses: ", {"bold": True, "color": RED}),
+           ("mostly \u201chow many\u201d and \u201cwhich talukas\u201d planned a different "
+            "way that gives the same answer. One Hindi comparison used the wrong measure.", {})],
           "Romanised and mixed Hindi and Marathi: 11/12 *.",
           "* Not yet checked by a speaker.",
           "This scores the plan only, not the figures in the answer."],

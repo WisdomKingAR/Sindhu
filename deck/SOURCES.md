@@ -18,7 +18,7 @@ Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
 |---|---|---|
 | 4 | Maharashtra 2023 to 2025 loaded | `gw_assessment` joined to `unit`: 353, 359, 359 rows, Maharashtra only |
 | 4 | Argo 2023 to 2025 | `argo_profile`: 4,170 profiles, 70 floats, 2023-01-01 to 2025-12-31 |
-| 5, 6, 7 | English, Hindi, Marathi 14/15 each; Romanised and mixed 11/12; the Amravati miss | `python -m app.features.planner.score`, one run, 27 Dec, on `backend/tests/gold_questions.jsonl`. Hindi, Marathi, Romanised and mixed rows are not yet checked by a speaker |
+| 5, 6, 7 | English 27/30, Hindi 26/30, Marathi 27/30, Romanised and mixed 11/12 | `python -m app.features.planner.score`, one run, 27 Dec, 102 rows in `backend/tests/gold_questions.jsonl`. Hindi and Marathi rows are not yet checked by a speaker. Of 11 misses, 10 give the same answer as expected and 1 (hi20) uses the wrong measure |
 | 5, 6 | 5 of 15 should refuse or clarify, all did | en11 to en15 in the gold file; the only miss was en06, so these five were correct |
 | 5 | AquaRAG: 60 queries, 88.3% ran | AquaRAG PDF, Table I |
 | 5 | SeaSense: faithfulness 0.667, 65% pass, hallucination 0.200 | SeaSense PDF, Table I. Its conclusion says faithfulness 0.96, which disagrees |
