@@ -3,6 +3,7 @@
 STATUS = {
     "VALIDATION_ERROR": 422,
     "RATE_LIMITED": 429,
+    "DAILY_LIMIT": 429,  # waiting a minute does not help, so it is told apart
     "LLM_UNAVAILABLE": 503,
     "NOT_FOUND": 404,
     "INTERNAL_ERROR": 500,

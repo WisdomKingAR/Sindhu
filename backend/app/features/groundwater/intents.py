@@ -3,6 +3,7 @@
 from app.features.groundwater.charts import chart
 from app.features.groundwater.context import Context, Result
 from app.features.groundwater.measures import Item, category_for, value_of
+from app.features.groundwater.queries import Row
 
 CATEGORIES = ("safe", "semi_critical", "critical", "over_exploited", "saline")
 SECTORS = {
@@ -17,9 +18,11 @@ def _place_items(ctx: Context) -> list[Item]:
     items = []
     for place in ctx.plan.places:
         rows = [r for r in ctx.rows(place) if r.assessment_year == ctx.year]
+        label = ctx.label(place)
         if rows:
-            label = ctx.label(place)
             items.append(Item(place.name, label, rows, place.level == "unit"))
+        else:
+            ctx.warn("no_rows", place=label, years=ctx.year)
     units = [i.rows[0] for i in items if i.is_unit]
     _, out = ctx.same_kind(units)
     return [i for i in items if not (i.is_unit and i.rows[0] in out)]
@@ -56,6 +59,7 @@ def compare(ctx: Context) -> Result:
     if not items:
         return ctx.no_data()
     ctx.use(items)
+    ctx.note_kinds(items)
     figures = [value_of(i, ctx.metric) for i in items]
     listed = "; ".join(f"{i.label} {ctx.show(v)}" for i, v in zip(items, figures))
     text = ctx.say("compare", year=ctx.year, metric=ctx.say(ctx.metric), items=listed)
@@ -74,9 +78,12 @@ def trend(ctx: Context) -> Result:
     series, sentences = [], []
     for place in ctx.plan.places:
         rows = [r for r in ctx.rows(place) if r.assessment_year in years]
+        label = ctx.label(place)
+        held = {r.assessment_year for r in rows}
+        if absent := [str(y) for y in years if y not in held]:
+            ctx.warn("no_rows", place=label, years=", ".join(absent))
         if not rows:
             continue
-        label = ctx.label(place)
         rows = _comparable_years(ctx, label, rows, place.level == "unit")
         figures = []
         for year in years:
@@ -104,8 +111,16 @@ def trend(ctx: Context) -> Result:
 
 
 def _comparable_years(ctx: Context, label: str, rows: list, is_unit: bool) -> list:
-    """A taluka's years count only if assessed the same way as its newest one."""
+    """A taluka's years count only if assessed the same way as its newest one.
+
+    A district keeps all its years, with a note when its units changed kind.
+    """
     if not is_unit:
+        kinds: dict[int, set] = {}
+        for r in rows:
+            kinds.setdefault(r.assessment_year, set()).add(r.assessed_as)
+        if any(k != kinds[max(kinds)] for k in kinds.values()):
+            ctx.warn("mixed_years", place=label)
         return rows
     newest = max(rows, key=lambda r: r.assessment_year).assessed_as
     out = [str(r.assessment_year) for r in rows if r.assessed_as != newest]
@@ -134,7 +149,12 @@ def _group_items(ctx: Context, counting: bool = False) -> tuple[list[Item], list
         kept, out = rows, []
     else:
         kept, out = ctx.same_kind(rows)
-    return [Item(r.unit_name, r.unit_name, [r], True) for r in kept], out
+    return [_unit_item(ctx, r) for r in kept], out
+
+
+def _unit_item(ctx: Context, row: Row) -> Item:
+    label = ctx.unit_label(row.unit_name, row.district)
+    return Item(label, label, [row], True)
 
 
 def _units_word(ctx: Context) -> str:
@@ -149,7 +169,7 @@ def _cut(ctx: Context, items: list) -> list:
 
 
 def _ordered(ctx: Context, items: list[Item], metric: str) -> list[Item]:
-    sign = 1 if ctx.ascending else -1
+    sign = 1 if ctx.plan.lowest_first else -1
 
     def order(item: Item) -> tuple:
         figure = value_of(item, metric)
@@ -165,17 +185,18 @@ def rank(ctx: Context) -> Result:
     ctx.use(items)
     if ctx.plan.category:
         return _in_category(ctx, items, table=False)
+    if all(value_of(i, ctx.metric) is None for i in items):
+        return ctx.no_figure()
     unranked = [i.label for i in items if value_of(i, ctx.metric) is None]
     if unranked:
         ctx.warn("not_ranked", names=", ".join(unranked))
     ranked = [i for i in items if value_of(i, ctx.metric) is not None]
     shown = _cut(ctx, _ordered(ctx, ranked, ctx.metric))
-    if not shown:
-        return ctx.no_data()
+    ctx.note_kinds(shown)
     figures = [value_of(i, ctx.metric) for i in shown]
     listed = ", ".join(f"{i.name} ({ctx.show(v)})" for i, v in zip(shown, figures))
     text = ctx.say(
-        "rank_low" if ctx.ascending else "rank_high",
+        "rank_low" if ctx.plan.lowest_first else "rank_high",
         year=ctx.year,
         units=_units_word(ctx),
         scope=ctx.scope_label(),
@@ -306,19 +327,14 @@ def category_change(ctx: Context) -> Result:
     ]
     if not pairs:
         return ctx.no_data()
-    ctx.use([Item(r.unit_name, r.unit_name, [r], True) for p in pairs for r in p])
+    ctx.use([_unit_item(ctx, r) for pair in pairs for r in pair])
     ctx.warn("boundaries")
     ctx.warn("change_meaning")
     left = len(old.keys() | new.keys()) - len(pairs)
     if left:
         ctx.warn("change_left_out", count=left)
     changed = sorted(
-        (
-            (a, b)
-            for a, b in pairs
-            if a.category != b.category
-            if ctx.plan.category in (None, b.category)
-        ),
+        ((a, b) for a, b in pairs if a.category != b.category),
         key=lambda p: (p[1].district, p[1].unit_name),
     )
     return _change_answer(ctx, changed, len(pairs), first, last)
@@ -327,19 +343,29 @@ def category_change(ctx: Context) -> Result:
 def _change_answer(
     ctx: Context, changed: list, total: int, first: int, last: int
 ) -> Result:
+    """With a category, only moves into it or out of it are listed."""
+    wanted = ctx.plan.category
+    every = len(changed)
+    key = "change"
+    if wanted:
+        key = "change_in"
+        changed = [p for p in changed if wanted in (p[0].category, p[1].category)]
     shown = _cut(ctx, changed)
+    names = [ctx.unit_label(b.unit_name, b.district) for _, b in shown]
     listed = "; ".join(
-        f"{b.unit_name} ({ctx.say(a.category)} → {ctx.say(b.category)})"
-        for a, b in shown
+        f"{name} ({ctx.say(a.category)} → {ctx.say(b.category)})"
+        for name, (a, b) in zip(names, shown)
     )
     text = ctx.say(
-        "change" if changed else "change_none",
+        key if changed else f"{key}_none",
         first=first,
         last=last,
         count=len(changed),
         total=total,
         scope=ctx.scope_label(),
         items=listed,
+        category=ctx.say(wanted) if wanted else "",
+        every=every,
     )
     series = [
         (ctx.say("category_column", year=first), [a.category for a, _ in shown]),
@@ -347,5 +373,4 @@ def _change_answer(
         (ctx.say("stage_column", year=first), [a.stage_pct for a, _ in shown]),
         (ctx.say("stage_column", year=last), [b.stage_pct for _, b in shown]),
     ]
-    names = [b.unit_name for _, b in shown]
     return ctx.answer(text, chart("table", names, series, x_label=ctx.say("taluka")))

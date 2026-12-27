@@ -82,6 +82,31 @@ def test_load_twice_keeps_one_copy_and_other_rows(tmp_path: Path) -> None:
     connection.close()
 
 
+def test_an_empty_month_does_not_erase_a_full_one(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    db = tmp_path / "t.db"
+    ingest_argo.load(db, [("2024-01", frame(point()))], retrieved_on="2026-01-01")
+    empty = [("2024-01", pd.DataFrame()), ("2024-02", pd.DataFrame())]
+    ingest_argo.load(db, empty, retrieved_on="2026-02-02")
+    connection = sqlite3.connect(db)
+    assert connection.execute("SELECT COUNT(*) FROM argo_level").fetchone() == (1,)
+    connection.close()
+    said = capsys.readouterr().out
+    assert "2024-01" in said and "2024-02" not in said
+
+
+def test_an_empty_refresh_keeps_the_saved_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    monkeypatch.setattr(ingest_argo, "fetch_month", lambda month: frame(point()))
+    ingest_argo.cached_month("2024-01", tmp_path, refresh=False)
+    monkeypatch.setattr(ingest_argo, "fetch_month", lambda month: pd.DataFrame())
+    table, _ = ingest_argo.cached_month("2024-01", tmp_path, refresh=True)
+    assert len(table) == 1
+    assert "kept" in capsys.readouterr().out
+
+
 def test_month_bounds() -> None:
     assert ingest_argo.months("2023-11", "2024-02") == [
         "2023-11",

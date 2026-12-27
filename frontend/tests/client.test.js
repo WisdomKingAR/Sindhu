@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { askQuestion, getCatalog, TIMEOUT_MS, toAnswer } from '../src/shared/api/client.js'
 
@@ -95,5 +96,11 @@ describe('getCatalog', () => {
   it('reads language codes from the catalog', async () => {
     stubFetch(async () => respond(200, { languages: ['en', 'gu'], beta_languages: ['kn'] }))
     expect((await getCatalog()).languages).toEqual(['en', 'gu', 'kn'])
+  })
+})
+
+describe('.env.example', () => {
+  it('calls the API unless sample data is asked for', () => {
+    expect(readFileSync('.env.example', 'utf8')).toMatch(/^VITE_USE_MOCK=false\r?$/m)
   })
 })

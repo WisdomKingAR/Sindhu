@@ -7,7 +7,7 @@ One page: chat on the left, the result on the right. Below 768 px it is one colu
 ```bash
 cd frontend
 npm install
-cp .env.example .env      # keeps VITE_USE_MOCK=true, so no backend is needed
+cp .env.example .env      # calls the API; set VITE_USE_MOCK=true in .env for sample data without a backend
 npm run dev               # http://localhost:5173
 ```
 

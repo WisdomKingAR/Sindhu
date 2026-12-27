@@ -52,6 +52,8 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     text, chart, notes, period = built
     if plan.metric == "psal" and plan.intent != "float_map":
         warnings.append(words["bad_salinity"].format(wmo=BAD_SALINITY_WMO))
+    if plan.depth_dbar is not None and plan.intent != "profile":
+        warnings.append(words["no_depth_here"].format(depth=plan.depth_dbar))
     if plan.places:
         warnings.append(words["place"])
     warnings += notes + [words["offshore"]]
@@ -143,6 +145,10 @@ def profile(
         n=len(profiles),
         f=len(floats),
     )
+    notes = [words["mixed"]]
+    if plan.depth_dbar is not None:
+        text, note = at_depth(plan.depth_dbar, rows, text, words, period, label)
+        notes.insert(0, note)
     chart = charts.chart(
         "profile",
         [value for _, value, _ in points],
@@ -151,7 +157,26 @@ def profile(
         y_label=words["pressure"],
         invert_y=True,
     )
-    return text, chart, [words["mixed"]], period
+    return text, chart, notes, period
+
+
+def at_depth(
+    depth: int, rows: list[tuple], text: str, words: dict, period: str, label: str
+) -> tuple[str, str]:
+    """The sentence for the one depth asked for, and the note that goes with it."""
+    points, _, floats = charts.average_profile(rows, (depth,))
+    if not points:
+        return text, words["no_depth"].format(depth=depth)
+    _, value, count = points[0]
+    sentence = words["at_depth"].format(
+        period=period,
+        label=label,
+        depth=depth,
+        value=f"{value:.2f}",
+        n=count,
+        f=len(floats),
+    )
+    return sentence, words["whole_profile"]
 
 
 def timeseries(

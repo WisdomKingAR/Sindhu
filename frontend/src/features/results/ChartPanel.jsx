@@ -48,7 +48,15 @@ export default function ChartPanel({ chart }) {
   // Table answers, and kinds not drawn yet (line, stacked), are shown as a table.
   if (!DRAWN.includes(chart.kind)) {
     const props = tableProps(chart)
-    return <DataTable caption={t('summaryTable', { n: props.rows.length })} {...props} />
+    const table = <DataTable caption={t('summaryTable', { n: props.rows.length })} {...props} />
+    if (!chart.yLabel) return table
+    // The column heads are places or sectors, so the metric and unit are said here.
+    return (
+      <figure className="m-0 space-y-2">
+        <figcaption className="font-semibold">{chart.yLabel}</figcaption>
+        {table}
+      </figure>
+    )
   }
 
   const summary = summarise(chart, t)

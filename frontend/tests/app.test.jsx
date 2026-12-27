@@ -135,6 +135,46 @@ describe('an answer', () => {
     expect(screen.getByText('Not computed')).toBeTruthy()
   })
 
+  it('writes large numbers in a table the way the answer text does', async () => {
+    serve(reply({ chart: { kind: 'table', x: ['A'], series: [{ name: 'Recharge', y: [201136.25] }] } }))
+    render(<App />)
+    type('recharge')
+    tap('Send')
+    expect(await screen.findByRole('cell', { name: '201,136.25' })).toBeTruthy()
+  })
+
+  it('does not call a saline unit "Not computed" as a category', async () => {
+    const chart = { kind: 'stat', x: ['A'], series: [{ name: 'Stage', y: [null] }], thresholds: [70, 90, 100] }
+    serve(reply({ text: 'A is Saline.', chart }))
+    render(<App />)
+    type('A?')
+    tap('Send')
+    await screen.findByText('A is Saline.', { selector: 'p:not(.sr-only)' })
+    // Once, as the missing value. Not a second time as a category.
+    expect(screen.getAllByText('Not computed')).toHaveLength(1)
+  })
+
+  it.each([
+    ['line', 'Stage of extraction (%)'],
+    ['stacked', 'ham'],
+  ])('says the metric and unit above a %s table', async (kind, label) => {
+    serve(reply({ chart: { kind, x: ['2025'], y_label: label, series: [{ name: 'Pune', y: [1] }] } }))
+    render(<App />)
+    type('trend')
+    tap('Send')
+    expect(await screen.findByText(label)).toBeTruthy()
+  })
+
+  it('draws no chart for an empty one', async () => {
+    serve(reply({ chart: { kind: 'hbar', x: [], series: [{ name: 'Stage', y: [] }], thresholds: [70, 90, 100] } }))
+    render(<App />)
+    type('none')
+    tap('Send')
+    expect(await screen.findByText('This answer has no chart.')).toBeTruthy()
+    expect(screen.queryByTestId('plot')).toBeNull()
+    expect(screen.queryByRole('table')).toBeNull()
+  })
+
   it('does not send a saved beta language the catalog no longer offers', async () => {
     localStorage.setItem('sindhu.answer', 'kn')
     render(<App />)
@@ -155,6 +195,36 @@ describe('an answer', () => {
     tap(example)
     await within(panel).findByRole('link', { name: /Open the source/ })
     expect(screen.getByRole('button', { name: 'Show this result' }).getAttribute('aria-pressed')).toBe('true')
+  })
+})
+
+describe('a wide screen after no new result', () => {
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: query.includes('min-width'),
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+  })
+
+  it.each([
+    ['refusal', () => respond(200, reply({ type: 'refuse', text: 'No' }))],
+    ['clarify', () => respond(200, reply({ type: 'clarify', text: 'Which?' }))],
+    ['error', () => respond(500, {})],
+  ])('marks the older chart as earlier after a %s', async (_, next) => {
+    render(<App />)
+    tap(example)
+    const panel = screen.getByRole('region', { name: 'Result' })
+    await within(panel).findByRole('link', { name: /Open the source/ })
+    expect(within(panel).queryByText('Earlier result')).toBeNull()
+    chat.mockImplementationOnce(async () => next())
+    type('again')
+    tap('Send')
+    expect(await within(panel).findByText('Earlier result')).toBeTruthy()
+    tap('हिंदी')
+    expect(within(panel).getByText('पहले का नतीजा')).toBeTruthy()
+    tap('मराठी')
+    expect(within(panel).getByText('आधीचा निकाल')).toBeTruthy()
   })
 })
 
@@ -188,6 +258,22 @@ describe('errors', () => {
     tap('Retry')
     await screen.findByRole('link', { name: /Open the source/ })
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
+})
+
+describe('the daily limit', () => {
+  it.each([
+    [null, /try again tomorrow/],
+    ['हिंदी', /कल फिर कोशिश करें/],
+    ['मराठी', /उद्या पुन्हा प्रयत्न करा/],
+  ])('says to come back tomorrow (%s)', async (language, message) => {
+    chat.mockImplementation(async () => respond(429, { error: { code: 'DAILY_LIMIT' } }))
+    render(<App />)
+    if (language) tap(language)
+    type('hello')
+    fireEvent.keyDown(box(), { key: 'Enter' })
+    expect((await screen.findAllByText(message)).length).toBeGreaterThan(0)
+    expect(screen.queryByText(/Wait a minute|एक मिनट|एक मिनिट/)).toBeNull()
   })
 })
 

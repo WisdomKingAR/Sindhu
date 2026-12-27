@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from app.features.places.matcher import PlaceIndex, match_place
+from app.features.places.matcher import PlaceIndex, match_place, to_place
 from app.features.places.roman import roman, sound
-from app.features.places.scan import find_places
+from app.features.places.scan import find_places, scan
+from app.features.planner.result import button
 
 DEV_FILE = Path(__file__).parents[1] / "dev_questions.jsonl"
 
@@ -159,3 +160,66 @@ def test_roman(text: str, expected: str) -> None:
 )
 def test_same_sound(devanagari: str, latin: str) -> None:
     assert sound(devanagari) == sound(latin)
+
+
+@pytest.mark.parametrize("language", ["en", "hi", "mr"])
+def test_every_button_names_its_own_place(index: PlaceIndex, language: str) -> None:
+    """All 359 talukas and 36 districts, typed back exactly as we offer them."""
+    places = {to_place(a).model_dump_json(): to_place(a) for _, a in index.rows}
+    talukas = [p for p in places.values() if p.level == "unit"]
+    assert len(talukas) == 359
+    wrong = []
+    for place in places.values():
+        text = button(place, language)
+        said = scan(index, text)
+        got = [match_place(index, p).place for p in said.places]
+        if got != [place] or not said.only_place:
+            wrong.append((text, got))
+    assert wrong == []
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("अहमदनगर जिल्ह्यात पाणी किती?", "Ahilyanagar"),
+        ("उस्मानाबादमध्ये किती उपसा?", "Dharashiv"),
+        ("औरंगाबाद में दोहन का स्तर", "Chhatrapati Sambhajinagar"),
+        ("बुलडाण्यात पाणी सुरक्षित आहे का?", "Buldhana"),
+        ("सताऱ्यात किती उपसा?", "Satara"),
+        ("सतारा में पानी", "Satara"),
+        ("खंडाळ्यात पाणी", "Khandala"),
+    ],
+)
+def test_old_names_and_case_endings(
+    index: PlaceIndex, question: str, expected: str
+) -> None:
+    place = match_place(index, find_places(index, question)[0]).place
+    assert place is not None and place.name == expected
+
+
+def test_indore_is_not_read_as_indapur(index: PlaceIndex) -> None:
+    assert found(index, "इंदौर में भूजल का स्तर कितना है?") == ["unknown"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Show me a list of over-exploited talukas for farmers",
+        "Which districts are in danger?",
+        "WHICH TALUKAS ARE CRITICAL",
+        "Which Talukas Are Critical",
+        "Which industrial areas use most water?",
+        "Please rank all talukas from highest to lowest",
+        "कोणत्या जिल्ह्यांमध्ये भूजल धोक्यात आहे?",
+        "भूजल पुनर्भरण के हिसाब से जिलों की सूची दिखाइए",
+        "राज्यातील अतिशोषित तालुक्यांची यादी द्या",
+        "kontya talukyat pani sarvat kami aahe",
+        "farming ke liye sabse zyada pani kahan use hota hai",
+        "How does salinity vary with depth in the monsoon?",
+    ],
+)
+def test_a_statewide_question_has_no_unread_name(
+    index: PlaceIndex, question: str
+) -> None:
+    said = scan(index, question)
+    assert (said.places, said.ignored) == ([], [])

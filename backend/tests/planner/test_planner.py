@@ -79,7 +79,10 @@ def test_ambiguous_karjat_asks_which(index: PlaceIndex) -> None:
     result, _ = plan_with(index, reply, question="कर्जत तालुक्यात पाणी सुरक्षित आहे का?")
     assert result.plan.action == "clarify"
     assert result.plan.language == "mr"
-    assert result.suggestions == ["Karjat, Ahilyanagar", "Karjat, Raigad"]
+    assert result.suggestions == [
+        "Karjat तालुका, Ahilyanagar जिल्हा",
+        "Karjat तालुका, Raigad जिल्हा",
+    ]
 
 
 def test_unknown_place_offers_close_names(index: PlaceIndex) -> None:

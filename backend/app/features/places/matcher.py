@@ -122,8 +122,9 @@ class PlaceIndex:
 
 def close_rows(index: PlaceIndex, name: str, level: str) -> list[Alias]:
     """The one place spelled almost like `name`, or nothing if there is doubt."""
-    name = roman(name) if is_devanagari(name) else name
-    if len(key(name)) < CLOSE_MIN_LETTERS:
+    # Sound has been tried for Devanagari. A guess on top of our own Latin spelling
+    # goes too far: इंदौर (Indore) came out as Indapur.
+    if is_devanagari(name) or len(key(name)) < CLOSE_MIN_LETTERS:
         return []
     ranked = index.ranked(name, (level,))
     if not ranked or ranked[0][0] < CLOSE_SCORE:

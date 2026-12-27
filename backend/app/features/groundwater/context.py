@@ -2,6 +2,7 @@
 
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import cached_property
 
 from sqlalchemy import Connection
 
@@ -29,7 +30,6 @@ class Context:
     connection: Connection
     language: str
     years: list[int]  # years held
-    ascending: bool
     warnings: list[str] = field(default_factory=list)
     used: list[Row] = field(default_factory=list)  # rows behind the answer
     sql: set[str] = field(default_factory=set)
@@ -41,6 +41,14 @@ class Context:
     @property
     def year(self) -> int:
         return max(self.plan.years or self.years)
+
+    @cached_property
+    def repeated(self) -> set[str]:
+        return queries.repeated_names(self.connection)
+
+    @cached_property
+    def years_given(self) -> list[int]:
+        return queries.years_given(self.connection, self.metric)
 
     def say(self, key: str, **values: object) -> str:
         return say(key, self.language, **values)
@@ -62,7 +70,13 @@ class Context:
     def label(self, place: Place) -> str:
         if place.level == "district":
             return self.say("district_name", name=place.name)
+        if place.level == "unit":
+            return self.unit_label(place.name, place.district)
         return place.name
+
+    def unit_label(self, name: str, district: str | None) -> str:
+        """Khed is in two districts, so its district is shown with it."""
+        return f"{name} ({district})" if name in self.repeated else name
 
     def rows(self, place: Place) -> list[Row]:
         self.sql.add(queries.ROWS[place.level])
@@ -70,12 +84,13 @@ class Context:
 
     def scope_rows(self, year: int | None = None) -> list[Row]:
         """Rows of every named place, each taluka once."""
-        found = {
-            (r.unit_id, r.assessment_year): r
-            for place in self.plan.places
-            for r in self.rows(place)
-            if year is None or r.assessment_year == year
-        }
+        found = {}
+        for place in self.plan.places:
+            rows = self.rows(place)
+            rows = [r for r in rows if year is None or r.assessment_year == year]
+            if not rows and year:
+                self.warn("no_rows", place=self.label(place), years=year)
+            found |= {(r.unit_id, r.assessment_year): r for r in rows}
         return list(found.values())
 
     def scope_label(self) -> str:
@@ -90,16 +105,41 @@ class Context:
         if out:
             self.warn(
                 "left_out",
-                names=", ".join(r.unit_name for r in out),
+                names=", ".join(self.unit_label(r.unit_name, r.district) for r in out),
                 kinds=", ".join(sorted({str(r.assessed_as) for r in out})),
                 kept=str(kept),
             )
         return [r for r in rows if r.assessed_as == kept], out
 
+    def note_kinds(self, items: list[Item]) -> None:
+        """Say which of the places compared were assessed on other kinds of unit."""
+        kinds = {i.label: frozenset(str(r.assessed_as) for r in i.rows) for i in items}
+        if len(set(kinds.values())) < 2:
+            return
+        usual = Counter(kinds.values()).most_common(1)[0][0]
+        other = {label: found for label, found in kinds.items() if found != usual}
+        self.warn(
+            "mixed_compare",
+            names=", ".join(other),
+            kinds=", ".join(sorted(frozenset().union(*other.values()))),
+            usual=", ".join(sorted(usual)),
+        )
+
+    def not_printed(self, year: int) -> str | None:
+        """The sentence for a figure that year's report does not give at all."""
+        if year in self.years_given or year not in self.years:
+            return None
+        years = ", ".join(str(y) for y in self.years_given)
+        metric = self.say(self.metric)
+        return self.say("not_printed", year=year, metric=metric, years=years)
+
     def use(self, items: list[Item]) -> None:
         """Record the rows shown and add the notes that go with them."""
         for item in items:
             self.used += item.rows
+            missing = self.not_printed(item.rows[0].assessment_year)
+            if missing and missing not in self.warnings:
+                self.warnings.append(missing)
             if item.is_unit:
                 kinds = {r.assessed_as for r in item.rows}
                 if "watershed_apportioned_to_taluka" in kinds:
@@ -109,12 +149,17 @@ class Context:
             if len({r.assessed_as for r in item.rows}) > 1:
                 self.warn("mixed_total")
             column = "extract_total_ham" if self.metric == "stage_pct" else self.metric
-            if any(getattr(r, column) is None for r in item.rows):
+            if not missing and any(getattr(r, column) is None for r in item.rows):
                 self.warn("missing_in_sum")
 
     def no_data(self) -> Result:
         years = ", ".join(str(y) for y in self.years)
         return Result("refuse", self.say("no_data", years=years))
+
+    def no_figure(self) -> Result:
+        """Rows exist but none has the figure asked for."""
+        missing = self.not_printed(self.year)
+        return Result("refuse", missing) if missing else self.no_data()
 
     def answer(self, text: str, chart: dict) -> Result:
         # These three name their years in the answer already.

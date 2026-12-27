@@ -9,6 +9,7 @@ changes if a total does not match the state report.
 
 import argparse
 import csv
+from collections import Counter
 from pathlib import Path
 
 from sqlalchemy import Connection, create_engine, text
@@ -106,15 +107,16 @@ def to_number(value: str) -> float | None:
 def read_rows(csv_path: Path) -> tuple[list[dict], list[dict]]:
     """Turn the CSV into unit rows and assessment rows for Maharashtra."""
     with csv_path.open(encoding="utf-8-sig", newline="") as file:
-        source_rows = [r for r in csv.DictReader(file) if r["state"] == STATE]
+        source_rows = [r for r in csv.DictReader(file) if r["state"].strip() == STATE]
+    unknown = sorted({r["year"].strip() for r in source_rows} - set(map(str, REPORTS)))
+    if unknown:
+        raise ValueError(f"No report is listed for the year {', '.join(unknown)}")
 
     units: dict[str, dict] = {}
     assessments = []
     # Newest year first, so a unit is shown with its 2025 spelling.
     for row in sorted(source_rows, key=lambda r: int(r["year"]), reverse=True):
         year = int(row["year"])
-        if year not in REPORTS:
-            continue
         district, name = place_names(row["district"], row["unit"])
         unit_id = f"{STATE_CODE}|{district.lower()}|{name.lower()}"
         units.setdefault(
@@ -248,11 +250,20 @@ def load(
     return len(assessments)
 
 
+def counts(csv_path: Path = CSV_PATH) -> str:
+    """How many talukas each year has, to compare with the report by eye."""
+    units, assessments = read_rows(csv_path)
+    years = Counter(row["assessment_year"] for row in assessments)
+    listed = ", ".join(f"{year}: {years[year]}" for year in sorted(years))
+    return f"{len(units)} talukas. Rows per year: {listed}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     db_path = parser.parse_args().db
     print(f"Loaded {load(db_path)} assessment rows into {db_path}")
+    print(counts())
 
 
 if __name__ == "__main__":

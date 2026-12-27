@@ -7,11 +7,21 @@ to matcher.py, which decides which stored place is meant or that we must ask.
 
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from itertools import pairwise
 
 from app.core.schema import Place
 from app.features.places.matcher import PlaceIndex, close_rows, key, match_place
 from app.features.places.roman import is_devanagari
+from app.features.places.vocabulary import (
+    AFTER_NAME,
+    BEFORE_NAME,
+    DIVISION,
+    LOCATIVE,
+    REGION,
+    is_ordinary,
+)
+from app.features.places.vocabulary import word_list as _list
 
 # Parts of words, so that forms such as तालुक्यात and talukyat match too.
 UNIT_WORDS = re.compile(
@@ -24,17 +34,12 @@ DISTRICT_WORDS = re.compile(
 )
 # "Latur talukas" are the talukas inside Latur, so they do not make Latur a taluka.
 PLURAL = re.compile(
-    r"(taluk|taluq|tehsil|tahsil|block)\w*s$|taluke$|talukyan|तालुके|तालुकाओं|"
-    r"तालुक्यां|तहसीलें|तहसीलों",
+    r"(taluk|taluq|tehsil|tahsil|block)\w*s\b|taluke\b|talukyan|talukaon|"
+    r"तालुके|तालुकाओं|तालुकों|तालुक्यां|तहसीलें|तहसीलों",
     re.IGNORECASE,
 )
 
 LONGEST_NAME = 4  # words
-
-
-def _list(text: str) -> list[str]:
-    """Word lists are written as plain text, with | between names of several words."""
-    return text.split("|") if "|" in text else text.split()
 
 
 SUFFIXES = {
@@ -80,6 +85,14 @@ NOT_NAMES = {
     ),
 }
 
+# Not Mumbai: it lies in Thane and Raigad districts, so we ask.
+NEW_TOWNS = {key(name) for name in _list("Navi Mumbai|New Mumbai|नवी मुंबई|नवीं मुंबई")}
+# What may stand beside a name when somebody answers "Which one?".
+SMALL_WORDS = {
+    *_list("the in of i mean meant yes one please district taluka wala wali vala hai"),
+    *_list("में का की वाला वाली वाले मधील मधले हाँ हो मतलब म्हणजे"),
+}
+
 # States and territories we hold nothing for. Cities are left to the model.
 OTHER_STATES = {
     key(name)
@@ -113,6 +126,21 @@ class Mention:
     place: Place
     first: int  # word numbers, last one included
     last: int
+    known: bool = True  # False: it stands where a name should, but we hold no such name
+
+
+@dataclass(frozen=True)
+class Found:
+    """What one question says about places. Names are still unmatched."""
+
+    places: list[Place]
+    known: bool = False  # at least one of them is a name we can read
+    ignored: list[str] = field(default_factory=list)  # may be places, not in `places`
+    region: str | None = None  # Vidarbha and the like, as typed
+    lists_talukas: bool = False  # "which taluka", "talukas in ...", not "Karad taluka"
+    lists_districts: bool = False
+    both_talukas: bool = False  # "Latur and Nanded talukas"
+    only_place: bool = False  # nothing but a name: an answer to "Which one?"
 
 
 def split_words(text: str) -> list[Word]:
@@ -158,6 +186,10 @@ def _without_ending(word: str) -> list[str]:
             found.append(stem)
             if stem.endswith("ा"):
                 found.append(stem[:-1])
+    for stem in list(found):  # सताऱ्या comes from सतारा, खंडाळ्या from खंडाळा
+        if stem.endswith("्या"):
+            base = stem.removesuffix("्या").replace("ऱ", "र")
+            found += [f"{base}ा", f"{base}े"]
     return found
 
 
@@ -169,7 +201,8 @@ class Scanner:
         self.question = unicodedata.normalize("NFC", question)
         self.words = split_words(self.question)
         self.known: dict[str, str] = {}  # stem to a spelling the matcher knows
-        for name, alias in index.rows:
+        # Districts first: अकोल्यात is from अकोला, not from the taluka अकोले.
+        for name, alias in sorted(index.rows, key=lambda r: r[1].level != "district"):
             for stem in _stems(name):
                 self.known.setdefault(stem, alias.alias)
         for name, alias in index.rows:  # a real spelling beats a derived form
@@ -178,6 +211,11 @@ class Scanner:
     def mentions(self) -> list[Mention]:
         found, at = [], 0
         while at < len(self.words):
+            if self._is_new_town(at):
+                name = Place(level="district", name=self._text(at, at + 1))
+                found.append(Mention(name, at, at + 1, known=False))
+                at += 2
+                continue
             for size in range(min(LONGEST_NAME, len(self.words) - at), 0, -1):
                 place = self._read(at, at + size - 1)
                 if place:
@@ -191,6 +229,14 @@ class Scanner:
     def _word(self, at: int) -> str:
         return self.words[at].text if 0 <= at < len(self.words) else ""
 
+    def _text(self, first: int, last: int) -> str:
+        """The words as typed, cut to what a Place can hold."""
+        return self.question[self.words[first].start : self.words[last].end][:100]
+
+    def _is_new_town(self, at: int) -> bool:
+        joined = "".join(word.key for word in self.words[at : at + 2])
+        return bool(NEW_TOWNS & set(_without_ending(joined)))
+
     def _says_unit(self, at: int) -> bool:
         word = self._word(at)
         return bool(UNIT_WORDS.match(word)) and not PLURAL.search(word)
@@ -202,8 +248,8 @@ class Scanner:
         joined = "".join(word.key for word in self.words[first : last + 1])
         stems = _without_ending(joined)
         if OTHER_STATE_FORMS & set(stems):
-            name = self.question[self.words[first].start : self.words[last].end]
-            return Place(level="state", name=name[:100], state=name[:100])
+            name = self._text(first, last)
+            return Place(level="state", name=name, state=name)
         for stem in stems:
             if stem in self.known and self._is_meant(self.known[stem], first, last):
                 return self._place(self.known[stem], last)
@@ -245,24 +291,145 @@ class Scanner:
         unit = self._says_unit(last + 1)
         return Place(level="unit" if unit else "district", name=name)
 
-    def unknown(self, found: list[Mention]) -> list[Mention]:
-        """A word that stands where a name should, as in "Foobar taluka"."""
-        taken = {n for m in found for n in range(m.first, m.last + 1)}
-        names = []
-        for at in range(len(self.words) - 1):
-            word = self._word(at)
-            unit = self._says_unit(at + 1)
-            if at in taken or not (unit or self._says_district(at + 1)):
+    def unknown(self, found: list[Mention]) -> tuple[list[Mention], list[str]]:
+        """Words that may be places we do not know, as in "Foobar taluka".
+
+        The first list is what the question is about, so the matcher will ask. The
+        second only stands near a place we did read, so the answer just mentions it.
+        """
+        names: list[Mention] = []
+        runs = self._runs({n for m in found for n in range(m.first, m.last + 1)})
+        added = True
+        while added:  # "Belgaum, Hubli and Pune": one name in a list leads to the next
+            listed = [r for r in runs if self._in_list(*r, found + names)]
+            names += [self._unread(*run) for run in listed]
+            runs = [run for run in runs if run not in listed]
+            added = bool(listed)
+        ignored = []
+        for first, last in runs:
+            capital = self._is_capital(first)
+            named = self._says_unit(last + 1) or self._says_district(last + 1)
+            if self._is_everyday(first, last) and not self._in_slot(first, last):
                 continue
-            if key(word) in NOT_NAMES or len(key(word)) < 3 or key(word).isdigit():
+            slot = capital or self._in_slot(first, last)
+            if (not found and (slot or named or first == 0)) or (named and capital):
+                names.append(self._unread(first, last))
+            elif slot or self._leads(first, last):
+                ignored.append(self._text(first, last))
+        return names, ignored
+
+    def _is_everyday(self, first: int, last: int) -> bool:
+        """A name we hold that is also a word, such as नगर, and was not meant."""
+        stems = _without_ending(self.words[first].key)
+        sounds = [self.index.sounding(stem, "unit") for stem in stems]
+        return first == last and (any(sounds) or any(s in self.known for s in stems))
+
+    def _unread(self, first: int, last: int) -> Mention:
+        level = "unit" if self._says_unit(last + 1) else "district"
+        place = Place(level=level, name=self._text(first, last))
+        return Mention(place, first, last, known=False)
+
+    def _runs(self, taken: set[int]) -> list[tuple[int, int]]:
+        """Words we cannot explain, with neighbours as one name: Pimpri Chinchwad."""
+        runs: list[tuple[int, int]] = []
+        for at, word in enumerate(self.words):
+            if at in taken or self._is_ordinary(word):
                 continue
-            if UNIT_WORDS.match(word) or DISTRICT_WORDS.match(word):
+            if runs and runs[-1][1] == at - 1 and self._gap(at - 1, at).isspace():
+                runs[-1] = (runs[-1][0], at)
+            else:
+                runs.append((at, at))
+        return runs
+
+    @staticmethod
+    def _is_ordinary(word: Word) -> bool:
+        about = UNIT_WORDS.match(word.text) or DISTRICT_WORDS.match(word.text)
+        listed = word.key in NOT_NAMES or word.key in JOINING
+        return bool(about) or listed or is_ordinary(word.text)
+
+    def _gap(self, left: int, right: int) -> str:
+        return self.question[self.words[left].end : self.words[right].start]
+
+    def _is_capital(self, at: int) -> bool:
+        """A capital means something only when other words have none."""
+        mixed = any(word.text.islower() for word in self.words[1:])
+        return mixed and at > 0 and self._word(at)[0].isupper()
+
+    def _in_list(self, first: int, last: int, names: list[Mention]) -> bool:
+        """True beside a name with only "and", a comma or "district" in between."""
+        for name in names:
+            left, right = (
+                (name.last, first) if name.last < first else (last, name.first)
+            )
+            if left >= right:
                 continue
-            capital = word[0].isupper() and at > 0
-            if capital or not found:
-                place = Place(level="unit" if unit else "district", name=word[:100])
-                names.append(Mention(place, at, at))
-        return names
+            between = self.words[left + 1 : right]
+            joined = any(w.key in JOINING for w in between)
+            joined = joined or bool(re.search("[,&/]", self._gap(left, right)))
+            if joined and all(
+                w.key in JOINING
+                or w.key == "the"
+                or UNIT_WORDS.match(w.text)
+                or DISTRICT_WORDS.match(w.text)
+                for w in between
+            ):
+                return True
+        return False
+
+    def _in_slot(self, first: int, last: int) -> bool:
+        """True where a name usually stands: "in X", "X में", "Xमध्ये", "and X?"."""
+        before = first - 1
+        if self._word(before).casefold() == "the":
+            before -= 1
+        word = key(self._word(last))
+        ending = any(word.endswith(e) and len(word) > len(e) + 2 for e in LOCATIVE)
+        return (
+            ending
+            or key(self._word(before)) in BEFORE_NAME
+            or key(self._word(last + 1)) in AFTER_NAME
+            or (before == 0 and key(self._word(before)) in JOINING)
+        )
+
+    def _leads(self, first: int, last: int) -> bool:
+        """ "hinjewadi in Pune": the first word is what the question is about."""
+        return first == 0 and key(self._word(last + 1)) in BEFORE_NAME
+
+    def scan(self) -> Found:
+        known = self.mentions()
+        unread, ignored = self.unknown(known)
+        found = sorted(known + unread, key=lambda m: m.first)
+        named = {n for m in found for n in range(m.first, m.last + 1)}
+        beside = {m.last + 1 for m in found} | {m.first - 1 for m in found}
+        free = [n for n in range(len(self.words)) if n not in named and n not in beside]
+        rest = [w for n, w in enumerate(self.words) if n not in named]
+        return Found(
+            places=self.merge(found),
+            known=any(m.known for m in found),
+            ignored=ignored,
+            region=self._region(found),
+            lists_talukas=bool(PLURAL.search(self.question))
+            or any(UNIT_WORDS.match(self._word(n)) for n in free),
+            lists_districts=any(self._says_district(n) for n in free),
+            both_talukas=len(found) > 1
+            and bool(PLURAL.search(self._word(found[-1].last + 1)))
+            and all(self._listed(a, b, len(found)) for a, b in pairwise(found)),
+            only_place=bool(found)
+            and not ignored
+            and all(
+                w.key in SMALL_WORDS
+                or UNIT_WORDS.match(w.text)
+                or DISTRICT_WORDS.match(w.text)
+                for w in rest
+            ),
+        )
+
+    def _region(self, found: list[Mention]) -> str | None:
+        if region := REGION.search(self.question):
+            return region.group()[:100]
+        for name in found:  # "Nagpur division" is several districts
+            if DIVISION.match(self._word(name.last + 1)):
+                return self._text(name.first, name.last + 1)
+        return None
 
     def merge(self, found: list[Mention]) -> list[Place]:
         """Turn mentions into places.
@@ -307,7 +474,11 @@ class Scanner:
             inside = Place(
                 level="unit", name=unit.place.name, district=district.place.name
             )
-            same = key(unit.place.name) == key(district.place.name)
+            # "Akola taluka, Akola district" is one place, "Akola, Akola" is not.
+            said_both = unit.place.level == "unit" and self._says_district(
+                district.last + 1
+            )
+            same = key(unit.place.name) == key(district.place.name) and not said_both
             is_unit = unit.place.level == "unit" or not self.index.exact(
                 unit.place.name, "district"
             )
@@ -316,12 +487,14 @@ class Scanner:
         return None
 
 
+def scan(index: PlaceIndex, question: str) -> Found:
+    """Everything the question says about places."""
+    return Scanner(index, question).scan()
+
+
 def find_places(index: PlaceIndex, question: str) -> list[Place]:
     """Every place the question names, in order. Names are still unmatched."""
-    scanner = Scanner(index, question)
-    found = scanner.mentions()
-    found = sorted(found + scanner.unknown(found), key=lambda m: m.first)
-    return scanner.merge(found)
+    return scan(index, question).places
 
 
 def names_unit(index: PlaceIndex, place: Place) -> bool:

@@ -180,18 +180,48 @@ def test_ocean_answer_is_passed_through(
     assert body["warnings"] == ["offshore"]
 
 
-def test_ocean_failure_is_a_plain_refusal(
+def test_an_ocean_fault_is_an_error_and_not_missing_data(
+    client: TestClient,
+    model: FakeModel,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    def broken_run(plan, lang, conn) -> dict:
+        raise RuntimeError("secret detail")
+
+    fake_ocean(monkeypatch, broken_run)
+    model.reply = ocean_plan()
+    response = ask(client, "sea salinity")
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+    assert "secret" not in response.text
+    assert "broken_run" in caplog.text and "RuntimeError" in caplog.text
+    assert "secret" not in caplog.text and "salinity" not in caplog.text
+
+
+def test_missing_ocean_tables_are_said_to_be_missing(
     client: TestClient, model: FakeModel, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def run(plan, lang, conn) -> dict:
-        raise RuntimeError("secret detail")
+        return conn.execute("SELECT * FROM not_there")
 
     fake_ocean(monkeypatch, run)
     model.reply = ocean_plan()
     body = ask(client, "sea salinity").json()
     assert body["type"] == "refuse"
     assert "ocean data is not loaded" in body["text"].lower()
-    assert "secret" not in json.dumps(body)
+
+
+def test_the_daily_limit_has_its_own_code(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.dependency_overrides.pop(route.get_generate)
+    settings = Settings(_env_file=None, gemini_api_key="x", gemini_model="m")
+    monkeypatch.setattr(route, "get_settings", lambda: settings)
+    monkeypatch.setattr(route.LLM_PER_DAY, "limit", 0)
+    response = ask(client, "a new question")
+    assert response.status_code == 429
+    assert response.json()["error"]["code"] == "DAILY_LIMIT"
 
 
 @pytest.mark.parametrize(

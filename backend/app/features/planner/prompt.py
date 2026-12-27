@@ -6,7 +6,7 @@ tests/gold_questions.jsonl, because that would spoil the score.
 
 import json
 
-PROMPT_VERSION = "planner-3"
+PROMPT_VERSION = "planner-4"
 
 # Update these when more data is loaded.
 HELD_STATE = "Maharashtra"
@@ -87,6 +87,9 @@ OTHER FIELDS
 - category: safe, semi_critical, critical, over_exploited or saline when the user names
   one, otherwise null.
 - limit: how many rows the user asked for, otherwise 20.
+- lowest_first: true when a list should start with the lowest figure, otherwise false.
+  The safest places have the lowest stage. The least safe have the highest.
+- depth_dbar: ocean only, the one depth asked for. Read metres as dbar. Otherwise null.
 
 FOLLOW-UPS
 - If the question only makes sense with previous_plan ("and in 2023?", "what about
@@ -117,6 +120,8 @@ def _plan(language: str, action: str = "query", **fields: object) -> dict:
         "category": None,
         "group_by": None,
         "limit": 20,
+        "lowest_first": False,
+        "depth_dbar": None,
         "message": None,
     }
     return empty | fields
@@ -142,6 +147,7 @@ EXAMPLES: list[tuple[str, dict]] = [
             places=[_place("district", "Beed")],
             group_by="unit",
             limit=5,
+            lowest_first=True,
         ),
     ),
     (

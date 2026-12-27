@@ -59,6 +59,77 @@ READ_AS_PLACE: Texts = {
     "mr": "मी {typed} हे {name} असे समजलो.",
 }
 
+# Buttons. The scanner must read each of these back as the same place.
+UNIT_BUTTON: Texts = {
+    "en": "{name} taluka, {district} district",
+    "hi": "{name} तालुका, {district} ज़िला",
+    "mr": "{name} तालुका, {district} जिल्हा",
+}
+DISTRICT_BUTTON: Texts = {
+    "en": "{name} district",
+    "hi": "{name} ज़िला",
+    "mr": "{name} जिल्हा",
+}
+NOT_READ: Texts = {
+    "en": 'I could not read "{name}" as a place, so this answer leaves it out.',
+    "hi": "मैं “{name}” को जगह के रूप में नहीं पढ़ पाया, इसलिए यह उत्तर में शामिल नहीं है।",
+    "mr": "“{name}” हे ठिकाण म्हणून मला वाचता आले नाही, म्हणून ते या उत्तरात नाही.",
+}
+REGION: Texts = {
+    "en": (
+        "The reports give figures for talukas, districts and the state, not for"
+        " {name}. Please name a district."
+    ),
+    "hi": (
+        "रिपोर्ट में तालुका, ज़िले और राज्य के आँकड़े हैं, {name} के नहीं। कृपया किसी ज़िले का नाम लिखें।"
+    ),
+    "mr": (
+        "अहवालात तालुका, जिल्हा आणि राज्याचे आकडे आहेत, {name} यासाठी नाहीत. कृपया"
+        " जिल्ह्याचे नाव लिहा."
+    ),
+}
+# Limits other than those of the categories.
+SHARE_FILTER: Texts = {
+    "en": (
+        "I cannot filter by that limit yet. I can list a category: safe (up to 70%),"
+        " semi-critical (above 70 to 90%), critical (above 90 to 100%) or"
+        " over-exploited (above 100%)."
+    ),
+    "hi": (
+        "मैं अभी इस सीमा से नहीं छाँट सकता। मैं एक श्रेणी की सूची दे सकता हूँ: सुरक्षित (70% तक),"
+        " अर्ध-गंभीर (70 से 90%), गंभीर (90 से 100%) या अति-दोहित (100% से अधिक)।"
+    ),
+    "mr": (
+        "मी अजून या मर्यादेनुसार निवड करू शकत नाही. मी एका श्रेणीची यादी देऊ शकतो: सुरक्षित"
+        " (70% पर्यंत), अंशतः शोषित (70 ते 90%), शोषित (90 ते 100%) किंवा अतिशोषित"
+        " (100% पेक्षा जास्त)."
+    ),
+}
+SHARE_READ: Texts = {
+    "en": "I read that limit as the category {name}.",
+    "hi": "मैंने उस सीमा को श्रेणी {name} समझा है।",
+    "mr": "मी ती मर्यादा {name} ही श्रेणी असे समजलो.",
+}
+COUNT_RANK: Texts = {
+    "en": (
+        "I cannot rank districts by how many talukas are in a category yet. I can rank"
+        " them by stage of extraction, or count the talukas in one district."
+    ),
+    "hi": (
+        "मैं अभी ज़िलों को किसी श्रेणी के तालुकों की संख्या से क्रम में नहीं लगा सकता। मैं उन्हें दोहन के"
+        " स्तर से क्रम में लगा सकता हूँ, या एक ज़िले के तालुके गिन सकता हूँ।"
+    ),
+    "mr": (
+        "मी अजून एखाद्या श्रेणीतील तालुक्यांच्या संख्येनुसार जिल्ह्यांचा क्रम लावू शकत नाही. मी"
+        " उपशाच्या पातळीनुसार क्रम लावू शकतो, किंवा एका जिल्ह्यातील तालुके मोजू शकतो."
+    ),
+}
+ONE_DEPTH: Texts = {
+    "en": "I can show one depth at a time, so this is the whole profile.",
+    "hi": "मैं एक बार में एक ही गहराई दिखा सकता हूँ, इसलिए यह पूरी प्रोफ़ाइल है।",
+    "mr": "मी एका वेळी एकच खोली दाखवू शकतो, म्हणून हे संपूर्ण प्रोफाइल आहे.",
+}
+
 SECOND_PLACE: Texts = {
     "en": "I could read only one place. Which places should I compare?",
     "hi": "मुझे केवल एक जगह का नाम समझ आया। किन जगहों की तुलना करनी है?",

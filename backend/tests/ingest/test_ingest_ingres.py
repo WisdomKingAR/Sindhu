@@ -153,6 +153,37 @@ def test_rerun_does_not_duplicate(tmp_path: Path) -> None:
     assert first[:3] == [3, 359, 1071]
 
 
+def changed_csv(folder: Path, change) -> Path:
+    with ingest_ingres.CSV_PATH.open(encoding="utf-8", newline="") as file:
+        rows = [change(row) for row in csv.DictReader(file)]
+    path = folder / "changed.csv"
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
+
+
+def test_a_year_without_a_report_stops_the_load(tmp_path: Path) -> None:
+    path = changed_csv(
+        tmp_path, lambda r: r | {"year": r["year"].replace("2023", "2022")}
+    )
+    with pytest.raises(ValueError, match="2022"):
+        ingest_ingres.read_rows(path)
+
+
+def test_spaces_around_the_state_do_not_lose_rows(tmp_path: Path) -> None:
+    path = changed_csv(tmp_path, lambda r: r | {"state": f" {r['state']} "})
+    units, rows = ingest_ingres.read_rows(path)
+    assert (len(units), len(rows)) == (359, 1071)
+
+
+def test_the_load_reports_its_counts() -> None:
+    assert ingest_ingres.counts() == (
+        "359 talukas. Rows per year: 2023: 353, 2024: 359, 2025: 359"
+    )
+
+
 def test_failed_total_check_rolls_back(tmp_path: Path) -> None:
     path = tmp_path / "rollback.db"
     ingest_ingres.load(path)

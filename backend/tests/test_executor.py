@@ -155,7 +155,7 @@ def test_trend_uses_every_year(conn: Connection) -> None:
 
 def test_rank_lowest_first(conn: Connection) -> None:
     query = plan("rank", MH, group_by="district", limit=3)
-    low = column(execute(query, conn, ascending=True), 0)
+    low = column(execute(query.model_copy(update={"lowest_first": True}), conn), 0)
     high = column(execute(query, conn), 0)
     assert low == sorted(low) and high == sorted(high, reverse=True)
     assert low[0] < high[0]

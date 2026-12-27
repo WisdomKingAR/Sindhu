@@ -7,7 +7,8 @@ A or D use the adjusted values and R uses the raw ones, and only QC flags 1 and 
 kept. The flags are checked again here. Each month is saved to data/ocean/ as
 Parquet, so a second run needs no network (use --refresh to download again).
 It is safe to run again: a month's rows are replaced in one short transaction, and
-groundwater rows are never touched.
+groundwater rows are never touched. A month we hold is never replaced by an empty one,
+because an empty reply is more likely a server fault than floats that vanished.
 """
 
 import argparse
@@ -79,8 +80,11 @@ def cached_month(month: str, folder: Path, refresh: bool) -> tuple[pd.DataFrame,
     if refresh or not path.exists():
         table = fetch_month(month)
         table = table.assign(retrieved_on=datetime.date.today().isoformat())
-        folder.mkdir(parents=True, exist_ok=True)
-        table.to_parquet(path, index=False)
+        if table.empty and path.exists() and len(pd.read_parquet(path)):
+            print(f"{month}: the download is empty, so the saved file is kept")
+        else:
+            folder.mkdir(parents=True, exist_ok=True)
+            table.to_parquet(path, index=False)
     table = pd.read_parquet(path)
     dates = table["retrieved_on"]
     today = datetime.date.today().isoformat()
@@ -131,13 +135,17 @@ def to_rows(table: pd.DataFrame) -> tuple[list[dict], list[dict]]:
 
 def replace_month(
     connection: Connection, month: str, profiles: list[dict], levels: list[dict]
-) -> None:
+) -> bool:
+    """Swap a month's rows. False, and no change, if that would empty the month."""
     window = {
         "source": SOURCE_ID,
         "start": f"{month}-01",
         "end": f"{next_month(month)}-01",
     }
     where = "source_id = :source AND time >= :start AND time < :end"
+    if not profiles:
+        held = text(f"SELECT COUNT(*) FROM argo_profile WHERE {where}")
+        return connection.execute(held, window).scalar() == 0
     connection.execute(
         text(
             "DELETE FROM argo_level WHERE profile_id IN"
@@ -146,8 +154,6 @@ def replace_month(
         window,
     )
     connection.execute(text(f"DELETE FROM argo_profile WHERE {where}"), window)
-    if not profiles:
-        return
     connection.execute(
         text(
             "INSERT INTO argo_profile (profile_id, wmo, cycle, time, lat, lon, basin,"
@@ -163,6 +169,7 @@ def replace_month(
         ),
         levels,
     )
+    return True
 
 
 def save_source(connection: Connection, retrieved_on: str) -> None:
@@ -206,7 +213,10 @@ def load(
         for month, table in tables:
             profiles, levels = to_rows(table)
             with engine.begin() as connection:
-                replace_month(connection, month, profiles, levels)
+                if not replace_month(connection, month, profiles, levels):
+                    print(
+                        f"{month}: no profiles in this load, so the old rows are kept"
+                    )
             totals[0] += len(profiles)
             totals[1] += len(levels)
     finally:

@@ -9,7 +9,8 @@ import datetime
 import re
 
 from app.features.places.matcher import key
-from app.features.places.scan import split_words
+from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, split_words
+from app.features.places.vocabulary import word_list
 
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
@@ -21,7 +22,16 @@ RANGE = re.compile(
     re.IGNORECASE,
 )
 SINCE = re.compile(
-    r"\bsince\b|\bfrom\b|\bonwards?\b|पासून|\d\s*से\b|के बाद|\bpasun\b", re.IGNORECASE
+    r"\bsince\b|\bfrom\s+(?:the\s+)?\d{4}|\bonwards?\b|पासून|के बाद|\bpasun\b|"
+    # Not \b: Python does not count a vowel sign as part of a word.
+    r"\d\s*से(?=\s|$)(?!\s*(?:ज़्यादा|ज्यादा|अधिक|कम|तुलना))",
+    re.IGNORECASE,
+)
+# "The last 2 years", "पिछले 3 साल"
+RECENT = re.compile(
+    r"(?:last|past|previous|recent|पिछले|गेल्या|मागील|pichh?le|gelya)\s+(\S+)\s+"
+    r"(?:years?|साल|वर्ष|saal|varsh)",
+    re.IGNORECASE,
 )
 
 # Forms start with these. A case ending may follow (डिसेंबरमध्ये).
@@ -62,6 +72,29 @@ NUMBERS = {
     for word in forms.split()
 }
 
+# Words just before a number of rows.
+LEADS = {
+    key(word)
+    for word in word_list(
+        "top first highest lowest worst best bottom largest smallest safest least most "
+        "टॉप शीर्ष पहले पहिले पहिल्या सर्वोच्च अव्वल pehle pahile pahle"
+    )
+}
+# "5 most stressed talukas" is a number of rows, "5 in all talukas" is not.
+BREAKS = {
+    key(word)
+    for word in word_list(
+        "in at by for with and or which what is are में मे और या मध्ये आणि किंवा कौन कोणते "
+        "mein aur ani"
+    )
+}
+GIVE = {key(word) for word in word_list("बता दिखा दे लिख बना कर भेज सुना समझा निकाल")}
+NOT_ROWS = re.compile(
+    r"\s*(?:%|per\s?cent|pct\b|प्रतिशत|फ़ीसदी|फीसदी|टक्क|pratishat|takk|years?\b|saal|varsh|"
+    r"साल|वर्ष|months?\b|महीन|महिन|m\b|met(?:re|er)|मीटर|dbar)",
+    re.IGNORECASE,
+)
+
 SCRIPTS = {
     "gu": re.compile(r"[\u0A80-\u0AFF]"),
     "kn": re.compile(r"[\u0C80-\u0CFF]"),
@@ -87,16 +120,23 @@ def years(question: str) -> list[int]:
     return sorted(found)
 
 
-def trend_years(question: str, held: tuple[int, ...]) -> list[int]:
-    """The years a trend covers: a range is filled in, and no year means all."""
+def asked_years(question: str, held: tuple[int, ...]) -> list[int]:
+    """Every year meant: "since 2023" and "2023 to 2025" are filled in."""
     named = years(question)
-    if not named:
-        return list(held)
+    if not named and (recent := RECENT.search(question)):
+        word = key(recent.group(1))
+        count = int(word) if word.isdecimal() else NUMBERS.get(word)
+        return list(held[-count:]) if count else []
     if len(named) == 1 and SINCE.search(question) and named[0] <= held[-1]:
         return list(range(named[0], held[-1] + 1))
     if len(named) == 2 and RANGE.search(question):
         return list(range(named[0], named[1] + 1))
     return named
+
+
+def trend_years(question: str, held: tuple[int, ...]) -> list[int]:
+    """The years a trend covers. No year means all of them."""
+    return asked_years(question, held) or list(held)
 
 
 def _month(word: str) -> int | None:
@@ -126,6 +166,10 @@ def _months(question: str) -> list[tuple[int, int | None]]:
     return found
 
 
+def names_month(question: str) -> bool:
+    return bool(_months(question))
+
+
 def ocean_dates(
     question: str, latest: int
 ) -> tuple[datetime.date, datetime.date] | None:
@@ -148,11 +192,40 @@ def ocean_dates(
     return (start, end) if start <= end else None
 
 
-def limit(question: str) -> int:
-    """How many rows were asked for, as in "top 5" or "दहा जिल्हे"."""
-    for word in split_words(question):
-        name = key(word.text)
+def named_limit(question: str, group: str | None = None) -> int | None:
+    """How many rows were asked for, as in "top 5" or "दहा जिल्हे".
+
+    A number counts only after a word such as "top", or before talukas or districts
+    (`group` says which are listed). So "बता दो", "70%", "last 3 years" and "in two
+    districts" are not limits.
+    """
+    question = re.sub(r"\btop(?=\d)", "top ", question, flags=re.IGNORECASE)
+    found = split_words(question)
+    keys = [key(word.text) for word in found]
+    for at, name in enumerate(keys):
         number = int(name) if name.isdecimal() else NUMBERS.get(name)
-        if number and 2 <= number <= MAX_LIMIT:
+        if not number or number > MAX_LIMIT:
+            continue
+        if NOT_ROWS.match(question, found[at].end):
+            continue
+        before = keys[at - 1] if at else ""
+        if name == "दो" and before in GIVE:  # "बता दो" is "tell me", not "two"
+            continue
+        if before in LEADS or _counts_rows(found[at + 1 : at + 6], group):
             return number
-    return DEFAULT_LIMIT
+    return None
+
+
+def _counts_rows(after: list, group: str | None) -> bool:
+    """True when talukas or districts follow, as in "5 most stressed talukas"."""
+    for word in after:
+        unit, district = UNIT_WORDS.match(word.text), DISTRICT_WORDS.match(word.text)
+        if unit or district:
+            return group is None or group == ("unit" if unit else "district")
+        if key(word.text) in BREAKS:
+            return False
+    return False
+
+
+def limit(question: str, group: str | None = None) -> int:
+    return named_limit(question, group) or DEFAULT_LIMIT

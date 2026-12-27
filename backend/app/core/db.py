@@ -4,8 +4,9 @@ Ingest scripts do not use this file. They open their own writable connection.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Connection, Engine, create_engine, event, text
 
 from app.core.config import Settings
 
@@ -33,3 +34,14 @@ def make_engine(url: str) -> Engine:
 @lru_cache
 def get_engine() -> Engine:
     return make_engine(public_settings().database_url)
+
+
+def data_version(connection: Connection) -> int:
+    """Changes when the database file does, so old cached answers are not reused.
+
+    0 for a server database, which has no file to look at.
+    """
+    if connection.dialect.name != "sqlite":
+        return 0
+    path = connection.execute(text("PRAGMA database_list")).first()[2]
+    return Path(path).stat().st_mtime_ns if path else 0

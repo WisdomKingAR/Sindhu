@@ -41,6 +41,14 @@ ROWS = {
     "unit": _SELECT + " AND u.district = :district AND u.unit_name = :unit" + _ORDER,
 }
 YEARS = "SELECT DISTINCT assessment_year FROM gw_assessment ORDER BY assessment_year"
+REPEATED = "SELECT unit_name FROM unit GROUP BY unit_name HAVING COUNT(*) > 1"
+# How many units have each figure, by year. 0 means the report does not print it.
+GIVEN = (
+    "SELECT assessment_year, COUNT(recharge_ham) AS recharge_ham,"
+    " COUNT(extractable_ham) AS extractable_ham,"
+    " COUNT(extract_total_ham) AS extract_total_ham, COUNT(stage_pct) AS stage_pct"
+    " FROM gw_assessment GROUP BY assessment_year ORDER BY assessment_year"
+)
 SOURCE = "SELECT title, url, retrieved_on FROM source WHERE source_id = :id"
 
 
@@ -56,6 +64,17 @@ def place_rows(connection: Connection, place: Place) -> list[Row]:
 
 def held_years(connection: Connection) -> list[int]:
     return list(connection.execute(text(YEARS)).scalars())
+
+
+def repeated_names(connection: Connection) -> set[str]:
+    """Taluka names found in more than one district, such as Khed."""
+    return set(connection.execute(text(REPEATED)).scalars())
+
+
+def years_given(connection: Connection, metric: str) -> list[int]:
+    """The years whose report prints this figure."""
+    rows = connection.execute(text(GIVEN)).mappings()
+    return [row["assessment_year"] for row in rows if row[metric]]
 
 
 def source(connection: Connection, source_id: str) -> tuple[str, str, str]:

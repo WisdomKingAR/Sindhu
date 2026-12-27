@@ -9,7 +9,6 @@ import json
 import logging
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import ValidationError
@@ -18,22 +17,16 @@ from app.core import llm
 from app.core.config import get_settings
 from app.core.schema import Language, Place, QueryPlan
 from app.features.places.matcher import Match, PlaceIndex, match_place
-from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS
-from app.features.planner import messages
+from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, scan
+from app.features.planner import filters, messages
 from app.features.planner.decision import Decide, draft_plan
 from app.features.planner.messages import say
 from app.features.planner.prompt import HELD_YEARS, OCEAN_YEARS, SYSTEM
+from app.features.planner.result import PlanResult, stop, suggestions_for
 
 logger = logging.getLogger(__name__)
 
 Generate = Callable[[str, str, dict], str]
-
-
-@dataclass(frozen=True)
-class PlanResult:
-    plan: QueryPlan
-    notes: list[str] = field(default_factory=list)  # to show beside the answer
-    suggestions: list[str] = field(default_factory=list)  # to offer as buttons
 
 
 def plan_schema() -> dict:
@@ -51,13 +44,20 @@ def make_plan(
     previous: QueryPlan | None = None,
     generate: Generate | None = None,
     decide: Decide | None = None,
+    asked: int | None = None,
 ) -> PlanResult:
     """Plan one question. Raises LLMError if the model cannot be reached.
 
     Passing `generate` or `decide` picks that way of planning. Otherwise the PLANNER
-    setting does.
+    setting does. `asked` is set when we just asked which place `previous` means, and
+    then a reply that is only a place needs no model.
     """
     chosen = None if language == "auto" else language
+    if previous and asked is not None:
+        plan = _fill_place(question, index, previous, asked)
+        if plan:
+            plan.language = chosen or plan.language
+            return _check(PlanResult(plan), question, index)
     if generate is None and decide is None:
         if get_settings().planner == "generate":
             generate = llm.generate_json
@@ -65,27 +65,82 @@ def make_plan(
             decide = llm.decide
     if generate:
         plan = _ask_model(question, previous, generate)
+        if plan is None:
+            return stop("clarify", chosen or "en", messages.UNCLEAR)
+        plan.language = chosen or plan.language
+        if plan.action != "query":
+            return _model_stop(plan)
+        order = filters.lowest_first(question, plan.metric)
+        plan.lowest_first = plan.lowest_first if order is None else order
+        # "Talukas of Latur" names the district Latur, not Latur taluka. The model
+        # may call a bare "Latur" a taluka, unless the last question was about one.
+        said_unit = bool(UNIT_WORDS.search(question)) and plan.group_by != "unit"
+        if previous and any(p.level == "unit" for p in previous.places):
+            said_unit = True
+        return _check(PlanResult(plan), question, index, said_unit)
+    drafted = draft_plan(question, index, chosen, previous, decide)
+    if drafted is None:
+        return stop("clarify", chosen or "en", messages.UNCLEAR)
+    return _check(drafted, question, index)
+
+
+def _fill_place(
+    question: str, index: PlaceIndex, pending: QueryPlan, asked: int
+) -> QueryPlan | None:
+    """The waiting plan with the place just named. None if this is no such reply."""
+    said = scan(index, question)
+    if not said.only_place or len(said.places) != 1:
+        return None
+    place = said.places[0]
+    places = list(pending.places)
+    if asked < len(places):
+        # "Which Khed?" answered with "Pune" means Khed in Pune, not Pune itself.
+        inside = Place(level="unit", name=places[asked].name, district=place.name)
+        if place.level == "district" and match_place(index, inside).status == "ok":
+            place = inside
+        places[asked] = place
     else:
-        plan = draft_plan(question, index, chosen, previous, decide)
-    if plan is None:
-        return _stop("clarify", chosen or "en", messages.UNCLEAR)
-    if chosen:
-        plan.language = chosen
+        places.append(place)
+    return pending.model_copy(update={"places": places})
+
+
+def _check(
+    drafted: PlanResult, question: str, index: PlaceIndex, said_unit: bool = True
+) -> PlanResult:
+    """Refuse or ask when we do not hold what the plan needs, then match its places."""
+    plan = drafted.plan
     if plan.action != "query":
-        return _model_stop(plan)
+        return drafted
     plan.years = sorted(set(plan.years or [])) or None
     if plan.domain != "groundwater":
         if plan.years and not set(plan.years) & set(OCEAN_YEARS):
             years = ", ".join(str(year) for year in OCEAN_YEARS)
             texts = messages.OCEAN_YEAR_NOT_HELD
-            return _stop("refuse", plan.language, texts, years=years)
-        return PlanResult(plan)
+            return stop("refuse", plan.language, texts, pending=plan, years=years)
+        return drafted
+    region = scan(index, question).region
+    if region:
+        pending = plan.model_copy(update={"places": []})
+        return stop(
+            "refuse",
+            plan.language,
+            messages.REGION,
+            pending=pending,
+            asked=0,
+            name=region,
+        )
     if plan.years and not set(plan.years) <= set(HELD_YEARS):
         years = ", ".join(str(year) for year in HELD_YEARS)
-        return _stop("refuse", plan.language, messages.YEAR_NOT_HELD, years=years)
+        texts = messages.YEAR_NOT_HELD
+        return stop("refuse", plan.language, texts, pending=plan, years=years)
     if not plan.places and plan.intent != "coverage":
-        return _stop("clarify", plan.language, messages.WHICH_PLACE)
-    return _match_places(plan, question, index)
+        texts = messages.WHICH_PLACE
+        return stop("clarify", plan.language, texts, pending=plan, asked=0)
+    result = _match_places(drafted, question, index, said_unit)
+    if result.plan.intent == "compare" and len(result.plan.places) == 1:
+        texts = messages.SECOND_PLACE
+        return stop("clarify", plan.language, texts, pending=result.plan, asked=1)
+    return result
 
 
 def _ask_model(
@@ -119,50 +174,37 @@ def _model_stop(plan: QueryPlan) -> PlanResult:
     # \d also matches Devanagari and other Indian digits.
     if not plan.message or re.search(r"\d", plan.message):
         plan.message = say(default, plan.language)
-    return PlanResult(plan, suggestions=_suggestions(plan.action, plan.language))
+    return PlanResult(plan, suggestions=suggestions_for(plan.action, plan.language))
 
 
-def _suggestions(action: str, language: Language) -> list[str]:
-    if action != "refuse":
-        return []
-    return messages.SUGGESTIONS.get(language, messages.SUGGESTIONS["en"])
-
-
-def _stop(
-    action: Literal["clarify", "refuse"],
-    language: Language,
-    texts: messages.Texts,
-    options: list[Place] | None = None,
-    **values: str,
+def _match_places(
+    drafted: PlanResult, question: str, index: PlaceIndex, said_unit: bool
 ) -> PlanResult:
-    plan = QueryPlan(
-        action=action, language=language, message=say(texts, language, **values)
-    )
-    names = [f"{p.name}, {p.district}" if p.district else p.name for p in options or []]
-    return PlanResult(plan, suggestions=names or _suggestions(action, language))
-
-
-def _match_places(plan: QueryPlan, question: str, index: PlaceIndex) -> PlanResult:
-    """Swap each name for the stored one, or stop at the first that fails."""
-    # "Talukas of Latur" names the district Latur, not Latur taluka.
-    said_unit = bool(UNIT_WORDS.search(question)) and plan.group_by != "unit"
-    notes = []
-    matched = []
-    for place in plan.places:
-        match = match_place(index, place, said_unit=said_unit)
-        if match.status == "outside":
-            return _stop("refuse", plan.language, messages.PLACE_NOT_HELD)
+    """Swap each name for the stored one, or ask about the first that fails."""
+    plan = drafted.plan
+    matches = [match_place(index, p, said_unit=said_unit) for p in plan.places]
+    if any(match.status == "outside" for match in matches):
+        return stop("refuse", plan.language, messages.PLACE_NOT_HELD)
+    notes = list(drafted.notes)
+    for place, match in zip(plan.places, matches, strict=True):
+        if match.place:
+            notes += _notes(place.name, match, plan, question)
+    typed = plan.places
+    known = [m.place or p for m, p in zip(matches, typed, strict=True)]
+    plan = plan.model_copy(update={"places": known})
+    for at, match in enumerate(matches):
         if match.place is None:
-            texts = (
-                messages.SAME_NAME
-                if match.status == "ambiguous"
-                else messages.NOT_FOUND
+            same = match.status == "ambiguous"
+            return stop(
+                "clarify",
+                plan.language,
+                messages.SAME_NAME if same else messages.NOT_FOUND,
+                match.options,
+                pending=plan,
+                asked=at,
+                notes=notes,
+                name=typed[at].name,
             )
-            options = match.options
-            return _stop("clarify", plan.language, texts, options, name=place.name)
-        matched.append(match.place)
-        notes += _notes(place.name, match, plan, question)
-    plan.places = matched
     return PlanResult(plan, notes)
 
 

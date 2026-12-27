@@ -163,3 +163,23 @@ def test_faulty_float_salinity_is_left_out_but_not_its_temperature(
     heat = service.run(plan("profile", years=[2024]), "en", conn)
     assert "3 profiles" in heat["text"]
     assert not any(bad in w for w in heat["warnings"])
+
+
+def test_temperature_at_15_dbar(conn: sqlite3.Connection) -> None:
+    result = service.run(plan("profile", years=[2024], depth_dbar=15), "en", conn)
+    assert "at 15 dbar is 28.00, from 2 profiles by 2 floats" in result["text"]
+    assert result["chart"]["series"][0]["y"] == [10, 20, 200]  # the chart is unchanged
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "mr"])
+def test_a_depth_we_cannot_give_is_said(conn: sqlite3.Connection, lang: str) -> None:
+    deep = service.run(plan("profile", years=[2024], depth_dbar=100), lang, conn)
+    monthly = service.run(plan("timeseries", years=[2024], depth_dbar=100), lang, conn)
+    assert any("100 dbar" in w for w in deep["warnings"])
+    assert any("100 dbar" in w for w in monthly["warnings"])
+
+
+def test_a_named_place_gets_the_whole_sea_note(conn: sqlite3.Connection) -> None:
+    near = [{"level": "district", "name": "Ratnagiri"}]
+    result = service.run(plan("profile", years=[2024], places=near), "en", conn)
+    assert any("whole Arabian Sea" in w for w in result["warnings"])

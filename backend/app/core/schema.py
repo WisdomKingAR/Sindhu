@@ -81,6 +81,8 @@ class QueryPlan(StrictModel):
     category: Category | None = None
     group_by: GroupBy | None = None
     limit: int = Field(default=20, ge=1, le=100)
+    lowest_first: bool = False  # for a list; read from the words by code
+    depth_dbar: int | None = Field(default=None, ge=0, le=2000)  # ocean only
     message: str | None = Field(default=None, max_length=500)
 
     @model_validator(mode="after")

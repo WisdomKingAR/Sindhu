@@ -127,10 +127,29 @@ TEXTS: dict[str, dict[str, str]] = {
         "{first} आणि {last} च्या मूल्यांकनांमध्ये {scope} मधील {total} तालुक्यांपैकी"
         " कोणाचीही श्रेणी बदलली नाही.",
     ),
+    "change_in": _t(
+        "Between the {first} and {last} assessments, {count} of {total} talukas in"
+        " {scope} moved into or out of {category}: {items}.",
+        "{first} और {last} के आकलन के बीच {scope} के {total} में से {count} तालुके"
+        " {category} श्रेणी में आए या उससे निकले: {items}।",
+        "{first} आणि {last} च्या मूल्यांकनांमध्ये {scope} मधील {total} पैकी {count}"
+        " तालुके {category} श्रेणीत आले किंवा तिच्यातून बाहेर पडले: {items}.",
+    ),
+    "change_in_none": _t(
+        "Between the {first} and {last} assessments, none of the {total} talukas"
+        " compared in {scope} moved into or out of {category}. Talukas that changed"
+        " category in any way: {every}.",
+        "{first} और {last} के आकलन के बीच {scope} के {total} तालुकों में से कोई भी"
+        " {category} श्रेणी में नहीं आया और न उससे निकला। किसी भी तरह श्रेणी बदलने वाले"
+        " तालुके: {every}।",
+        "{first} आणि {last} च्या मूल्यांकनांमध्ये {scope} मधील {total} तालुक्यांपैकी एकही"
+        " {category} श्रेणीत आला नाही किंवा तिच्यातून बाहेर पडला नाही. कोणत्याही प्रकारे"
+        " श्रेणी बदललेले तालुके: {every}.",
+    ),
     "coverage": _t(
-        "We hold groundwater assessments for Maharashtra. Talukas per year: {items}.",
-        "हमारे पास महाराष्ट्र के भूजल आकलन हैं। हर वर्ष के तालुके: {items}।",
-        "आमच्याकडे महाराष्ट्राची भूजल मूल्यांकने आहेत. वर्षानुसार तालुके: {items}.",
+        "We hold groundwater assessments for {scope}. Talukas per year: {items}.",
+        "हमारे पास {scope} के भूजल आकलन हैं। हर वर्ष के तालुके: {items}।",
+        "आमच्याकडे {scope} ची भूजल मूल्यांकने आहेत. वर्षानुसार तालुके: {items}.",
     ),
     # refusals
     "no_data": _t(
@@ -149,6 +168,39 @@ TEXTS: dict[str, dict[str, str]] = {
         "सागरी माहिती लोड केलेली नाही.",
     ),
     # warnings
+    "not_printed": _t(
+        "The {year} report gives no {metric} figures. Years that do: {years}.",
+        "{year} की रिपोर्ट में {metric} के आँकड़े नहीं हैं। जिन वर्षों में हैं: {years}।",
+        "{year} च्या अहवालात {metric} चे आकडे नाहीत. ज्या वर्षांत आहेत: {years}.",
+    ),
+    "no_rows": _t(
+        "{place}: no figures for {years}, so not shown for that time.",
+        "{place}: {years} के आँकड़े नहीं हैं, इसलिए उस समय के लिए नहीं दिखाया गया।",
+        "{place}: {years} चे आकडे नाहीत, म्हणून त्या काळासाठी दाखवलेले नाही.",
+    ),
+    "one_year": _t(
+        "You named {years}. This list is for {year} only.",
+        "आपने {years} पूछा। यह सूची केवल {year} की है।",
+        "तुम्ही {years} विचारले. ही यादी फक्त {year} ची आहे.",
+    ),
+    "chart_year": _t(
+        "The chart shows {year} only.",
+        "चार्ट केवल {year} का है।",
+        "आलेख फक्त {year} चा आहे.",
+    ),
+    "mixed_compare": _t(
+        "{names}: assessed as {kinds}, others as {usual}, so not directly comparable.",
+        "{names}: आकलन इकाई {kinds} है, बाकी की {usual}, इसलिए सीधी तुलना नहीं हो सकती।",
+        "{names}: मूल्यांकन एकक {kinds} आहे, इतरांचे {usual}, म्हणून थेट तुलना करता येत नाही.",
+    ),
+    "mixed_years": _t(
+        "{place}: the kinds of unit assessed changed between years, so the years are"
+        " not directly comparable.",
+        "{place}: वर्षों के बीच आकलन इकाई का प्रकार बदला, इसलिए वर्षों की सीधी तुलना नहीं हो"
+        " सकती।",
+        "{place}: वर्षांदरम्यान मूल्यांकन एककांचा प्रकार बदलला, म्हणून वर्षांची थेट तुलना करता"
+        " येत नाही.",
+    ),
     "watershed": _t(
         "Maharashtra assesses by watershed and divides the result among talukas.",
         "महाराष्ट्र जलग्रहण क्षेत्र के हिसाब से आकलन करके नतीजा तालुकों में बाँटता है।",

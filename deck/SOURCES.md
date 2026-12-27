@@ -1,0 +1,42 @@
+# Where every figure and claim in the deck comes from
+
+Deck: `Sindhu_Round1.pptx` (and `.pdf`), built by `build_deck.py`.
+
+## Rebuild
+1. Start the api and web servers (`.claude/launch.json`).
+2. `deck/.venv/Scripts/python deck/capture.py` (one real question, uses API quota).
+3. `deck/.venv/Scripts/python deck/build_deck.py`
+4. Open in PowerPoint and export to PDF.
+
+## Screenshot (slide 3)
+`shots/answer.png`, taken 27 Dec 2026 from the running app. Question: "Which talukas in
+Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
+`gw_assessment`, 2025, in `backend/data/sindhu.db`. "2 of 15" is from the app's reply.
+
+## Numbers
+| Slide | Figure | Source |
+|---|---|---|
+| 4 | Maharashtra 2023 to 2025 loaded | `gw_assessment` joined to `unit`: 353, 359, 359 rows, Maharashtra only |
+| 4 | Argo 2023 to 2025 | `argo_profile`: 4,170 profiles, 70 floats, 2023-01-01 to 2025-12-31 |
+| 5, 6 | 14 of 15 English plans; the Amravati miss | Planner score on `backend/tests/gold_questions.jsonl`, one run 27 Dec, as reported to the deck author. Not rerun for the deck. |
+| 5, 6 | 5 of 15 should refuse or clarify, all did | en11 to en15 in the gold file; the only miss was en06, so these five were correct |
+| 5 | AquaRAG: 60 queries, 88.3% ran | AquaRAG PDF, Table I |
+| 5 | SeaSense: faithfulness 0.667, 65% pass, hallucination 0.200 | SeaSense PDF, Table I. Its conclusion says faithfulness 0.96, which disagrees |
+| 6 | 302, 41, 7, 8, 1 (359 talukas) | `SELECT category, COUNT(*) FROM gw_assessment WHERE assessment_year = 2024 GROUP BY category` |
+| 6 | 7 of 356 changed; 2, 1, 4 | 2024 joined to 2025 on `unit_id` with equal `assessed_as`; 359 matched by id, 356 comparable |
+| 6 | Temperature profile, 28.18 and 12.68 degC, 1,627 profiles, 50 floats | 2025 rows, averaged by the app's `ocean/queries.py` LEVELS and `ocean/charts.average_profile` |
+| 7 | Google may use question text | `docs/02_TRD.md` section 5a and `core/llm.py` |
+
+## Paper cells on slide 5
+Checked with pdftotext against the three PDFs in `papers/`.
+- "not stated": no check of the query before it runs was found (SeaSense, FloatChat).
+- "not found": no count of correct answers on a stated question set (all three). AquaRAG's
+  introduction mentions result correctness but reports executability only.
+
+## Claims about the app
+Checked in the code: `planner/decision.py` and `choices.py` (fixed options, code finds
+places and dates), `answer/templates.py` (en, hi, mr), `ocean/service.py` (table, no
+map), `frontend/package.json` (Plotly, no Leaflet). Speech and translation: not built.
+
+## Still to fill
+PS38 title (slide 1), year of study (slide 2), repository or recording link (slide 7).

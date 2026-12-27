@@ -52,6 +52,10 @@ export default function App() {
   const selected = chat.turns.find((turn) => turn.id === chat.selectedId)
   const latest = chat.turns.at(-1)
   const waiting = latest?.status === 'loading'
+  // The newest question gave no result of its own, so the one on show is from before.
+  const latestHasNone =
+    latest?.status === 'error' || (latest?.status === 'done' && latest.response.type !== 'answer')
+  const earlier = latestHasNone && selected?.id !== latest.id
 
   return (
     <I18nProvider lang={uiLang}>
@@ -83,6 +87,11 @@ export default function App() {
             <section aria-label={t('resultRegion')} className="min-w-0 overflow-y-auto px-6 py-5">
               {selected?.response ? (
                 <>
+                  {earlier && (
+                    <p lang={uiLang} className="mb-2 text-sm font-semibold text-ink-soft">
+                      {t('earlierResult')}
+                    </p>
+                  )}
                   <h2 lang={selected.questionLang ?? undefined} className="mb-4 text-xl wrap-anywhere">
                     {selected.question}
                   </h2>

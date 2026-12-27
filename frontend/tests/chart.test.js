@@ -36,6 +36,13 @@ describe('chart spec', () => {
     expect(spec.layout.yaxis.ticktext).toEqual([expect.stringMatching(/A.*135\.34$/), 'B  70', 'B'])
   })
 
+  it('groups large numbers in thousands, on the bars, ticks and hover', () => {
+    const big = buildSpec({ ...bar, x: ['A'], series: [{ name: 'Recharge', y: [201136.25] }], thresholds: [] }, color, {})
+    expect(big.layout.yaxis.ticktext[0]).toBe('A  201,136.25')
+    expect(big.layout.xaxis).toMatchObject({ separatethousands: true, exponentformat: 'none' })
+    expect(big.data[0].hovertemplate).toContain('%{x:,')
+  })
+
   it('keeps two places with the same name apart', () => {
     expect(spec.data[0].y).toEqual([0, 1, 2])
   })

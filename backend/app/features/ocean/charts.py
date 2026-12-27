@@ -26,16 +26,18 @@ def at_level(pres: list[float], values: list[float], level: float) -> float | No
     return values[i - 1] + share * (values[i] - values[i - 1])
 
 
-def average_profile(rows: list[tuple]) -> tuple[list[tuple], set[str], set[str]]:
+def average_profile(
+    rows: list[tuple], levels: tuple[int, ...] = STANDARD_LEVELS
+) -> tuple[list[tuple], set[str], set[str]]:
     """Return (level, mean, profiles used) and the profiles and floats that count."""
-    by_level: dict[int, list[float]] = {level: [] for level in STANDARD_LEVELS}
+    by_level: dict[int, list[float]] = {level: [] for level in levels}
     profiles: set[str] = set()
     floats: set[str] = set()
     for profile_id, group in groupby(rows, key=itemgetter(0)):
         readings = list(group)
         pres = [row[3] for row in readings]
         values = [row[4] for row in readings]
-        for level in STANDARD_LEVELS:
+        for level in levels:
             value = at_level(pres, values, level)
             if value is not None:
                 by_level[level].append(value)

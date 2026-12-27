@@ -4,7 +4,9 @@ Run from backend/:  uvicorn app.main:app --host 127.0.0.1 --port 8000
 """
 
 import logging
+import traceback
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -31,6 +33,13 @@ def error_response(code: str, message: str, status: int) -> JSONResponse:
     return JSONResponse({"error": {"code": code, "message": message}}, status)
 
 
+def where(error: BaseException) -> str:
+    """File, line and function of each step. The message is left out, because it can
+    repeat the question."""
+    steps = traceback.extract_tb(error.__traceback__)[-8:]
+    return " > ".join(f"{Path(s.filename).name}:{s.lineno} {s.name}" for s in steps)
+
+
 app = FastAPI(title="Sindhu", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
 
@@ -48,7 +57,12 @@ async def guard(
         try:
             response = await call_next(request)
         except Exception as error:  # noqa: BLE001 - the last line of defence
-            logger.error("Unhandled %s on %s", type(error).__name__, request.url.path)
+            logger.error(
+                "Unhandled %s on %s at %s",
+                type(error).__name__,
+                request.url.path,
+                where(error),
+            )
             response = error_response("INTERNAL_ERROR", "Something went wrong.", 500)
     response.headers.update(HEADERS)
     return response

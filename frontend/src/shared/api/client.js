@@ -59,10 +59,12 @@ function toChart(chart) {
   const series = asList(chart.series)
     .filter(isObject)
     .map((item) => ({ name: asText(item.name), y: asList(item.y).map(asCell) }))
-  if (series.length === 0) return null
+  const x = asList(chart.x)
+  // Headings with nothing under them are not a chart.
+  if (x.length === 0 || series.every((item) => item.y.length === 0)) return null
   return {
     kind: chart.kind,
-    x: asList(chart.x).map(asCell),
+    x: x.map(asCell),
     series,
     xLabel: asText(chart.x_label),
     yLabel: asText(chart.y_label),

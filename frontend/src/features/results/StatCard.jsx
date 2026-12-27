@@ -48,7 +48,8 @@ export default function StatCard({ chart }) {
             {value === null ? <span lang={lang}>{t('not_computed')}</span> : formatNumber(value)}
           </p>
           <p className="text-sm">{chart.yLabel || series.name}</p>
-          {staged && (
+          {/* No value, no category here: the answer text says why (saline or not given). */}
+          {staged && value !== null && (
             <p className="mt-2 text-lg font-semibold">
               <CategoryLabel category={categoryForStage(value)} />
             </p>

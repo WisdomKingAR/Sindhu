@@ -53,7 +53,7 @@ function barSpec(chart, color) {
       x: sideways ? series.y : positions,
       y: sideways ? positions : series.y,
       marker: { color: marker },
-      hovertemplate: sideways ? '%{x}<extra></extra>' : '%{y}<extra></extra>',
+      hovertemplate: sideways ? '%{x:,.2~f}<extra></extra>' : '%{y:,.2~f}<extra></extra>',
     }
   })
 
@@ -69,6 +69,9 @@ function barSpec(chart, color) {
   const highest = Math.max(0, ...values, ...chart.thresholds)
   const valueAxis = {
     ...axis(chart.yLabel, color),
+    // 200,000 on the ticks, not Plotly's 200k.
+    separatethousands: true,
+    exponentformat: 'none',
     range: [Math.min(0, ...values) * 1.08, highest * 1.08 || 1],
   }
   const nameAxis = {

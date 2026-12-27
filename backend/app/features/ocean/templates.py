@@ -16,6 +16,21 @@ TEXT = {
             "Arabian Sea, {period}: average {label} is {first} at {top} dbar and"
             " {last} at {bottom} dbar, from {n} profiles by {f} floats."
         ),
+        "at_depth": (
+            "Arabian Sea, {period}: average {label} at {depth} dbar is {value}, from"
+            " {n} profiles by {f} floats."
+        ),
+        "whole_profile": (
+            "Depth is read as pressure: 1 m is close to 1 dbar. The chart shows all"
+            " depths."
+        ),
+        "no_depth": (
+            "I have no average for {depth} dbar, so this is the profile we do have."
+        ),
+        "no_depth_here": (
+            "This answer is not for {depth} dbar. I can give one depth only as a depth"
+            " profile."
+        ),
         "timeseries": (
             "Arabian Sea near the surface (top {surface} dbar), {period}: monthly"
             " average {label} ranged from {low} ({low_month}) to {high}"
@@ -61,6 +76,18 @@ TEXT = {
             "अरब सागर, {period}: औसत {label} {top} dbar पर {first} और {bottom} dbar पर"
             " {last} है। आधार: {f} फ्लोट की {n} प्रोफ़ाइल।"
         ),
+        "at_depth": (
+            "अरब सागर, {period}: {depth} dbar पर औसत {label} {value} है। आधार: {f} फ्लोट की"
+            " {n} प्रोफ़ाइल।"
+        ),
+        "whole_profile": (
+            "गहराई को दाब के रूप में पढ़ा है: 1 मीटर लगभग 1 dbar है। चार्ट में सभी गहराइयाँ हैं।"
+        ),
+        "no_depth": "{depth} dbar का औसत नहीं है, इसलिए यह उपलब्ध प्रोफ़ाइल है।",
+        "no_depth_here": (
+            "यह उत्तर {depth} dbar का नहीं है। एक गहराई का मान मैं केवल गहराई की प्रोफ़ाइल में दे"
+            " सकता हूँ।"
+        ),
         "timeseries": (
             "अरब सागर की सतह के पास (ऊपरी {surface} dbar), {period}: मासिक औसत {label}"
             " {low} ({low_month}) से {high} ({high_month}) के बीच रहा। आधार: {f}"
@@ -103,6 +130,18 @@ TEXT = {
         "profile": (
             "अरबी समुद्र, {period}: सरासरी {label} {top} dbar वर {first} आणि {bottom}"
             " dbar वर {last} आहे. आधार: {f} फ्लोटचे {n} प्रोफाइल."
+        ),
+        "at_depth": (
+            "अरबी समुद्र, {period}: {depth} dbar वर सरासरी {label} {value} आहे. आधार: {f}"
+            " फ्लोटचे {n} प्रोफाइल."
+        ),
+        "whole_profile": (
+            "खोली दाब म्हणून वाचली आहे: 1 मीटर म्हणजे सुमारे 1 dbar. आलेखात सर्व खोल्या आहेत."
+        ),
+        "no_depth": "{depth} dbar ची सरासरी नाही, म्हणून हे उपलब्ध प्रोफाइल आहे.",
+        "no_depth_here": (
+            "हे उत्तर {depth} dbar साठी नाही. एका खोलीचे मूल्य मी फक्त खोलीनुसार प्रोफाइलमध्ये"
+            " देऊ शकतो."
         ),
         "timeseries": (
             "अरबी समुद्राच्या पृष्ठभागाजवळ (वरचे {surface} dbar), {period}: मासिक सरासरी"

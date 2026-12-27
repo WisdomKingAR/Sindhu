@@ -1,16 +1,21 @@
 """Builds deck/Sindhu_Round1.pptx from the organisers' template.
 
 Run from anywhere:  deck/.venv/Scripts/python deck/build_deck.py
-(needs python-pptx)
+(needs python-pptx, the database and deck/shots/answer.png; see deck/SOURCES.md)
 
 The template's backgrounds and header bars are kept. Every figure below comes
 from docs/ (mostly docs/RELATED_WORK.md and docs/02_TRD.md). Anything we do not
 know yet is written as [TO FILL] so it cannot be missed.
 """
 import copy
+import sqlite3
+import sys
+from itertools import groupby
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.chart.data import CategoryChartData, XyChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
@@ -21,6 +26,14 @@ from pptx.util import Emu, Inches, Pt
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "event" / "Webathon-3.0-PPT-Template.pptx"
 OUTPUT = ROOT / "deck" / "Sindhu_Round1.pptx"
+DATABASE = ROOT / "backend" / "data" / "sindhu.db"
+SHOT = ROOT / "deck" / "shots" / "answer.png"  # made by deck/capture.py
+
+# The ocean averaging is the app's own code, so the slide matches the app.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "backend"))
+from app.features.ocean import charts as ocean_charts  # noqa: E402
+from app.features.ocean import queries as ocean_queries  # noqa: E402
 
 # Template colours only.
 RED = RGBColor(0xE8, 0x28, 0x28)
@@ -175,9 +188,9 @@ def cover(slide):
     text(slide, 1.6, 9.35, 3.4, 0.5, "> abstract:", size=21, color=RED, font=MONO,
          bold=True)
     text(slide, 5.5, 9.37, 12.9, 1.3,
-         "A multilingual assistant for western-India groundwater assessments and "
-         "Arabian Sea Argo profiles. Designed so the model only plans the query, code "
-         "fetches every number, and each data answer shows source, period and link.",
+         "A multilingual assistant for groundwater assessments (Maharashtra first, "
+         "western India planned) and Arabian Sea Argo profiles. The model only plans "
+         "the query, code fetches every number, and each data answer shows its source.",
          size=18)
 
 
@@ -207,27 +220,28 @@ def technical(slide):
     text(slide, 1.38, 2.75, 13.0, 0.72,
          [[("ASK  ", {"font": MONO, "bold": True, "color": RED}),
            ("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d", {"bold": True}),
-           ("    typed text first, voice next", {"color": GREY, "size": 15})]],
+           ("    typed text today, voice planned", {"color": GREY, "size": 15})]],
          size=18, anchor=MSO_ANCHOR.MIDDLE)
 
     zones = [
-        ("1", "Plan", "LLM",
-         ["Gemini reads the question and returns a QueryPlan (JSON).",
+        ("1", "Plan", "model",
+         ["gemini-decision-2 picks from fixed options: request, language, data, "
+          "kind of answer, figure, category.",
           "It writes no SQL and no numbers."]),
         ("2", "Validate", "no model",
-         ["Pydantic checks the plan against a schema.",
-          "rapidfuzz matches place names: Nashik, Nasik, \u0928\u093e\u0936\u093f\u0915."]),
+         ["Code finds places and dates: Nashik, Nasik, \u0928\u093e\u0936\u093f\u0915.",
+          "Pydantic checks the plan."]),
         ("3", "Fixed query", "no model",
-         ["Parameterised SQL, written by us, runs on SQLite.",
+         ["Parameterised SQL, written for this app, runs on SQLite.",
           "Stage % is recomputed from sums."]),
         ("4", "Fill and cite", "no model",
          ["Code fills every number, place and category.",
-          "Adds chart or map, source, period and link."]),
+          "Adds chart or table, source, period and link."]),
     ]
     width, gap = 3.04, 0.43
     for i, (number, name, tag, body) in enumerate(zones):
         x = 1.13 + i * (width + gap)
-        llm = tag == "LLM"
+        llm = tag == "model"
         box(slide, x, 3.9, width, 3.3, line=RED if llm else BROWN, width=2 if llm else 1.25)
         text(slide, x + 0.2, 4.05, 0.5, 0.6, number, size=30, color=RED, font=HEAD, bold=True)
         chip(slide, x + width - 1.45, 4.12, 1.25, tag, fill=RED if llm else DARK,
@@ -241,7 +255,7 @@ def technical(slide):
     # Under the zones: example plan, the refusal branch, the answer.
     box(slide, 1.13, 7.6, width, 1.5, fill=DARK2)
     text(slide, 1.28, 7.7, width - 0.2, 1.35,
-         ["action: query", "domain: groundwater", "category:", "  over_exploited",
+         ["intent: category_count", "domain: groundwater", "category:", "  over_exploited",
           "place: Jalgaon"], size=13, color=GREY, font=MONO)
     arrow(slide, 2.65, 7.2, 2.65, 7.6, color=GREY, width=1.5)
 
@@ -249,7 +263,7 @@ def technical(slide):
     box(slide, x2, 7.6, width, 1.5, fill=None, line=GREY, dashed=True)
     text(slide, x2 + 0.2, 7.65, width - 0.35, 1.4,
          [[("Clarify or refuse", {"bold": True})],
-          "Two places match, or the data cannot answer."],
+          "Unclear, or the data cannot answer. Fixed sentences."],
          size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
     arrow(slide, x2 + width / 2, 7.2, x2 + width / 2, 7.6, color=GREY, width=1.5, dashed=True)
 
@@ -257,7 +271,7 @@ def technical(slide):
     box(slide, x4, 7.6, width, 1.5, fill=BROWN, line=None)
     text(slide, x4 + 0.2, 7.65, width - 0.35, 1.4,
          [[("Answer", {"bold": True, "size": 18})],
-          "In the language asked, with \u201cshow the query\u201d."],
+          "In English, Hindi or Marathi, with \u201cshow the query\u201d."],
          size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
     arrow(slide, x4 + width / 2, 7.2, x4 + width / 2, 7.6)
 
@@ -267,14 +281,15 @@ def technical(slide):
     x3 = 1.13 + 2 * (width + gap)
     box(slide, 1.13, 9.75, 6.0, 0.95, fill=DARK2)
     text(slide, 1.3, 9.75, 5.7, 0.95,
-         ["Published INGRES report PDFs", "Groundwater tables, five western states"],
+         ["Published GSDA and CGWB report PDFs",
+          "Maharashtra, 2023 to 2025 assessments"],
          size=15, anchor=MSO_ANCHOR.MIDDLE)
     box(slide, x3, 9.75, width, 0.95, line=RED)
     text(slide, x3, 9.75, width, 0.95, "SQLite", size=20, font=HEAD, bold=True,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
     box(slide, x4, 9.75, width, 0.95, fill=DARK2)
     text(slide, x4 + 0.15, 9.75, width - 0.25, 0.95,
-         ["Argo floats, Arabian Sea", "offshore, dated snapshot"], size=15,
+         ["Argo, Arabian Sea", "offshore, 2023 to 2025"], size=15,
          anchor=MSO_ANCHOR.MIDDLE)
     arrow(slide, 7.13, 10.22, x3, 10.22)
     arrow(slide, x4, 10.22, x3 + width, 10.22)
@@ -284,12 +299,12 @@ def technical(slide):
     box(slide, 14.95, 2.75, 3.95, 7.95)
     text(slide, 15.2, 2.92, 3.5, 0.45, "Stack, by feature", size=20, font=HEAD, bold=True)
     groups = [
-        ("frontend", ["React + Vite", "Tailwind CSS", "Plotly", "Leaflet"], False),
+        ("frontend", ["React + Vite", "Tailwind CSS", "Plotly"], False),
         ("backend", ["Python", "FastAPI", "Pydantic", "rapidfuzz"], False),
-        ("data", ["SQLite", "pdfplumber", "pandas", "argopy"], False),
-        ("query plan", ["Gemini API"], False),
-        ("next: not built", ["speech to text", "translation", "text to speech",
-                             "AI4Bharat: laptop", "Bodhan AI: Kaggle"], True),
+        ("data", ["SQLite", "SQLAlchemy", "pandas", "argopy"], False),
+        ("query plan", ["gemini-decision-2"], False),
+        ("planned: not built", ["speech to text", "translation", "text to speech",
+                                "AI4Bharat: laptop", "Bodhan AI: Kaggle"], True),
     ]
     y = 3.42
     for label, items, later in groups:
@@ -303,36 +318,37 @@ def technical(slide):
                  fill=DARK if later else DARK2)
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Design shown. Built so far: data tables and a backend skeleton with tests.",
+         "Built so far: web app, API, planner, Maharashtra and Arabian Sea data, answers. "
+         "Speech and translation are not built.",
          size=13, color=GREY, font=MONO)
 
 
 def difference(slide):
-    cols = [("", 3.3), ("AquaRAG", 3.45), ("SeaSense", 3.45), ("FloatChat", 3.45),
-            ("Sindhu (planned)", 4.1)]
+    cols = [("", 3.3), ("AquaRAG [1]", 3.45), ("SeaSense [2]", 3.45), ("FloatChat [3]", 3.45),
+            ("Sindhu (prototype)", 4.1)]
     ok = "\u2713 "
     rows = [
         ("Model's job",
          "Writes SQL, then formats the reply",
          "Makes a structured query, then writes the text",
-         "LLM with semantic search; a separate transformer for analysis",
-         "Returns a query plan only: no SQL, no numbers"),
+         "LLM turns the question into a retrieval command, with semantic search",
+         "Picks from fixed options; code finds places and dates. No SQL, no numbers"),
         ("Query checked before it runs",
          ok + "SQL validated, read-only", "not stated", "not stated",
          ok + "Plan validated, SQL is fixed"),
         ("Who does the figures",
          "SQL runs; the LLM words the reply",
          ok + "Code does the arithmetic",
-         "not stated",
+         "A separate transformer computes the analysis results",
          ok + "Code fills every figure"),
         ("What was tested",
          "60 queries: 88.3% ran. Not the share answered correctly",
          "Faithfulness 0.667, 65% pass; hallucination 0.200. Query count not stated",
          "Accuracy claimed; test-query count and definition not found",
-         "Correct plan per question, strict scoring. Not run yet"),
+         "14 of 15 English questions gave the correct plan. One run"),
         ("Correct answers on a stated set",
          "not found", "not found", "not found",
-         "To be reported for en, hi, mr, with failures"),
+         "Not yet: plans are scored, answer values are not"),
     ]
     heights = [0.62, 0.92, 0.72, 0.72, 0.98, 0.72]
     frame = slide.shapes.add_table(len(rows) + 1, len(cols), Inches(1.13), Inches(2.72),
@@ -374,9 +390,9 @@ def difference(slide):
         ("02", "Cited and kept apart",
          "Source, period and link on each data answer. Rows assessed on different "
          "units are not compared as equal."),
-        ("03", "Test the answer, not the run",
-         "15 core questions in English, Hindi and Marathi, 5 of which should refuse "
-         "or clarify. Not run yet."),
+        ("03", "Scored strictly, limits shown",
+         "Every plan field must match. 5 of the 15 questions should refuse or "
+         "clarify. Hindi and Marathi are not measured."),
     ]
     for i, (number, title, body) in enumerate(cards):
         x = 1.13 + i * 5.97
@@ -391,20 +407,291 @@ def difference(slide):
            ("Argo chat, schema grounding, validated SQL, arithmetic in code, a Marathi "
             "assistant. Public chatbots for INGRES and Argo already exist.", {})]],
          size=15, anchor=MSO_ANCHOR.MIDDLE)
-    text(slide, 1.13, 10.48, 17.74, 0.5,
-         ["AquaRAG, ICCISD 2026, 10.1109/ICCISD69924.2026.11731876  |  SeaSense, ICDSAAI "
-          "2026, 10.1109/ICDSAAI69492.2026.11505150",
-          "FloatChat, ICSSS 2025, 10.1109/ICSSS66939.2025.11346110"],
+    text(slide, 1.13, 10.48, 17.74, 0.3,
+         "\u201cnot stated\u201d / \u201cnot found\u201d: we did not find it in the paper. "
+         "References on the last slide.", size=12, color=GREY, font=MONO)
+
+
+def problem(slide):
+    cards = [
+        ("The problem", BROWN,
+         ["1  Groundwater figures sit in long report PDFs.",
+          "2  Ocean profiles need NetCDF tools.",
+          "3  A chat model on its own can invent a figure."]),
+        ("Who asks what", BROWN,
+         ["A district planner (a target user, not a confirmed customer):",
+          [("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d",
+            {"bold": True})],
+          "Answers come in English, Hindi or Marathi."]),
+        ("Sindhu answers", RED,
+         ["1  Ask in plain words; get a sentence and a chart.",
+          "2  The same box answers sea temperature and salinity.",
+          "3  Code fills every number and shows the source."]),
+    ]
+    for i, (title, edge, body) in enumerate(cards):
+        y = 2.75 + i * 2.33
+        box(slide, 1.13, y, 7.0, 2.15, line=edge, width=2 if edge == RED else 1.25)
+        text(slide, 1.38, y + 0.16, 6.5, 0.45, title, size=22, font=HEAD, bold=True,
+             color=RED)
+        text(slide, 1.38, y + 0.75, 6.6, 1.3, body, size=16, gap=5)
+
+    # Real screenshot, 2360 x 1520.
+    width = 10.45
+    height = width * 1520 / 2360
+    picture = slide.shapes.add_picture(str(SHOT), Inches(8.42), Inches(2.75),
+                                       Inches(width), Inches(height))
+    picture.line.color.rgb = BROWN
+    picture.line.width = Pt(1.5)
+    picture._element.nvPicPr.cNvPr.set(
+        "descr", "The Sindhu web app answering which talukas in Jalgaon district are "
+        "over-exploited: Raver and Yawal, with a bar chart and the source.")
+    text(slide, 8.42, 2.75 + height + 0.08, width, 0.25,
+         "Real answer from the running prototype, 27 Dec 2026.", size=12, color=GREY,
+         font=MONO)
+
+    steps = ["Ask", "Model picks a plan", "Code runs fixed SQL", "Answer and source"]
+    w, gap = 3.98, 0.607
+    for i, label in enumerate(steps):
+        x = 1.13 + i * (w + gap)
+        chip(slide, x, 10.05, w, label, size=15, h=0.6,
+             line=RED if i == 1 else BROWN)
+        if i:
+            arrow(slide, x - gap + 0.07, 10.35, x - 0.07, 10.35)
+
+
+# ---------------------------------------------------------------- results data
+
+def database():
+    return sqlite3.connect(f"file:{DATABASE.as_posix()}?mode=ro", uri=True)
+
+
+def category_counts(connection, year=2024):
+    rows = dict(connection.execute(
+        "SELECT category, COUNT(*) FROM gw_assessment WHERE assessment_year = ? "
+        "GROUP BY category", (year,)))
+    names = [("safe", "Safe"), ("semi_critical", "Semi-critical"),
+             ("critical", "Critical"), ("over_exploited", "Over-exploited"),
+             ("saline", "Saline")]
+    return [(label, rows.get(key, 0)) for key, label in names]
+
+
+def category_changes(connection):
+    """(talukas compared, [(from, to, count)]) for rows assessed the same way."""
+    rows = connection.execute(
+        "SELECT a.category, b.category FROM gw_assessment a "
+        "JOIN gw_assessment b ON a.unit_id = b.unit_id "
+        "WHERE a.assessment_year = 2024 AND b.assessment_year = 2025 "
+        "AND a.assessed_as = b.assessed_as").fetchall()
+    moved = sorted((a, b) for a, b in rows if a != b)
+    return len(rows), [(a, b, len(list(g))) for (a, b), g in groupby(moved)]
+
+
+def temperature_profile(connection, year=2025):
+    """[(pressure, mean, n)], profiles used, floats used."""
+    params = {"basin": "Arabian Sea", "start": f"{year}-01-01",
+              "end": f"{year + 1}-01-01", "metric": "temp_c",
+              "max_pres": ocean_charts.STANDARD_LEVELS[-1] + ocean_charts.MAX_GAP_DBAR,
+              "bad_salinity_wmo": "2902203"}
+    rows = ocean_queries.fetch(connection, ocean_queries.LEVELS, params)
+    points, profiles, floats = ocean_charts.average_profile(rows)
+    return points, len(profiles), len(floats)
+
+
+def style_chart(chart, size=14):
+    chart.has_legend = False
+    chart.has_title = False
+    chart.font.size = Pt(size)
+    chart.font.name = BODY
+    chart.font.color.rgb = CREAM
+
+
+def bar_chart(slide, x, y, w, h, pairs):
+    data = CategoryChartData()
+    data.categories = [label for label, _ in pairs]
+    data.add_series("talukas", [value for _, value in pairs])
+    chart = slide.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(x), Inches(y),
+                                   Inches(w), Inches(h), data).chart
+    style_chart(chart)
+    plot = chart.plots[0]
+    plot.gap_width = 60
+    plot.vary_by_categories = False
+    plot.has_data_labels = True
+    plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+    fill = chart.series[0].format.fill
+    fill.solid()
+    fill.fore_color.rgb = RED
+    chart.series[0].invert_if_negative = False
+    chart.category_axis.reverse_order = True
+    chart.category_axis.format.line.color.rgb = GREY
+    axis = chart.value_axis
+    axis.visible = False
+    axis.has_major_gridlines = False
+    axis.minimum_scale = 0
+    axis.maximum_scale = max(v for _, v in pairs) * 1.22  # room for the labels
+
+
+def profile_chart(slide, x, y, w, h, points):
+    data = XyChartData()
+    series = data.add_series("mean temperature")
+    for pressure, value, _ in points:
+        series.add_data_point(value, pressure)
+    chart = slide.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_LINES, Inches(x), Inches(y),
+                                   Inches(w), Inches(h), data).chart
+    style_chart(chart, 13)
+    line = chart.series[0]
+    line.smooth = False
+    line.format.line.color.rgb = RED
+    line.format.line.width = Pt(2.25)
+    line.marker.style = 8  # circle
+    line.marker.size = 7
+    line.marker.format.fill.solid()
+    line.marker.format.fill.fore_color.rgb = RED
+    line.marker.format.line.color.rgb = RED
+    across, down = chart.category_axis, chart.value_axis  # XY: x, then y
+    down.reverse_order = True  # surface at the top
+    down.minimum_scale, down.maximum_scale, down.major_unit = 0, 500, 100
+    across.minimum_scale, across.maximum_scale, across.major_unit = 10, 30, 5
+    for axis, title in ((down, "pressure (dbar)"), (across, "temperature (\u00b0C)")):
+        axis.has_major_gridlines = True
+        axis.major_gridlines.format.line.color.rgb = BROWN
+        axis.format.line.color.rgb = GREY
+        axis.has_title = True
+        frame = axis.axis_title.text_frame
+        frame.text = title
+        run = frame.paragraphs[0].runs[0]
+        run.font.size, run.font.bold = Pt(13), False
+        run.font.color.rgb = GREY
+
+
+def results(slide):
+    with database() as connection:
+        counts = category_counts(connection)
+        compared, changes = category_changes(connection)
+        points, n_profiles, n_floats = temperature_profile(connection)
+
+    # Planner score (one run of the 15 held-out English rows, 27 Dec 2026).
+    box(slide, 1.13, 2.75, 5.2, 7.9, line=RED, width=2)
+    text(slide, 1.38, 2.92, 4.8, 0.45, "Query planner", size=22, font=HEAD, bold=True)
+    text(slide, 1.38, 3.45, 4.8, 1.15, "14 / 15", size=66, font=HEAD, bold=True,
+         color=RED)
+    text(slide, 1.38, 4.7, 4.75, 0.7,
+         "English test questions gave the correct plan. One run, 27 Dec.", size=16)
+    rows = [("English", "14 / 15"), ("Hindi", "not measured"),
+            ("Marathi", "not measured")]
+    for i, (language, score) in enumerate(rows):
+        y = 5.65 + i * 0.5
+        chip(slide, 1.38, y, 1.9, language, size=13, h=0.42)
+        chip(slide, 3.36, y, 2.72, score, size=13, h=0.42, dashed=i > 0,
+             color=CREAM if i == 0 else GREY)
+    text(slide, 1.38, 7.35, 4.75, 3.2,
+         [[("The one miss: ", {"bold": True, "color": RED}),
+           ("\u201cWhich talukas in Amravati district were over-exploited in 2025?\u201d "
+            "was planned as a ranking, not a category count.", {})],
+          "The 5 rows that should refuse or ask back did so.",
+          "This scores the plan only, not the figures in the answer."],
+         size=15, gap=10)
+
+    panels = [6.55, 10.69, 14.83]
+    width = 4.04
+    titles = [
+        ("Talukas by category", "Maharashtra, 2024 assessment"),
+        ("Category changes", "2024 to 2025 assessment"),
+        ("Sea temperature by depth", "Arabian Sea, mean for 2025"),
+    ]
+    for x, (title, sub) in zip(panels, titles):
+        box(slide, x, 2.75, width, 7.9)
+        text(slide, x + 0.2, 2.92, width - 0.3, 0.45, title, size=20, font=HEAD,
+             bold=True)
+        text(slide, x + 0.2, 3.42, width - 0.3, 0.3, sub, size=13, color=GREY,
+             font=MONO)
+
+    bar_chart(slide, panels[0] + 0.05, 3.85, width - 0.1, 5.2, counts)
+    text(slide, panels[0] + 0.2, 9.25, width - 0.4, 1.25,
+         f"{sum(v for _, v in counts)} talukas. Every unit is counted; Maharashtra "
+         "assesses by watershed and shares it out to talukas.", size=13, color=GREY)
+
+    short = {"safe": "Safe", "semi_critical": "Semi-crit.", "critical": "Critical",
+             "over_exploited": "Over-expl."}
+    moved = sum(n for *_, n in changes)
+    text(slide, panels[1] + 0.2, 3.9, width - 0.4, 0.75,
+         [[(f"{moved} of {compared}", {"font": HEAD, "bold": True, "size": 34,
+                                       "color": RED}),
+           ("  changed", {"size": 16})]], size=16)
+    bar_chart(slide, panels[1] + 0.05, 4.75, width - 0.1, 4.3,
+              [(f"{short[a]} \u2192 {short[b]}", n) for a, b, n in changes])
+    text(slide, panels[1] + 0.2, 9.25, width - 0.4, 1.25,
+         f"Only the {compared} talukas assessed the same way in both years. A change "
+         "can come from method or boundary revisions.", size=13, color=GREY)
+
+    profile_chart(slide, panels[2] + 0.05, 3.85, width - 0.1, 5.3, points)
+    text(slide, panels[2] + 0.2, 9.25, width - 0.4, 1.25,
+         f"{points[0][1]:.2f} \u00b0C at {points[0][0]} dbar, {points[-1][1]:.2f} "
+         f"\u00b0C at {points[-1][0]} dbar. {n_profiles:,} profiles, {n_floats} floats, "
+         "all offshore.", size=13, color=GREY)
+
+    text(slide, 1.13, 10.78, 17.7, 0.25,
+         "Charts drawn from the app's database: GSDA and CGWB reports [4]-[6], Argo [7].",
          size=12, color=GREY, font=MONO)
 
 
-def placeholder(slide, notes):
-    box(slide, 1.13, 2.9, 17.74, 7.6, fill=DARK, line=RED, dashed=True)
-    text(slide, 2.0, 2.9, 16.0, 7.6,
-         [[("[TO FILL]", {"size": 44, "color": RED, "bold": True, "font": HEAD})]]
-         + notes,
-         size=20, color=GREY, font=MONO, align=PP_ALIGN.CENTER,
-         anchor=MSO_ANCHOR.MIDDLE, gap=10)
+def feasibility(slide):
+    columns = [
+        ("Works today", BROWN,
+         ["Web app and API run on one laptop.",
+          "SQLite file; no GPU needed for planning.",
+          "Model is a hosted API.",
+          "Repeat questions come from a cache."]),
+        ("Limits and risks", RED,
+         ["Annual data: not live, no village water levels, no forecasts.",
+          "Maharashtra only so far.",
+          "No link shown between ocean and groundwater.",
+          "Free tier: Google may use question text to improve its products."]),
+        ("Next steps", BROWN,
+         ["Measure Hindi and Marathi.",
+          "Check answer values against the reports.",
+          "Load Goa, Karnataka, Gujarat and Kerala.",
+          "Speech and translation (planned, not built)."]),
+    ]
+    for i, (title, edge, items) in enumerate(columns):
+        x = 1.13 + i * 5.97
+        box(slide, x, 2.75, 5.8, 3.85, line=edge, width=2 if edge == RED else 1.25)
+        text(slide, x + 0.25, 2.9, 5.3, 0.45, title, size=22, font=HEAD, bold=True,
+             color=RED)
+        text(slide, x + 0.25, 3.5, 5.35, 3.05, items, size=17, gap=6)
+
+    box(slide, 1.13, 6.8, 17.74, 0.78, fill=BROWN, line=None)
+    text(slide, 1.38, 6.8, 17.3, 0.78,
+         [[("Prototype  ", {"font": HEAD, "bold": True, "size": 22}),
+           ("[TO FILL: repository or recording link]",
+            {"font": MONO, "bold": True, "color": CREAM})]],
+         size=18, anchor=MSO_ANCHOR.MIDDLE)
+
+    text(slide, 1.13, 7.75, 5.0, 0.3, "REFERENCES", size=14, color=RED, font=MONO,
+         bold=True)
+    refs = [
+        "[1] S. Kulkarni, P. Mohite, S. Mali, and S. Pawar, \u201cAquaRAG: A "
+        "schema-grounded conversational system for oceanographic float data "
+        "analysis,\u201d in Proc. ICCISD, 2026, doi: 10.1109/ICCISD69924.2026.11731876.",
+        "[2] N. Baskaran, Srinithi S, and Samyuktha V, \u201cSeaSense: An AI-powered "
+        "conversational interface for oceanographic data analysis using retrieval "
+        "augmented generation architecture,\u201d in Proc. ICDSAAI, 2026, doi: "
+        "10.1109/ICDSAAI69492.2026.11505150.",
+        "[3] S. Raja, D. Deepak, A. P. Janani, and R. Nithish, \u201cFloatChat: "
+        "AI-powered conversational interface for ocean data discovery and "
+        "visualization,\u201d in Proc. 10th IEEE ICSSS, 2025, doi: "
+        "10.1109/ICSSS66939.2025.11346110.",
+        "[4] GSDA Maharashtra, \u201cGround Water Resource Estimation State Report "
+        "2022-23.\u201d [Online]. Available: https://gsda.maharashtra.gov.in/wp-content/"
+        "uploads/2025/02/GWRE-State-Report-2022-23_compressed.pdf",
+        "[5] GSDA Maharashtra, \u201cMaharashtra GWRE 2024.\u201d [Online]. Available: "
+        "https://gsda.maharashtra.gov.in/wp-content/uploads/2025/11/"
+        "Maharashtra-GWRE-2024.pdf",
+        "[6] CGWB, \u201cDynamic ground water resources of Maharashtra State, 2025.\u201d "
+        "[Online]. Available: https://cgwb.gov.in/cgwbpnm/download/2114",
+        "[7] Argo, \u201cArgo float data and metadata from the Global Data Assembly "
+        "Centre,\u201d SEANOE, doi: 10.17882/42182.",
+    ]
+    text(slide, 1.13, 8.12, 17.74, 2.85, refs, size=12, color=GREY, gap=3)
 
 
 # ---------------------------------------------------------------- build
@@ -416,16 +703,12 @@ def main():
     cover(cover_slide)
     team(team_slide)
 
-    placeholder(content_slide(prs, team_slide, "Problem and solution", "cat problem.md"),
-                ["three cards, one user and question, flow, screenshot"])
+    problem(content_slide(prs, team_slide, "Problem and solution", "cat problem.md"))
     technical(content_slide(prs, team_slide, "Technical approach", "./trace --question"))
     difference(content_slide(prs, team_slide, "What is different", "diff papers/ sindhu/"))
-    placeholder(content_slide(prs, team_slide, "Results", "cat results.log"),
-                ["correct plans per language with failures, category counts,",
-                 "change view, ocean profile"])
-    placeholder(content_slide(prs, team_slide, "Feasibility, limits, prototype",
-                              "cat limits.md"),
-                ["risks, limits, next steps, recording link, references"])
+    results(content_slide(prs, team_slide, "Results", "cat results.log"))
+    feasibility(content_slide(prs, team_slide, "Feasibility, limits, prototype",
+                              "cat limits.md"))
 
     # Delete the topics, rules and startup slides (template slides 3, 4, 5).
     id_list = prs.slides._sldIdLst

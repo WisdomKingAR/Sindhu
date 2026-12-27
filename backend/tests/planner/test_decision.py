@@ -4,11 +4,12 @@ import datetime
 from pathlib import Path
 
 import pytest
+from fakes import FakeDecide
 from fastapi.testclient import TestClient
 
 from app.core import db
 from app.core.config import Settings
-from app.core.llm import Choice, LLMError
+from app.core.llm import LLMError
 from app.core.schema import QueryPlan
 from app.features.chat import route
 from app.features.places.matcher import PlaceIndex
@@ -16,42 +17,6 @@ from app.features.planner import choices, messages, planner
 from app.features.planner.planner import PlanResult, make_plan
 from app.main import app
 from ingest import ingest_ingres
-
-DEFAULTS = {
-    "request": "data",
-    "language": "en",
-    "domain": "groundwater",
-    "intent": "value",
-    "metric": "not_said",
-    "ocean_intent": "profile",
-    "ocean_metric": "temp_c",
-    "group_by": "unit",
-    "category": "none",
-    "follow_up": "alone",
-}
-
-
-class FakeDecide:
-    """Picks what the test says. A number is the confidence of that pick."""
-
-    def __init__(self, **picks: object) -> None:
-        self.picks = DEFAULTS | picks
-        self.calls: list[tuple[str, dict]] = []
-
-    def __call__(self, text: str, questions: dict) -> dict[str, Choice]:
-        self.calls.append((text, questions))
-        return {
-            name: self._choice(self.picks[name], list(question["criteria"]))
-            for name, question in questions.items()
-        }
-
-    @staticmethod
-    def _choice(pick: object, options: list[str]) -> Choice:
-        chances = dict.fromkeys(options, 0.0)
-        chances |= pick if isinstance(pick, dict) else {pick: 1.0}
-        assert set(chances) == set(options), "a pick that is not an option"
-        best = max(chances, key=chances.get)
-        return Choice(best, chances[best], chances)
 
 
 def plan(
@@ -134,7 +99,10 @@ def test_what_code_stops(index: PlaceIndex, question: str, status: str) -> None:
 
 def test_a_named_place_is_never_called_missing(index: PlaceIndex) -> None:
     result = plan(index, "Is Karjat taluka safe?", request="missing")
-    assert result.suggestions == ["Karjat, Ahilyanagar", "Karjat, Raigad"]
+    assert result.suggestions == [
+        "Karjat taluka, Ahilyanagar district",
+        "Karjat taluka, Raigad district",
+    ]
 
 
 def test_an_unknown_name_is_repeated_back(index: PlaceIndex) -> None:
@@ -228,7 +196,9 @@ def test_ocean_month(index: PlaceIndex) -> None:
     picks = {"domain": "ocean", "ocean_metric": "psal"}
     got = plan(index, "Salinity by depth in June 2024 near Ratnagiri", **picks).plan
     assert (got.domain, got.intent, got.metric) == ("ocean", "profile", "psal")
-    assert (got.basin, got.places, got.years) == ("Arabian Sea", [], [2024])
+    assert (got.basin, got.years) == ("Arabian Sea", [2024])
+    # Kept only so the answer can say it covers the whole sea.
+    assert [p.name for p in got.places] == ["Ratnagiri"]
     assert got.date_from == datetime.date(2024, 6, 1)
     assert got.date_to == datetime.date(2024, 6, 30)
 
@@ -370,3 +340,103 @@ def test_chat_uses_the_decision_planner(
     assert reply.json()["type"] == "answer"
     assert "Satara" in reply.json()["text"]
     assert len(fake.calls) == 1
+
+
+# Follow-ups about the sea
+
+
+def sea(index: PlaceIndex, question: str, previous: QueryPlan | None = None, **picks):
+    picks = {"domain": "ocean", "follow_up": "continues"} | picks
+    return plan(index, question, previous=previous, **picks)
+
+
+def test_june_2024_then_and_in_july(index: PlaceIndex) -> None:
+    first = sea(index, "Temperature by depth in June 2024").plan
+    then = sea(index, "and in July?", first).plan
+    assert then.date_from == datetime.date(2024, 7, 1)
+    assert then.metric == "temp_c"
+
+
+def test_february_2024_then_and_in_2023(index: PlaceIndex) -> None:
+    first = sea(index, "Temperature by depth in February 2024").plan
+    then = sea(index, "and in 2023?", first).plan
+    assert then.date_from == datetime.date(2023, 2, 1)
+    assert then.date_to == datetime.date(2023, 2, 28)
+
+
+@pytest.mark.parametrize(
+    "question", ["and salinity?", "and salinity in July?", "लवणता?"]
+)
+def test_temperature_then_and_salinity(index: PlaceIndex, question: str) -> None:
+    first = sea(index, "Temperature by depth in June 2024").plan
+    # The model has no "not said" option here, so its pick must not decide.
+    assert sea(index, question, first, ocean_metric="temp_c").plan.metric == "psal"
+
+
+def test_a_sea_follow_up_that_names_nothing_asks(index: PlaceIndex) -> None:
+    first = sea(index, "Temperature by depth in June 2024").plan
+    result = sea(index, "and there?", first, ocean_metric="psal")
+    assert result.plan.action == "clarify"
+    assert result.pending == first
+
+
+def test_temperature_at_100_m(index: PlaceIndex) -> None:
+    first = sea(index, "Temperature at 100 m in June 2024").plan
+    assert first.depth_dbar == 100
+    assert sea(index, "and at 200 metres?", first).plan.depth_dbar == 200
+
+
+def test_two_depths_are_not_dropped_quietly(index: PlaceIndex) -> None:
+    result = sea(index, "Temperature at 100 m and 200 m")
+    assert result.plan.depth_dbar is None
+    assert result.notes == [messages.ONE_DEPTH["en"]]
+
+
+def test_sea_near_goa_is_not_refused(index: PlaceIndex) -> None:
+    result = sea(index, "How warm is the sea near Goa?", request="outside")
+    assert result.plan.action == "query" and result.plan.places
+
+
+def test_groundwater_then_sea_temperature(index: PlaceIndex) -> None:
+    got = sea(index, "and sea temperature in 2023?", BEFORE).plan
+    assert (got.domain, got.metric) == ("ocean", "temp_c")
+
+
+def test_latur_taluka_then_and_in_2023_stays_a_taluka(index: PlaceIndex) -> None:
+    first = plan(index, "Is Latur taluka safe?").plan
+    then = plan(index, "and in 2023?", previous=first, follow_up="continues").plan
+    assert then.places[0].level == "unit"
+
+
+def test_a_list_of_talukas_stays_a_list_in_follow_ups(index: PlaceIndex) -> None:
+    question = "Which talukas are above 100% in Pune and Nashik districts?"
+    first = plan(index, question, intent="rank").plan
+    assert (first.intent, first.category) == ("rank", "over_exploited")
+    for words_said in ("and in 2024?", "and in Satara?"):
+        then = plan(index, words_said, previous=first, follow_up="continues").plan
+        assert (then.intent, then.category) == ("rank", "over_exploited"), words_said
+        assert then.group_by == "unit"
+
+
+def test_order_after_a_plain_count_asks(index: PlaceIndex) -> None:
+    first = plan(index, "How many districts are safe?", intent="category_count").plan
+    result = plan(index, "which are lowest?", previous=first, follow_up="continues")
+    assert result.plan.action == "clarify"
+    assert result.pending == first
+
+
+@pytest.mark.parametrize("question", ["and saline?", "और खारे?", "आणि क्षारयुक्त?"])
+def test_and_saline_is_a_category_on_land(index: PlaceIndex, question: str) -> None:
+    first = plan(index, "Which talukas turned critical?", intent="category_change").plan
+    got = plan(
+        index, question, previous=first, follow_up="continues", category="saline"
+    ).plan
+    assert (got.intent, got.category) == ("category_change", "saline")
+
+
+def test_naming_the_same_years_again_answers_again(index: PlaceIndex) -> None:
+    first = plan(
+        index, "Which talukas changed category?", intent="category_change"
+    ).plan
+    then = plan(index, "since 2024", previous=first, follow_up="continues").plan
+    assert (then.action, then.years) == ("query", [2024, 2025])

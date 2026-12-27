@@ -46,7 +46,7 @@ def _check_model_use() -> None:
     if not key_is_set():
         raise ApiError("LLM_UNAVAILABLE", NO_KEY)
     if not LLM_PER_DAY.allow("all"):
-        raise ApiError("RATE_LIMITED", "The daily question limit is reached.")
+        raise ApiError("DAILY_LIMIT", "The daily question limit is reached.")
 
 
 def _call_model(system: str, prompt: str, schema: dict) -> str:

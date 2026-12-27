@@ -21,6 +21,11 @@ Updated 27 Dec 2026.
 - Code is organised by feature (docs/04 and 05).
 - Planning uses fixed choices on `gemini-decision-2`, and code finds places and dates. The text model (`gemini-helium`) was often overloaded on our key. It stays available with `PLANNER=generate` (docs/02 section 5a).
 - Salinity from Argo float 2902203 is left out of ocean answers, with a note (surface mean about 21 against about 36 overall, although flagged good). Its temperature is kept.
+- After two reviews of wrong or incomplete answers: anything asked that we cannot apply is said, asked about or refused. The rules are in docs/02 section 5a.
+- A category change question lists talukas that moved into or out of the category, and says so.
+- Repeated taluka names show their district, for example "Khed (Pune)". Comparing places whose units were assessed in different ways adds a note.
+- `GET /api/export.csv` is removed from the TRD. It was never built.
+- New Hindi and Marathi sentences and place spellings from this round were written with AI help and still need a speaker's check.
 
 ## Strongest argument against this direction
 - Both halves have been built before. INGRES chatbot was SIH 2025 PS 25066 (an unofficial tracker shows 80 submissions) and ARGO chat projects exist on GitHub, some with multilingual answers and source tracing.

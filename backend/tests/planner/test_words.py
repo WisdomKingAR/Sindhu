@@ -33,6 +33,9 @@ def test_years(question: str, expected: list[int]) -> None:
         ("since 2024", [2024, 2025]),
         ("2024 पासून", [2024, 2025]),
         ("over the years", [2023, 2024, 2025]),
+        ("2024 से अब तक", [2024, 2025]),
+        ("over the last 2 years", [2024, 2025]),
+        ("water taken from Pune in 2023", [2023]),
     ],
 )
 def test_trend_years(question: str, expected: list[int]) -> None:
@@ -75,6 +78,12 @@ def test_no_dates(question: str) -> None:
         ("which one is highest", 20),
         ("top 5000", 20),
         ("which talukas", 20),
+        ("5 most stressed talukas", 5),
+        ("पुणे के तालुके बता दो", 20),
+        ("talukas above 70%", 20),
+        ("top districts over the last 3 years", 20),
+        ("the first 2 years", 20),
+        ("talukas 2023 in 2 parts", 20),
     ],
 )
 def test_limit(question: str, expected: int) -> None:
@@ -87,3 +96,8 @@ def test_limit(question: str, expected: int) -> None:
 )
 def test_script_language(question: str, expected: str | None) -> None:
     assert words.script_language(question) == expected
+
+
+def test_two_districts_do_not_limit_a_list_of_talukas() -> None:
+    assert words.named_limit("talukas in two districts", "unit") is None
+    assert words.named_limit("two districts", "district") == 2

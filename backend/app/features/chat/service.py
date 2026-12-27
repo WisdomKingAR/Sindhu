@@ -1,12 +1,14 @@
 """The steps of one question: plan it, run it, shape the reply."""
 
 import logging
-import re
+import sqlite3
 import uuid
+from dataclasses import dataclass
 
 from sqlalchemy import Connection, Engine
 
 from app.core.cache import LruCache
+from app.core.db import data_version
 from app.core.schema import ChatRequest, QueryInfo, QueryPlan, Source
 from app.features.answer.templates import CHECKED, say
 from app.features.chat.shapes import CellChart, Reply
@@ -19,12 +21,6 @@ from app.features.planner.prompt import PROMPT_VERSION
 
 logger = logging.getLogger(__name__)
 
-# The plan has no field for direction, so "least" questions are read from the words.
-LOWEST_WORDS = re.compile(
-    r"\b(least|lowest|smallest|fewest|bottom|safest)\b|सबसे कम|सब से कम|सर्वात कमी|"
-    r"कमीत कमी|\bsabse kam\b|\bsarvat kami\b",
-    re.IGNORECASE,
-)
 LANGUAGE_NAMES = {
     "gu": "Gujarati",
     "kn": "Kannada",
@@ -32,8 +28,17 @@ LANGUAGE_NAMES = {
     "ml": "Malayalam",
 }
 
-# Last good plan per session, and answers already given.
-sessions: LruCache[QueryPlan] = LruCache(1000)
+
+@dataclass(frozen=True)
+class Turn:
+    """What the next message can build on."""
+
+    plan: QueryPlan
+    asked: int | None = None  # we asked which place this one in plan.places is
+
+
+# The last turn per session, and answers already given.
+sessions: LruCache[Turn | None] = LruCache(1000)
 answers: LruCache[tuple[Reply, QueryPlan]] = LruCache(500)
 
 
@@ -45,32 +50,49 @@ def reply_to(
 ) -> Reply:
     """`generate` is used when it is given, otherwise `decide` (see route.py)."""
     session = str(request.session_id)
-    previous = sessions.get(session)
-    key = (
-        " ".join(request.message.casefold().split()),
-        request.language,
-        previous.model_dump_json() if previous else "",
-        PROMPT_VERSION,
-    )
-    cached = answers.get(key)
-    if cached:
-        sessions.put(session, cached[1])
-        return cached[0]
-
+    last = sessions.get(session)
     with engine.connect() as connection:
+        key = (
+            " ".join(request.message.casefold().split()),
+            request.language,
+            (last.plan.model_dump_json(), last.asked) if last else None,
+            PROMPT_VERSION,
+            data_version(connection),
+        )
+        cached = answers.get(key)
+        if cached:
+            sessions.put(session, Turn(cached[1]))
+            return cached[0]
+
         index = PlaceIndex(load_aliases(connection))
         planned = make_plan(
-            request.message, index, request.language, previous, generate, decide
+            request.message,
+            index,
+            request.language,
+            last.plan if last else None,
+            generate,
+            decide,
+            last.asked if last else None,
         )
-        reply = _run(planned, request.message, connection)
+        reply = _run(planned, connection)
     logger.info("intent=%s type=%s", planned.plan.intent, reply.type)
+    sessions.put(session, _next_turn(planned))
     if reply.type == "answer":
-        sessions.put(session, planned.plan)
         answers.put(key, (reply, planned.plan))
     return reply
 
 
-def _run(planned: PlanResult, question: str, connection: Connection) -> Reply:
+def _next_turn(planned: PlanResult) -> Turn | None:
+    """A question we did not answer replaces the one before it, or clears it.
+
+    Otherwise "and in 2023?" would quietly be about an older question.
+    """
+    if planned.plan.action == "query":
+        return Turn(planned.plan)
+    return Turn(planned.pending, planned.asked) if planned.pending else None
+
+
+def _run(planned: PlanResult, connection: Connection) -> Reply:
     plan = planned.plan
     if plan.action != "query":
         return _stopped(planned)
@@ -90,8 +112,7 @@ def _run(planned: PlanResult, question: str, connection: Connection) -> Reply:
             text=say("unsupported", language),
             warnings=notes,
         )
-    ascending = bool(LOWEST_WORDS.search(question))
-    result = execute(plan, connection, ascending)
+    result = execute(plan, connection)
     info = QueryInfo(
         id=str(uuid.uuid4()), plan=plan, sql=result.sql, row_count=result.row_count
     )
@@ -123,25 +144,30 @@ def _stopped(planned: PlanResult) -> Reply:
 def _ocean(
     plan: QueryPlan, language: str, notes: list[str], connection: Connection
 ) -> Reply:
-    """Hand an ocean plan to that feature. It may not be built or loaded."""
-    try:
-        from app.features.ocean import service as ocean
+    """Hand an ocean plan to that feature. Its tables may not be loaded.
 
+    Only that is said to be missing data. Any other fault goes to main.py, which logs
+    where it happened and reports an error.
+    """
+    from app.features.ocean import service as ocean
+
+    try:
         found = ocean.run(plan, language, connection.connection.driver_connection)
-        chart = found["chart"]
-        return Reply(
-            type=found["status"],
-            language=language,
-            text=found["text"],
-            chart=CellChart.model_validate(chart) if chart else None,
-            sources=[Source.model_validate(s) for s in found["sources"]],
-            warnings=notes + found["warnings"],
-        )
-    except Exception as error:  # noqa: BLE001 - any ocean fault must stay plain
-        logger.warning("Ocean feature failed: %s", type(error).__name__)
+    except sqlite3.OperationalError as error:
+        if "no such table" not in str(error):
+            raise
         return Reply(
             type="refuse",
             language=language,
             text=say("ocean_missing", language),
             warnings=notes,
         )
+    chart = found["chart"]
+    return Reply(
+        type=found["status"],
+        language=language,
+        text=found["text"],
+        chart=CellChart.model_validate(chart) if chart else None,
+        sources=[Source.model_validate(s) for s in found["sources"]],
+        warnings=notes + found["warnings"],
+    )

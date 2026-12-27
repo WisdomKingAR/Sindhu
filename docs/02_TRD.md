@@ -113,12 +113,15 @@ Times are ISO 8601 text in SQLite.
   "category": null,
   "group_by": null,
   "limit": 20,
+  "lowest_first": false,
+  "depth_dbar": null,
   "message": null
 }
 ```
 - `action`: `query`, `clarify`, `refuse`. A place or year we do not hold is refused
 - A category count takes every unit, as the state report does, with a note. Ranking and comparing keep units with different `assessed_as` apart
 - `group_by`: `district`, `unit` or null. What a rank or list is made of. `category`: the category asked for, or null
+- `lowest_first`: a list starts with the lowest figure. "Least safe" is the highest stage, "safest" the lowest. `depth_dbar`: the one ocean depth asked for, with metres read as dbar. Both are read from the words by code
 - Place `level`: `state`, `district`, `unit` (a unit also names its `district`). `years`: null means the latest year, and the answer says which
 - `intent`: `value`, `compare`, `trend`, `rank`, `category_count`, `sector_split`, `profile`, `timeseries`, `float_map`, `coverage`, `side_by_side`, `category_change`
 - `language`: `en`, `hi`, `mr`, `gu`, `kn`, `kok`, `ml`. The planner detects it; a chosen toggle overrides it
@@ -133,8 +136,14 @@ Times are ISO 8601 text in SQLite.
 | Doubt | Under 0.5 on the kind of request, the data, the kind of answer or the figure, we ask instead of guessing | The model chooses |
 
 - Refusals are fixed sentences in en, hi and mr. The model writes no text.
-- Talukas have no Devanagari spellings stored. The name is written in Latin letters and matched by sound, and the answer says how it was read. Irregular spellings (जावळी is Jaoli) are not found, and we ask.
-- Follow-ups can change the place, year, month, figure or category. They cannot change the kind of answer.
+- Most talukas have no Devanagari spelling stored. The name is written in Latin letters and matched by sound, and the answer says how it was read. Irregular spellings (जावळी is Jaoli) are not found, and we ask.
+- Follow-ups can change the place, year, month, depth, figure, category, order or number of rows. They cannot change the kind of answer. A month alone keeps the last year. A change that does not fit the last question makes us ask.
+- When we ask which place is meant, the question waits in the session. The next message, or a click on a button such as "Khed taluka, Pune district", fills in the place and keeps the figure, year and kind of answer, with no model call. A question we refuse replaces the older one, so "and in 2023?" is never about a question before it.
+- A word that looks like a place and is not in our list is asked about or named in a warning. The whole state is used only when no such word is left. The check is a list of ordinary words (`places/vocabulary.py`), so an unusual word can cause an extra question.
+- Regions (Vidarbha, Marathwada, Konkan, Khandesh, Western Maharashtra) are refused with a fixed sentence, because the reports have no region figures.
+- The number of rows comes only from words such as "top 5" or "5 districts". "Above 100%", "below 70%", "70 to 90%" and "90 to 100%" are read as the category they equal, with a note. Any other limit on a list is refused.
+- Several years: counts and sector splits are answered for each year and the chart shows the last. A ranking shows the last year and says so. Places without rows for a year, and figures a report does not print, are named in a warning.
+- Ocean answers cover the whole box, and say so when a place is named. One depth is answered from the depth profile. For the monthly trend and the float table we say it is not used.
 - The Decisions API has no `store` option and its page gives no retention period. On the free tier Google may use the text to improve its products.
 
 ## 6. API
@@ -142,7 +151,6 @@ Times are ISO 8601 text in SQLite.
 |---|---|---|
 | POST | /api/chat | Ask a question |
 | GET | /api/catalog | Available states, years, basins, date range |
-| GET | /api/export.csv?query_id= | Rows behind a chart |
 | GET | /health | Status |
 
 Request
@@ -168,7 +176,9 @@ Response
 ```
 `type` is `answer`, `clarify` or `refuse`. `chart`, `map`, `query` may be null. Chart kinds: `stat`, `bar`, `hbar`, `line`, `stacked`, `profile`, `table`. For `profile`, x is the measured value, `y` is pressure and `invert_y` is true.
 
-Errors: `{"error": {"code": "string", "message": "string"}}` with `VALIDATION_ERROR` (422), `RATE_LIMITED` (429), `LLM_UNAVAILABLE` (503), `NOT_FOUND` (404), `INTERNAL_ERROR` (500).
+Errors: `{"error": {"code": "string", "message": "string"}}` with `VALIDATION_ERROR` (422), `RATE_LIMITED` (429, too many questions in a minute), `DAILY_LIMIT` (429, the day's model calls are used up), `LLM_UNAVAILABLE` (503), `NOT_FOUND` (404), `INTERNAL_ERROR` (500).
+
+An unexpected fault logs its type and the file, line and function of each step, never the question or the error message. Answers are cached by question, language, waiting plan, prompt version and the time the database file last changed, so a new load is never answered from old results.
 
 ## 7. Domain rules
 | Rule | Detail |

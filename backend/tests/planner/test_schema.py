@@ -17,6 +17,8 @@ PLAN = {
     "category": None,
     "group_by": None,
     "limit": 20,
+    "lowest_first": False,
+    "depth_dbar": None,
     "message": None,
 }
 SESSION = "6f1c1f0e-6f0a-4c69-9a3e-0f6f5f0f7a11"
