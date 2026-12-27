@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+sqlalchemy
+google-genai
+rapidfuzz
+pandas
+openpyxl
+pdfplumber
+argopy
+xarray
+pyarrow
+python-dotenv
+pytest
+httpx
+ruff
