@@ -220,7 +220,7 @@ def technical(slide):
     text(slide, 1.38, 2.75, 13.0, 0.72,
          [[("ASK  ", {"font": MONO, "bold": True, "color": RED}),
            ("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d", {"bold": True}),
-           ("    typed text today, voice planned", {"color": GREY, "size": 15})]],
+           ("    typed, or spoken in Hindi or Marathi", {"color": GREY, "size": 15})]],
          size=18, anchor=MSO_ANCHOR.MIDDLE)
 
     zones = [
@@ -303,14 +303,14 @@ def technical(slide):
         ("backend", ["Python", "FastAPI", "Pydantic", "rapidfuzz"], False),
         ("data", ["SQLite", "SQLAlchemy", "pandas", "argopy"], False),
         ("query plan", ["gemini-decision-2"], False),
-        ("planned: not built", ["speech to text", "translation", "text to speech",
-                                "AI4Bharat: laptop", "Bodhan AI: Kaggle"], True),
+        ("speech, language", ["IndicConformer: voice", "IndicTrans2: beta",
+                              "Bodhan: tried on Kaggle"], False),
     ]
     y = 3.42
     for label, items, later in groups:
         text(slide, 15.2, y, 3.5, 0.26, label, size=13, color=RED, font=MONO, bold=True)
         y += 0.29
-        wide = later or len(items) == 1
+        wide = later or len(items) == 1 or label == "speech, language"
         for i, item in enumerate(items):
             col, rowno = (0, i) if wide else (i % 2, i // 2)
             chip(slide, 15.2 + col * 1.77, y + rowno * 0.40, 3.47 if wide else 1.70, item,
@@ -318,8 +318,8 @@ def technical(slide):
                  fill=DARK if later else DARK2)
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Built so far: web app, API, planner, Maharashtra and Arabian Sea data, answers. "
-         "Speech and translation are not built.",
+         "Built: web app, API, planner, data, answers, Hindi and Marathi voice input, "
+         "beta translation.",
          size=13, color=GREY, font=MONO)
 
 
@@ -640,7 +640,8 @@ def feasibility(slide):
         ("Works today", BROWN,
          ["Web app and API run on one laptop.",
           "SQLite file; no GPU needed for planning.",
-          "Model is a hosted API.",
+          "Planner model is a hosted API.",
+          "Hindi and Marathi voice input.",
           "Repeat questions come from a cache."]),
         ("Limits and risks", RED,
          ["Annual data: not live, no village water levels, no forecasts.",
@@ -651,7 +652,7 @@ def feasibility(slide):
          ["Check Hindi and Marathi with speakers.",
           "Check answer values against the reports.",
           "Load Goa, Karnataka, Gujarat and Kerala.",
-          "Speech and translation (planned, not built)."]),
+          "Measure speech accuracy with speakers."]),
     ]
     for i, (title, edge, items) in enumerate(columns):
         x = 1.13 + i * 5.97

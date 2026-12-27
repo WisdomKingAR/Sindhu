@@ -71,3 +71,11 @@ the pipeline runs and how long it takes. It says nothing about how well real spe
 Bodhan's Indic-Transcribe over this one. Neither has been tried.
 
 A silent clip (loudest sample under 200 of 32767) is answered with empty text and never reaches the model, which can otherwise invent a letter.
+
+## Bodhan on Kaggle (tried, not connected)
+
+`kaggle/bodhan_stt.ipynb` runs `bodhan-ai/indic-transcribe-core` on a Kaggle GPU. On 27 Dec 2026 one
+5.3 s Hindi sentence from one speaker came back word for word on both models: Bodhan in 3.4 s on a
+T4, IndicConformer in 13 to 23 s on the laptop just after a start. One sentence says nothing about
+accuracy. The demo uses the laptop model, because calling Kaggle would need a tunnel and a live
+session.

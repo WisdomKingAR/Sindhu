@@ -36,7 +36,10 @@ Checked with pdftotext against the three PDFs in `papers/`.
 ## Claims about the app
 Checked in the code: `planner/decision.py` and `choices.py` (fixed options, code finds
 places and dates), `answer/templates.py` (en, hi, mr), `ocean/service.py` (table, no
-map), `frontend/package.json` (Plotly, no Leaflet). Speech and translation: not built.
+map), `frontend/package.json` (Plotly, no Leaflet). Voice input: `features/voice` (IndicConformer, laptop), one real
+Hindi recording transcribed correctly, accuracy not measured. Translation: `features/translate`
+(IndicTrans2, beta). Bodhan speech to text: `kaggle/bodhan_stt.ipynb`, one run on 27 Dec, not
+connected to the app. Read aloud is built but off, so the slides do not claim it.
 
 ## Still to fill
 PS38 title (slide 1), year of study (slide 2), repository or recording link (slide 7).
