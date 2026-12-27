@@ -28,6 +28,7 @@ from app.core.llm import LLMError
 from app.core.schema import Action, GroupBy, Intent, Metric, Place, QueryPlan
 from app.features.places.matcher import PlaceIndex
 from app.features.places.queries import load_aliases
+from app.features.planner.choices import CHOICES_VERSION
 from app.features.planner.planner import Generate, make_plan
 from app.features.planner.prompt import EXAMPLES, PROMPT_VERSION
 
@@ -150,8 +151,8 @@ def _count_line(label: str, results: list[Result]) -> str:
     return f"{label}: {len(results)}" + (f" [{ids}]" if ids else "")
 
 
-def report(results: list[Result]) -> str:
-    lines = [f"Prompt {PROMPT_VERSION}. Correct plans, after place matching:"]
+def report(results: list[Result], version: str = PROMPT_VERSION) -> str:
+    lines = [f"Prompt {version}. Correct plans, after place matching:"]
     totals = Counter(group_of(r.row) for r in results)
     right = Counter(group_of(r.row) for r in results if r.correct)
     lines += [f"  {g}: {right[g]}/{totals[g]}" for g in sorted(totals)]
@@ -250,8 +251,11 @@ def main() -> None:
         index = load_index(settings.database_url)
     except SQLAlchemyError:
         sys.exit("No database. Run from backend/: python -m ingest.ingest_ingres")
-    print(f"Model {settings.gemini_model}, file {args.file.name}")
-    print(report(score_rows(rows, index, delay=args.delay)))
+    model, version = settings.gemini_model, PROMPT_VERSION
+    if settings.planner == "decision":
+        model, version = settings.gemini_decision_model, CHOICES_VERSION
+    print(f"Planner {settings.planner}, model {model}, file {args.file.name}")
+    print(report(score_rows(rows, index, delay=args.delay), version))
 
 
 if __name__ == "__main__":

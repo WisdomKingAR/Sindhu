@@ -13,6 +13,7 @@ from app.features.chat.shapes import CellChart, Reply
 from app.features.groundwater.executor import execute
 from app.features.places.matcher import PlaceIndex
 from app.features.places.queries import load_aliases
+from app.features.planner.decision import Decide
 from app.features.planner.planner import Generate, PlanResult, make_plan
 from app.features.planner.prompt import PROMPT_VERSION
 
@@ -36,7 +37,13 @@ sessions: LruCache[QueryPlan] = LruCache(1000)
 answers: LruCache[tuple[Reply, QueryPlan]] = LruCache(500)
 
 
-def reply_to(request: ChatRequest, engine: Engine, generate: Generate) -> Reply:
+def reply_to(
+    request: ChatRequest,
+    engine: Engine,
+    generate: Generate | None,
+    decide: Decide | None = None,
+) -> Reply:
+    """`generate` is used when it is given, otherwise `decide` (see route.py)."""
     session = str(request.session_id)
     previous = sessions.get(session)
     key = (
@@ -53,7 +60,7 @@ def reply_to(request: ChatRequest, engine: Engine, generate: Generate) -> Reply:
     with engine.connect() as connection:
         index = PlaceIndex(load_aliases(connection))
         planned = make_plan(
-            request.message, index, request.language, previous, generate
+            request.message, index, request.language, previous, generate, decide
         )
         reply = _run(planned, request.message, connection)
     logger.info("intent=%s type=%s", planned.plan.intent, reply.type)

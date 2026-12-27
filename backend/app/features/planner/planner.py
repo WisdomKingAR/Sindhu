@@ -1,7 +1,8 @@
 """Question in, checked plan out.
 
-The model proposes a plan. This file validates it, matches its places to the
-database, and refuses or asks when we do not hold what was asked for.
+The PLANNER setting picks how a plan is drafted: from fixed choices (decision.py) or
+as JSON written by a text model (prompt.py). Either way this file matches its places
+to the database, and refuses or asks when we do not hold what was asked for.
 """
 
 import json
@@ -14,25 +15,18 @@ from typing import Literal
 from pydantic import ValidationError
 
 from app.core import llm
+from app.core.config import get_settings
 from app.core.schema import Language, Place, QueryPlan
 from app.features.places.matcher import Match, PlaceIndex, match_place
+from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS
 from app.features.planner import messages
+from app.features.planner.decision import Decide, draft_plan
 from app.features.planner.messages import say
-from app.features.planner.prompt import HELD_YEARS, SYSTEM
+from app.features.planner.prompt import HELD_YEARS, OCEAN_YEARS, SYSTEM
 
 logger = logging.getLogger(__name__)
 
 Generate = Callable[[str, str, dict], str]
-
-# Parts of words, so that forms such as तालुक्यात and talukyat match too.
-UNIT_WORDS = re.compile(
-    r"taluk|taluq|teh?sil|tah?a?sil|block|तालुक|तहसील|तहसिल|ब्लॉक|"
-    r"તાલુક|ತಾಲ್ಲೂಕ|ತಾಲೂಕ|താലൂക്ക",
-    re.IGNORECASE,
-)
-DISTRICT_WORDS = re.compile(
-    r"district|jilh?[aey]|zill?a|जिल्ह|ज़िल|जिल|જિલ્લ|ಜಿಲ್ಲೆ|ജില്ല", re.IGNORECASE
-)
 
 
 @dataclass(frozen=True)
@@ -56,10 +50,23 @@ def make_plan(
     language: Literal["auto"] | Language = "auto",
     previous: QueryPlan | None = None,
     generate: Generate | None = None,
+    decide: Decide | None = None,
 ) -> PlanResult:
-    """Plan one question. Raises LLMError if the model cannot be reached."""
-    plan = _ask_model(question, previous, generate or llm.generate_json)
+    """Plan one question. Raises LLMError if the model cannot be reached.
+
+    Passing `generate` or `decide` picks that way of planning. Otherwise the PLANNER
+    setting does.
+    """
     chosen = None if language == "auto" else language
+    if generate is None and decide is None:
+        if get_settings().planner == "generate":
+            generate = llm.generate_json
+        else:
+            decide = llm.decide
+    if generate:
+        plan = _ask_model(question, previous, generate)
+    else:
+        plan = draft_plan(question, index, chosen, previous, decide)
     if plan is None:
         return _stop("clarify", chosen or "en", messages.UNCLEAR)
     if chosen:
@@ -68,6 +75,10 @@ def make_plan(
         return _model_stop(plan)
     plan.years = sorted(set(plan.years or [])) or None
     if plan.domain != "groundwater":
+        if plan.years and not set(plan.years) & set(OCEAN_YEARS):
+            years = ", ".join(str(year) for year in OCEAN_YEARS)
+            texts = messages.OCEAN_YEAR_NOT_HELD
+            return _stop("refuse", plan.language, texts, years=years)
         return PlanResult(plan)
     if plan.years and not set(plan.years) <= set(HELD_YEARS):
         years = ", ".join(str(year) for year in HELD_YEARS)

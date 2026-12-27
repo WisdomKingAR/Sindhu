@@ -30,3 +30,18 @@ def test_api_database_is_read_only_by_default(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("GEMINI_MODEL", "test-model")
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert "mode=ro" in Settings(_env_file=None).database_url
+
+
+def test_planner_is_decision_unless_switched(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-value-not-a-key")
+    monkeypatch.setenv("GEMINI_MODEL", "test-model")
+    monkeypatch.delenv("PLANNER", raising=False)
+    monkeypatch.delenv("GEMINI_DECISION_MODEL", raising=False)
+    settings = Settings(_env_file=None)
+    assert settings.planner == "decision"
+    assert settings.gemini_decision_model == "gemini-decision-2"
+    monkeypatch.setenv("PLANNER", "generate")
+    assert Settings(_env_file=None).planner == "generate"
+    monkeypatch.setenv("PLANNER", "guess")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)

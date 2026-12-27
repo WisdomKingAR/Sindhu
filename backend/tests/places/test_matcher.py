@@ -22,7 +22,8 @@ def find(index: PlaceIndex, name: str, level: str = "district", **extra: object)
         ("पुणे", "Pune"),
         ("Ahmednagar", "Ahilyanagar"),
         ("Ahilya  Nagar", "Ahilyanagar"),
-        ("औरंगाबाद", None),  # not in the alias list, so it must not be guessed
+        ("औरंगाबाद", "Chhatrapati Sambhajinagar"),  # same sound as Aurangabad
+        ("बनारस", None),
         ("ग\u095dचिरौली", "Gadchiroli"),  # ढ़ typed as one letter
         ("गढ\u093cचिरौली", "Gadchiroli"),  # ढ़ typed as letter plus dot
     ],
@@ -128,6 +129,27 @@ def test_short_near_miss_is_offered_not_assumed(index: PlaceIndex) -> None:
     match = find(index, "Vashi")
     assert match.status == "unknown"
     assert 1 <= len(match.options) <= 3
+
+
+def test_taluka_in_devanagari_is_matched_by_sound(index: PlaceIndex) -> None:
+    match = find(index, "मालेगाव", level="unit")
+    assert match.status == "ambiguous"
+    assert {p.district for p in match.options} == {"Nashik", "Washim"}
+    match = find(index, "बारामती", level="unit")
+    assert match.place is not None
+    assert match.place.name == "Baramati"
+    assert match.guessed  # so the answer says how it was read
+
+
+def test_two_spellings_of_one_sound_ask(index: PlaceIndex) -> None:
+    match = find(index, "सेलू", level="unit")
+    assert match.status == "ambiguous"
+    assert {p.name for p in match.options} == {"Selu", "Seloo"}
+
+
+def test_irregular_spelling_is_not_guessed(index: PlaceIndex) -> None:
+    # जावळी is Jaoli in the report. We ask instead of guessing.
+    assert find(index, "जावळी", level="unit").status == "unknown"
 
 
 def test_other_state_is_outside(index: PlaceIndex) -> None:

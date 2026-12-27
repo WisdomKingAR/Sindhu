@@ -13,7 +13,7 @@
 | Name matching | rapidfuzz |
 | Ocean ingest | argopy, xarray, pandas |
 | Groundwater ingest | pandas, openpyxl, pdfplumber |
-| LLM | Gemini API through one `llm.py`; model set by `GEMINI_MODEL` |
+| LLM | Gemini API through one `llm.py`. `PLANNER=decision` (default) uses `GEMINI_DECISION_MODEL`; `PLANNER=generate` uses `GEMINI_MODEL`. See section 5a |
 | Speech to text, translation, text to speech | Indian open models from Hugging Face (AI4Bharat or Bodhan AI), chosen after a speed test. See section 2a |
 
 Check the current model name and rate limits in Google AI Studio before building. Free-tier prompts may be used to improve Google products.
@@ -123,6 +123,19 @@ Times are ISO 8601 text in SQLite.
 - `intent`: `value`, `compare`, `trend`, `rank`, `category_count`, `sector_split`, `profile`, `timeseries`, `float_map`, `coverage`, `side_by_side`, `category_change`
 - `language`: `en`, `hi`, `mr`, `gu`, `kn`, `kok`, `ml`. The planner detects it; a chosen toggle overrides it
 - `metric`: `stage_pct`, `extract_total_ham`, `recharge_ham`, `extractable_ham`, `temp_c`, `psal`
+
+### 5a. How a plan is made
+| Part | `PLANNER=decision` (default) | `PLANNER=generate` |
+|---|---|---|
+| Model | `gemini-decision-2`, Decisions API, one request, no retry, 10 s limit | `GEMINI_MODEL` writes the plan as JSON, one retry if it is not valid |
+| Model decides | Only fixed choices: kind of request and refusal reason, language, domain, intent, metric, list of districts or talukas, category | Every field |
+| Code decides | Places, years, months, limit, and anything that can be counted (two places are a comparison) | Place matching and what we hold |
+| Doubt | Under 0.5 on the kind of request, the data, the kind of answer or the figure, we ask instead of guessing | The model chooses |
+
+- Refusals are fixed sentences in en, hi and mr. The model writes no text.
+- Talukas have no Devanagari spellings stored. The name is written in Latin letters and matched by sound, and the answer says how it was read. Irregular spellings (जावळी is Jaoli) are not found, and we ask.
+- Follow-ups can change the place, year, month, figure or category. They cannot change the kind of answer.
+- The Decisions API has no `store` option and its page gives no retention period. On the free tier Google may use the text to improve its products.
 
 ## 6. API
 | Method | Path | Purpose |

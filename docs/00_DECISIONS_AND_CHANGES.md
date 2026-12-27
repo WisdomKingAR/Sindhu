@@ -19,6 +19,7 @@ Updated 27 Dec 2026.
 - The planner is built and scored before the executor.
 - Speech to text, translation and text to speech: Indian open models from Hugging Face. Exact models not chosen; this laptop has no graphics card.
 - Code is organised by feature (docs/04 and 05).
+- Planning uses fixed choices on `gemini-decision-2`, and code finds places and dates. The text model (`gemini-helium`) was often overloaded on our key. It stays available with `PLANNER=generate` (docs/02 section 5a).
 - Salinity from Argo float 2902203 is left out of ocean answers, with a note (surface mean about 21 against about 36 overall, although flagged good). Its temperature is kept.
 
 ## Strongest argument against this direction

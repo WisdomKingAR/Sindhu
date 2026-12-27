@@ -17,6 +17,7 @@ from app.features.chat import queries, service
 from app.features.chat.errors import ApiError
 from app.features.chat.shapes import Reply
 from app.features.groundwater.queries import held_years
+from app.features.planner.decision import Decide
 from app.features.planner.planner import Generate
 
 PER_MINUTE = SlidingWindow(limit=10, seconds=60)
@@ -41,16 +42,32 @@ def key_is_set() -> bool:
     return True
 
 
-def _call_model(system: str, prompt: str, schema: dict) -> str:
+def _check_model_use() -> None:
     if not key_is_set():
         raise ApiError("LLM_UNAVAILABLE", NO_KEY)
     if not LLM_PER_DAY.allow("all"):
         raise ApiError("RATE_LIMITED", "The daily question limit is reached.")
+
+
+def _call_model(system: str, prompt: str, schema: dict) -> str:
+    _check_model_use()
     return llm.generate_json(system, prompt, schema)
 
 
-def get_generate() -> Generate:
-    return _call_model
+def _call_decisions(text: str, questions: dict) -> dict[str, llm.Choice]:
+    _check_model_use()
+    return llm.decide(text, questions)
+
+
+def get_generate() -> Generate | None:
+    """The text model, only when PLANNER=generate."""
+    if key_is_set() and get_settings().planner == "generate":
+        return _call_model
+    return None
+
+
+def get_decide() -> Decide:
+    return _call_decisions
 
 
 def limit_requests(request: Request) -> None:
@@ -63,10 +80,11 @@ def limit_requests(request: Request) -> None:
 def chat(
     body: ChatRequest,
     engine: EngineDep,
-    generate: Annotated[Generate, Depends(get_generate)],
+    generate: Annotated[Generate | None, Depends(get_generate)],
+    decide: Annotated[Decide, Depends(get_decide)],
 ) -> Reply:
     try:
-        return service.reply_to(body, engine, generate)
+        return service.reply_to(body, engine, generate, decide)
     except llm.LLMError:
         raise ApiError(
             "LLM_UNAVAILABLE", "The language model is not reachable. Try again."

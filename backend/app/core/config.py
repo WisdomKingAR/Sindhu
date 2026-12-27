@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,6 +19,11 @@ class Settings(BaseSettings):
     # No defaults, so a missing value stops the app at startup.
     gemini_api_key: SecretStr = Field(min_length=1)
     gemini_model: str = Field(min_length=1)
+
+    # "decision" picks from fixed choices and code finds places and dates.
+    # "generate" asks GEMINI_MODEL to write the whole plan as JSON.
+    planner: Literal["decision", "generate"] = "decision"
+    gemini_decision_model: str = Field(default="gemini-decision-2", min_length=1)
 
     # The API can only read. Ingest scripts use the second address to write.
     database_url: str = "sqlite:///file:data/sindhu.db?mode=ro&uri=true"

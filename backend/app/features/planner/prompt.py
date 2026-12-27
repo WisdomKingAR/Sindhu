@@ -11,6 +11,7 @@ PROMPT_VERSION = "planner-3"
 # Update these when more data is loaded.
 HELD_STATE = "Maharashtra"
 HELD_YEARS = (2023, 2024, 2025)
+OCEAN_YEARS = (2023, 2024, 2025)  # Argo profiles, 1 Jan 2023 to 31 Dec 2025
 YEARS_TEXT = ", ".join(str(year) for year in HELD_YEARS)
 
 RULES = f"""\

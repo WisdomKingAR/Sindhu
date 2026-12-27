@@ -1,17 +1,20 @@
 """Match a typed place name to one place in the database, or say why we cannot.
 
-Order: exact spelling, then a very close spelling, then give up and offer names.
+Order: exact spelling, then (for Devanagari) the same sound, then a very close
+spelling, then give up and offer names.
 A wrong place gives a correct-looking wrong answer, so doubt always means asking.
 """
 
 import unicodedata
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Literal
 
 from rapidfuzz import fuzz
 
 from app.core.schema import Place
 from app.features.places.queries import Alias
+from app.features.places.roman import is_devanagari, roman, sound
 
 # Chosen on 27 Dec 2026 from the Maharashtra alias list. Real misspellings scored
 # 90 to 96. Short names are left out because one letter can be another town:
@@ -28,7 +31,7 @@ class Match:
     status: Literal["ok", "ambiguous", "unknown", "outside"]
     place: Place | None = None
     options: list[Place] = field(default_factory=list)
-    guessed: bool = False  # matched by a close spelling, not an exact one
+    guessed: bool = False  # matched by sound or a close spelling, not an exact one
     also_unit: bool = False  # a district whose name is also a taluka
 
 
@@ -64,6 +67,22 @@ class PlaceIndex:
     def exact(self, name: str, level: str) -> list[Alias]:
         wanted = key(name)
         return [a for k, a in self.rows if k == wanted and a.level == level]
+
+    @cached_property
+    def sounds(self) -> dict[str, list[Alias]]:
+        """Latin spellings by sound. Worked out only when a question needs it."""
+        found: dict[str, list[Alias]] = {}
+        for k, a in self.rows:
+            if not is_devanagari(k):
+                found.setdefault(sound(k), []).append(a)
+        return found
+
+    def sounding(self, name: str, level: str) -> list[Alias]:
+        """Every place that sounds like a Devanagari name: Selu and Seloo are both
+        सेलू, so both come back and the user is asked."""
+        if not is_devanagari(name):
+            return []
+        return [a for a in self.sounds.get(sound(name), []) if a.level == level]
 
     def headquarters(self, name: str) -> list[Alias]:
         """The taluka named after its district, when the report spells it differently.
@@ -103,6 +122,7 @@ class PlaceIndex:
 
 def close_rows(index: PlaceIndex, name: str, level: str) -> list[Alias]:
     """The one place spelled almost like `name`, or nothing if there is doubt."""
+    name = roman(name) if is_devanagari(name) else name
     if len(key(name)) < CLOSE_MIN_LETTERS:
         return []
     ranked = index.ranked(name, (level,))
@@ -119,6 +139,7 @@ def close_rows(index: PlaceIndex, name: str, level: str) -> list[Alias]:
 
 def suggest(index: PlaceIndex, name: str, levels: tuple[str, ...]) -> list[Place]:
     """Up to three names to offer, longer forms first: Nagpur gives Nagpur Rural."""
+    name = roman(name) if is_devanagari(name) else name
     wanted = key(name)
     ranked = [(s, a) for s, a in index.ranked(name, levels) if s >= SUGGEST_SCORE]
     ranked.sort(key=lambda item: not key(item[1].alias).startswith(wanted))
@@ -171,9 +192,10 @@ def _find(index: PlaceIndex, name: str, level: str) -> tuple[list[Alias], bool]:
         if rows or index.exact(name, "district"):
             # A district with no taluka of that name (Nagpur) is not swapped in.
             return rows, False
-        return close_rows(index, name, "unit"), True
+        return index.sounding(name, "unit") or close_rows(index, name, "unit"), True
     rows = index.exact(name, "district") or index.exact(name, "unit")
     if rows:
         return rows, False
-    rows = close_rows(index, name, "district") or close_rows(index, name, "unit")
-    return rows, True
+    rows = index.sounding(name, "district") or index.sounding(name, "unit")
+    rows = rows or close_rows(index, name, "district")
+    return rows or close_rows(index, name, "unit"), True

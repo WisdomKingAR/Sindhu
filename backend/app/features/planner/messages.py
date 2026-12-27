@@ -38,6 +38,11 @@ PLACE_NOT_HELD: Texts = {
     "hi": "हमारे पास केवल महाराष्ट्र का भूजल डेटा है।",
     "mr": "आमच्याकडे फक्त महाराष्ट्राची भूजल माहिती आहे.",
 }
+OCEAN_YEAR_NOT_HELD: Texts = {
+    "en": "We hold Arabian Sea profiles for {years} only.",
+    "hi": "हमारे पास अरब सागर के केवल {years} के प्रोफ़ाइल हैं।",
+    "mr": "आमच्याकडे अरबी समुद्राचे फक्त {years} चे प्रोफाइल आहेत.",
+}
 YEAR_NOT_HELD: Texts = {
     "en": "We hold groundwater assessments for {years} only.",
     "hi": "हमारे पास केवल {years} के भूजल आकलन हैं।",
@@ -52,6 +57,51 @@ READ_AS_PLACE: Texts = {
     "en": "I read {typed} as {name}.",
     "hi": "मैंने {typed} को {name} समझा है।",
     "mr": "मी {typed} हे {name} असे समजलो.",
+}
+
+SECOND_PLACE: Texts = {
+    "en": "I could read only one place. Which places should I compare?",
+    "hi": "मुझे केवल एक जगह का नाम समझ आया। किन जगहों की तुलना करनी है?",
+    "mr": "मला फक्त एकाच ठिकाणाचे नाव समजले. कोणत्या ठिकाणांची तुलना करायची?",
+}
+
+# Why a question is refused, one for each refusing option in choices.py.
+REASONS: dict[str, Texts] = {
+    "forecast": {
+        "en": "I cannot predict the future. We hold only published past figures.",
+        "hi": "मैं भविष्य का अनुमान नहीं लगा सकता। हमारे पास केवल प्रकाशित पुराने आँकड़े हैं।",
+        "mr": "मी भविष्याचा अंदाज देऊ शकत नाही. आमच्याकडे फक्त प्रकाशित जुनी आकडेवारी आहे.",
+    },
+    "cause": {
+        "en": "I cannot explain causes. Our data holds figures, not reasons.",
+        "hi": "मैं कारण नहीं बता सकता। हमारे डेटा में आँकड़े हैं, कारण नहीं।",
+        "mr": "मी कारणे सांगू शकत नाही. आमच्या माहितीत आकडे आहेत, कारणे नाहीत.",
+    },
+    "depth": {
+        "en": "We do not hold water depth or data for a single well or village.",
+        "hi": "हमारे पास पानी की गहराई या किसी एक कुएँ या गाँव का डेटा नहीं है।",
+        "mr": "आमच्याकडे पाण्याची खोली किंवा एका विहिरीची वा गावाची माहिती नाही.",
+    },
+    "advice": {
+        "en": "I cannot give legal, permit or policy advice.",
+        "hi": "मैं कानून, अनुमति या नीति पर सलाह नहीं दे सकता।",
+        "mr": "मी कायदा, परवानगी किंवा धोरणाबाबत सल्ला देऊ शकत नाही.",
+    },
+    "other_data": {
+        "en": (
+            "We do not hold that measurement. We hold groundwater assessments, and sea "
+            "temperature and salinity."
+        ),
+        "hi": "यह माप हमारे पास नहीं है। हमारे पास भूजल आकलन, और समुद्र का तापमान और लवणता है।",
+        "mr": "ही मोजणी आमच्याकडे नाही. आमच्याकडे भूजल मूल्यांकन, आणि समुद्राचे तापमान व क्षारता आहे.",
+    },
+    "outside": PLACE_NOT_HELD,
+    "other_sea": {
+        "en": "We hold ocean data for the Arabian Sea only.",
+        "hi": "हमारे पास केवल अरब सागर का समुद्री डेटा है।",
+        "mr": "आमच्याकडे फक्त अरबी समुद्राची सागरी माहिती आहे.",
+    },
+    "unrelated": CANNOT_ANSWER,
 }
 
 # Questions we can answer, offered after a refusal.
