@@ -82,10 +82,9 @@ runs as a separate process. `--no-deps` leaves out an audio codec package this m
 Read aloud also needs `requirements-language.txt`, which writes the numbers as words.
 `TRANSLATION=false` switches translation off. Read aloud is off unless `SPEECH_OUTPUT=true`.
 
-**Optional voice control, not downloaded.** The model takes a description of the speaker, read by a
-second tokenizer (`google/flan-t5-large`, tokenizer files only, about 3 MB). Without it the speaker
-is not chosen: the voice may differ between languages and sentences.
-`python -m app.features.speech.download --voice-tokenizer` fetches it.
+**Voice tokenizer.** The model also takes a description of the speaker, read by a second tokenizer
+(`google/flan-t5-large`, tokenizer files only, about 3 MB). Fetch it with
+`python -m app.features.speech.download --voice-tokenizer`. Without it some figures are spoken wrongly.
 
 ## Why loading them is safe enough
 - **Translation** runs Python files from the model repository. All three were read: they build the
@@ -135,17 +134,17 @@ One sentence with a year and a percentage was made in each language and transcri
 input model, with both of its decoders. **This is a machine listening to a machine, not a check by
 a person.**
 
-| Language | Figures heard |
-|---|---|
-| Gujarati | year and percentage correct |
-| Malayalam | year and percentage correct |
-| Kannada | 135 correct. 2024 heard as 2074. The last decimal digit was not heard |
-| Hindi | the percentage was garbled and the word for percent lost |
-| Marathi | the percentage was not heard at all, and the year was wrong |
+| Language | Without the tokenizer | With it |
+|---|---|---|
+| Gujarati | all correct | all correct |
+| Malayalam | all correct | all correct |
+| Kannada | year heard wrongly, a digit lost | all correct |
+| Hindi | percentage garbled | one digit after the decimal point not heard |
+| Marathi | percentage not heard, year wrong | all correct |
 
-A likely cause is the missing voice tokenizer (see Set up): the model then gets no description of
-the speaker. **This is an inference and has not been tested.** Before turning the feature on:
-fetch the tokenizer, repeat this check, and have a speaker of each language listen.
+One sentence per language, checked by a machine. With the tokenizer, 8 to 11 s of audio took 92 to
+122 s to make, too slow for a live demo, so read aloud stays off. A speaker of each language should
+listen before it is turned on.
 
 ## Not tested
 - No speaker has read any translation, listened to any audio, or checked the Hindi and Marathi

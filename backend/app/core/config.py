@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     # Translated answers and read aloud (docs/15). Each works only if its
     # libraries are installed and its model is downloaded.
     translation: bool = True
-    # Off: in a check on 27 Dec 2026 some figures were spoken wrongly or not at all.
+    # Off: about 90 s a sentence on a laptop, and one Hindi digit was lost (docs/15).
     speech_output: bool = False
 
 
