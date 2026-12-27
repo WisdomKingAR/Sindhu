@@ -11,7 +11,9 @@ ENV_FILE = Path(__file__).resolve().parents[1] / ".env"
 
 class Settings(BaseSettings):
     # env_ignore_empty: "GEMINI_API_KEY=" with nothing after it counts as missing.
-    model_config = SettingsConfigDict(env_file=ENV_FILE, env_ignore_empty=True, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE, env_ignore_empty=True, extra="ignore"
+    )
 
     # No defaults, so a missing value stops the app at startup.
     gemini_api_key: SecretStr = Field(min_length=1)
