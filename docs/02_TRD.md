@@ -27,6 +27,18 @@ Check the current model name and rate limits in Google AI Studio before building
 | Hosting | Candidate models are gated: a team member accepts the terms and keeps the token in `.env` |
 | Claims | Speech and translation quality is unchecked until tested. Name the model and its licence |
 
+#### Where the models run
+| Place | Runs | Used for |
+|---|---|---|
+| Laptop (CPU) | Small AI4Bharat models | Default, and the fallback in a live demo |
+| Kaggle (GPU) | Larger Bodhan AI models, if they fit and load | Better quality when the session is up |
+
+- One interface in `voice/` and `translate/`; a setting picks laptop or Kaggle.
+- If Kaggle does not answer in time, use the laptop model, or show text only, and say so.
+- A Kaggle address is public. It needs a secret token from `.env`, accepts only audio or text within size limits, and stores nothing.
+- Untested: whether each model fits the Kaggle GPU, and how the laptop reaches the notebook.
+- Read the Bodhan licence before serving its models: it restricts hosting for others, with an exception for academic users.
+
 ## 3. Non-functional requirements
 | Area | Requirement |
 |---|---|
