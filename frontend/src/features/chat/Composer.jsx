@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { SendIcon } from '../../shared/Icons.jsx'
 import { useI18n } from '../../shared/i18n/I18nContext.jsx'
+import MicButton from '../voice/MicButton.jsx'
 import { MAX_LENGTH } from './useChat.js'
 
-export default function Composer({ onSend, pending, inputRef }) {
+export default function Composer({ onSend, pending, inputRef, speech }) {
   const { lang, t } = useI18n()
   const [draft, setDraft] = useState('')
 
@@ -14,6 +15,12 @@ export default function Composer({ onSend, pending, inputRef }) {
     const sent = await onSend(text)
     // Give the words back if the question did not get through.
     if (!sent) setDraft((current) => current || text)
+  }
+
+  // What was heard goes after what was typed. The person reads it before sending.
+  function addSpoken(text) {
+    setDraft((current) => `${current} ${text}`.trim().slice(0, MAX_LENGTH))
+    inputRef.current?.focus()
   }
 
   function onKeyDown(event) {
@@ -36,7 +43,7 @@ export default function Composer({ onSend, pending, inputRef }) {
       <label htmlFor="question" className="sr-only">
         {t('askLabel')}
       </label>
-      <div className="flex items-end gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <textarea
           id="question"
           ref={inputRef}
@@ -49,6 +56,7 @@ export default function Composer({ onSend, pending, inputRef }) {
           onKeyDown={onKeyDown}
           className="min-h-11 min-w-0 flex-1 resize-none rounded-md border border-edge bg-sheet px-3 py-2 placeholder:text-ink-soft"
         />
+        {speech && <MicButton key={speech.language} {...speech} onText={addSpoken} />}
         <button type="submit" className="btn btn-primary" disabled={pending || !draft.trim()}>
           {t('send')}
           <SendIcon />

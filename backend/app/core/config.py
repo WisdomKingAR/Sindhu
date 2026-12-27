@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     ingest_database_url: str = "sqlite:///data/sindhu.db"
     frontend_origin: str = "http://localhost:5173"
 
+    # Voice input (docs/14). Works only if requirements-voice.txt is installed and
+    # the model is downloaded. "rnnt" is the model's other decoder, and is slower.
+    voice_input: bool = True
+    voice_decoding: Literal["ctc", "rnnt"] = "ctc"
+
 
 @lru_cache
 def get_settings() -> Settings:

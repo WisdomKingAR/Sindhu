@@ -17,6 +17,9 @@ from starlette.exceptions import HTTPException
 from app.core.db import public_settings
 from app.features.chat.errors import ApiError
 from app.features.chat.route import router
+from app.features.voice.audio import MAX_AUDIO_BYTES
+from app.features.voice.route import TRANSCRIBE_PATH
+from app.features.voice.route import router as voice_router
 
 MAX_BODY_BYTES = 16 * 1024  # 500 characters in any script fit well inside this
 HEADERS = {
@@ -42,6 +45,7 @@ def where(error: BaseException) -> str:
 
 app = FastAPI(title="Sindhu", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
+app.include_router(voice_router)
 
 
 @app.middleware("http")
@@ -51,7 +55,10 @@ async def guard(
     """Refuse large bodies, hide unexpected errors and add headers."""
     length = request.headers.get("content-length")
     chunked = "transfer-encoding" in request.headers
-    if chunked or (length and int(length) > MAX_BODY_BYTES):
+    # A recording is the one request allowed to be large.
+    path = request.url.path
+    limit = MAX_AUDIO_BYTES if path == TRANSCRIBE_PATH else MAX_BODY_BYTES
+    if chunked or (length and int(length) > limit):
         response = error_response("VALIDATION_ERROR", "The request is too large.", 422)
     else:
         try:

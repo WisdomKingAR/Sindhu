@@ -35,3 +35,15 @@ export const RetryIcon = () => (
     <path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" />
   </Icon>
 )
+
+export const MicIcon = () => (
+  <Icon>
+    <path d="M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v3" />
+  </Icon>
+)
+
+export const StopIcon = () => (
+  <Icon>
+    <path d="M7 7h10v10H7z" />
+  </Icon>
+)

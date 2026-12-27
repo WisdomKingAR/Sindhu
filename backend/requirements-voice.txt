@@ -1,0 +1,10 @@
+# Optional: voice input (docs/14_VOICE.md). The app runs without these.
+# After requirements.txt:  uv pip install -r requirements-voice.txt
+# Then download the model: python -m app.features.voice.download
+# On Windows torch from PyPI is CPU only. On Linux it pulls the large CUDA build.
+# torch is held back: 2.16 removed torch.jit.load, which the model code calls.
+torch==2.9.1
+transformers==4.57.6
+onnxruntime==1.32.0
+huggingface_hub==0.36.2
+numpy==2.5.5

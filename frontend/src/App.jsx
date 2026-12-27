@@ -4,8 +4,9 @@ import MessageList from './features/chat/MessageList.jsx'
 import { useChat } from './features/chat/useChat.js'
 import ChartKey from './features/results/ChartKey.jsx'
 import ResultPanel from './features/results/ResultPanel.jsx'
+import { canRecord } from './features/voice/recorder.js'
 import Header from './shared/Header.jsx'
-import { getCatalog, USE_MOCK } from './shared/api/client.js'
+import { getCatalog, getVoice, USE_MOCK } from './shared/api/client.js'
 import { useMediaQuery, useStoredState } from './shared/hooks.js'
 import { I18nProvider, translate } from './shared/i18n/I18nContext.jsx'
 import { BETA_ANSWER_LANGUAGES, loadFontFor } from './shared/i18n/languages.js'
@@ -17,8 +18,17 @@ export default function App() {
   const [uiLang, setUiLang] = useStoredState('sindhu.ui', 'en', UI_CODES)
   const [savedAnswer, setAnswerLang] = useStoredState('sindhu.answer', 'auto', ANSWER_CODES)
   const [betaCodes, setBetaCodes] = useState([])
+  const [voice, setVoice] = useState(null)
   // A saved beta choice counts only while the catalog still offers it.
   const answerLang = ['auto', ...UI_CODES, ...betaCodes].includes(savedAnswer) ? savedAnswer : 'auto'
+  // The speech model needs to be told the language. It is the answer language, or the
+  // screen language when that is Auto. There is no microphone for any other.
+  const spoken = answerLang === 'auto' ? uiLang : answerLang
+  const spokenBeta = voice?.betaLanguages.includes(spoken) ?? false
+  const speech =
+    spokenBeta || voice?.languages.includes(spoken)
+      ? { language: spoken, beta: spokenBeta, maxSeconds: voice.maxSeconds }
+      : null
   const isWide = useMediaQuery('(min-width: 768px)')
   const chat = useChat(answerLang)
   const inputRef = useRef(null)
@@ -38,6 +48,18 @@ export default function App() {
         setBetaCodes(offered)
       })
       // Without a catalog the menu keeps the four languages that are always offered.
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!canRecord()) return
+    let live = true
+    getVoice()
+      .then((found) => live && setVoice(found))
+      // No answer means no microphone. Typing still works.
       .catch(() => {})
     return () => {
       live = false
@@ -79,7 +101,7 @@ export default function App() {
           >
             <MessageList chat={chat} isWide={isWide} onPick={pick} />
             <div className="sticky bottom-0 md:static">
-              <Composer onSend={chat.send} pending={chat.pending} inputRef={inputRef} />
+              <Composer onSend={chat.send} pending={chat.pending} inputRef={inputRef} speech={speech} />
             </div>
           </section>
 

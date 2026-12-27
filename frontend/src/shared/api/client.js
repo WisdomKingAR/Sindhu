@@ -2,6 +2,8 @@
 // Everything that comes back is treated as untrusted and reduced to known shapes.
 
 export const TIMEOUT_MS = 30_000
+// The first recording also loads the speech model.
+export const VOICE_TIMEOUT_MS = 180_000
 
 const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
@@ -21,9 +23,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, init = {}) {
+async function request(path, init = {}, timeout = TIMEOUT_MS) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), timeout)
   try {
     // Written out in full so a build without the mock flag drops the mock file.
     const transport =
@@ -125,4 +127,24 @@ export async function getCatalog() {
   return {
     languages: [...asTexts(body?.languages), ...asTexts(body?.beta_languages)],
   }
+}
+
+// Which languages the server can write down. Both lists are empty without a speech model.
+export async function getVoice() {
+  const body = await request('/api/voice')
+  return {
+    languages: asTexts(body?.languages),
+    betaLanguages: asTexts(body?.beta_languages),
+    maxSeconds: body?.max_seconds > 0 && Number.isFinite(body.max_seconds) ? body.max_seconds : 30,
+  }
+}
+
+export async function transcribe({ audio, language }) {
+  const body = await request(
+    `/api/voice/transcribe?language=${encodeURIComponent(language)}`,
+    { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: audio },
+    VOICE_TIMEOUT_MS,
+  )
+  if (typeof body?.text !== 'string') throw new ApiError('BAD_RESPONSE')
+  return body.text.trim()
 }
