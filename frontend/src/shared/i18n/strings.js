@@ -9,7 +9,7 @@ export const STRINGS = {
     mockBanner: 'Sample mode: answers come from a built-in mock, not the server.',
     conversation: 'Conversation',
     introTitle: 'Ask in your own words',
-    introBody: 'Ask about groundwater in the western states, or about the Arabian Sea. The source appears under every answer.',
+    introBody: 'Ask about groundwater in Maharashtra, or about the Arabian Sea. The source appears under every answer.',
     examplesLabel: 'Example questions',
     examples: [
       'Which talukas in Jalgaon district are over-exploited?',
@@ -80,7 +80,7 @@ export const STRINGS = {
     mockBanner: 'नमूना मोड: जवाब सर्वर से नहीं, अंदर बने मॉक से आ रहे हैं।',
     conversation: 'बातचीत',
     introTitle: 'अपने शब्दों में पूछें',
-    introBody: 'पश्चिमी राज्यों के भूजल या अरब सागर के बारे में पूछें। हर जवाब के नीचे उसका स्रोत दिखता है।',
+    introBody: 'महाराष्ट्र के भूजल या अरब सागर के बारे में पूछें। हर जवाब के नीचे उसका स्रोत दिखता है।',
     examplesLabel: 'उदाहरण सवाल',
     examples: [
       'जलगाँव के कौन से तालुके अति-दोहित हैं?',
@@ -151,7 +151,7 @@ export const STRINGS = {
     mockBanner: 'नमुना मोड: उत्तरे सर्व्हरकडून नव्हे, आतल्या मॉककडून येत आहेत.',
     conversation: 'संवाद',
     introTitle: 'तुमच्या शब्दांत विचारा',
-    introBody: 'पश्चिमेकडील राज्यांतील भूजल किंवा अरबी समुद्राबद्दल विचारा. प्रत्येक उत्तराखाली त्याचा स्रोत दिसतो.',
+    introBody: 'महाराष्ट्रातील भूजल किंवा अरबी समुद्राबद्दल विचारा. प्रत्येक उत्तराखाली त्याचा स्रोत दिसतो.',
     examplesLabel: 'उदाहरण प्रश्न',
     examples: [
       'नाशिक जिल्ह्यात भूजल किती सुरक्षित आहे?',
