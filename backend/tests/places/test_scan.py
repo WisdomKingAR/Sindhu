@@ -223,3 +223,19 @@ def test_a_statewide_question_has_no_unread_name(
 ) -> None:
     said = scan(index, question)
     assert (said.places, said.ignored) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("question", "typed"),
+    [
+        ("which talukas in jalgoan are over exploted", "jalgoan"),
+        ("wich talukas in jalgoan are over exploted", "jalgoan"),
+        ("how is nashk", "nashk"),
+    ],
+)
+def test_a_misspelt_district_is_asked_about_not_dropped(
+    index: PlaceIndex, question: str, typed: str
+) -> None:
+    result = scan(index, question)
+    assert [place.name for place in result.places] == [typed]
+    assert match_place(index, result.places[0]).status == "unknown"

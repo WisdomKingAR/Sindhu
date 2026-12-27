@@ -24,6 +24,10 @@ TEXT = {
             "Depth is read as pressure: 1 m is close to 1 dbar. The chart shows all"
             " depths."
         ),
+        "readings_end": (
+            "Our readings stop at about 500 dbar, so a profile ending from {end} dbar"
+            " down counts with its deepest reading."
+        ),
         "no_depth": (
             "I have no average for {depth} dbar, so this is the profile we do have."
         ),
@@ -83,6 +87,10 @@ TEXT = {
         "whole_profile": (
             "गहराई को दाब के रूप में पढ़ा है: 1 मीटर लगभग 1 dbar है। चार्ट में सभी गहराइयाँ हैं।"
         ),
+        "readings_end": (
+            "हमारे आँकड़े लगभग 500 dbar पर खत्म होते हैं, इसलिए {end} dbar या उससे नीचे"
+            " खत्म होने वाली प्रोफ़ाइल का सबसे गहरा आँकड़ा गिना गया है।"
+        ),
         "no_depth": "{depth} dbar का औसत नहीं है, इसलिए यह उपलब्ध प्रोफ़ाइल है।",
         "no_depth_here": (
             "यह उत्तर {depth} dbar का नहीं है। एक गहराई का मान मैं केवल गहराई की प्रोफ़ाइल में दे"
@@ -137,6 +145,10 @@ TEXT = {
         ),
         "whole_profile": (
             "खोली दाब म्हणून वाचली आहे: 1 मीटर म्हणजे सुमारे 1 dbar. आलेखात सर्व खोल्या आहेत."
+        ),
+        "readings_end": (
+            "आमची मोजमापे सुमारे 500 dbar वर संपतात, म्हणून {end} dbar किंवा त्याखाली"
+            " संपणाऱ्या प्रोफाइलचे सर्वात खोल मोजमाप धरले आहे."
         ),
         "no_depth": "{depth} dbar ची सरासरी नाही, म्हणून हे उपलब्ध प्रोफाइल आहे.",
         "no_depth_here": (

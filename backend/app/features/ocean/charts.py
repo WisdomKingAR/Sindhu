@@ -9,15 +9,26 @@ STANDARD_LEVELS = (10, 20, 30, 50, 75, 100, 150, 200, 250, 300, 350, 400, 450)
 # Readings further apart than this are a gap, and nothing is estimated across it.
 MAX_GAP_DBAR = 50
 SURFACE_DBAR = 10
+# The download stops here (MAX_PRES_DBAR in ingest/ingest_argo.py), so at this depth
+# there is rarely a deeper reading to estimate from.
+READINGS_END_DBAR = 500
+END_GAP_DBAR = 5
 
 
 def mean(values: list[float]) -> float:
     return round(sum(values) / len(values), 2)
 
 
-def at_level(pres: list[float], values: list[float], level: float) -> float | None:
-    """The value at one pressure, only when readings surround it closely."""
+def at_level(
+    pres: list[float], values: list[float], level: float, end_gap: float = 0
+) -> float | None:
+    """The value at one pressure, only when readings surround it closely.
+
+    With `end_gap`, a profile that stops that little short gives its deepest reading.
+    """
     i = bisect_left(pres, level)
+    if pres and i == len(pres) and level - pres[-1] <= end_gap:
+        return values[-1]
     if i < len(pres) and pres[i] == level:
         return values[i]
     if i in (0, len(pres)) or pres[i] - pres[i - 1] > MAX_GAP_DBAR:
@@ -27,7 +38,7 @@ def at_level(pres: list[float], values: list[float], level: float) -> float | No
 
 
 def average_profile(
-    rows: list[tuple], levels: tuple[int, ...] = STANDARD_LEVELS
+    rows: list[tuple], levels: tuple[int, ...] = STANDARD_LEVELS, end_gap: float = 0
 ) -> tuple[list[tuple], set[str], set[str]]:
     """Return (level, mean, profiles used) and the profiles and floats that count."""
     by_level: dict[int, list[float]] = {level: [] for level in levels}
@@ -38,7 +49,7 @@ def average_profile(
         pres = [row[3] for row in readings]
         values = [row[4] for row in readings]
         for level in levels:
-            value = at_level(pres, values, level)
+            value = at_level(pres, values, level, end_gap)
             if value is not None:
                 by_level[level].append(value)
                 profiles.add(profile_id)

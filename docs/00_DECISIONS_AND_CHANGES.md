@@ -74,3 +74,7 @@ One assistant for both datasets; western focus; accuracy and refusal counts per 
 
 ## Open
 No team questions open. Organiser questions are in 01 section 7.
+
+## Found by using the app, 27 Dec
+- A word close to a held place name (score 85 or more) is asked about, never dropped as an ordinary word. "jalgoan" had been read as "jal" (water) and the whole state was answered.
+- Ocean readings were downloaded to about 500 dbar. For a depth of 495 to 500 dbar, a profile that stops up to 5 dbar short counts with its deepest measured reading, and the answer says so. Nothing is estimated beyond a reading. The Hindi and Marathi sentence for this is not yet checked by a speaker.

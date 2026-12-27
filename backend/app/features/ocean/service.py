@@ -128,7 +128,8 @@ def period_of(times: list[str]) -> str:
 def profile(
     plan: QueryPlan, words: dict, conn: sqlite3.Connection, windows: list[Window]
 ) -> tuple | None:
-    deepest = charts.STANDARD_LEVELS[-1] + charts.MAX_GAP_DBAR
+    asked = max(charts.STANDARD_LEVELS[-1], plan.depth_dbar or 0)
+    deepest = asked + charts.MAX_GAP_DBAR
     rows = read(conn, queries.LEVELS, windows, metric=plan.metric, max_pres=deepest)
     points, profiles, floats = charts.average_profile(rows)
     if not points:
@@ -164,7 +165,9 @@ def at_depth(
     depth: int, rows: list[tuple], text: str, words: dict, period: str, label: str
 ) -> tuple[str, str]:
     """The sentence for the one depth asked for, and the note that goes with it."""
-    points, _, floats = charts.average_profile(rows, (depth,))
+    start = charts.READINGS_END_DBAR - charts.END_GAP_DBAR
+    end_gap = charts.END_GAP_DBAR if start <= depth <= charts.READINGS_END_DBAR else 0
+    points, _, floats = charts.average_profile(rows, (depth,), end_gap)
     if not points:
         return text, words["no_depth"].format(depth=depth)
     _, value, count = points[0]
@@ -176,7 +179,10 @@ def at_depth(
         n=count,
         f=len(floats),
     )
-    return sentence, words["whole_profile"]
+    note = words["whole_profile"]
+    if end_gap:
+        note = f"{note} {words['readings_end'].format(end=start)}"
+    return sentence, note
 
 
 def timeseries(

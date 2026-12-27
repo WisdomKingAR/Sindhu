@@ -19,6 +19,7 @@ from app.features.places.vocabulary import (
     DIVISION,
     LOCATIVE,
     REGION,
+    is_listed,
     is_ordinary,
 )
 from app.features.places.vocabulary import word_list as _list
@@ -40,6 +41,10 @@ PLURAL = re.compile(
 )
 
 LONGEST_NAME = 4  # words
+# A word this close to a held name is a misspelt place, not an everyday word:
+# "jalgoan" begins like "jal" (water) and "nashk" is too short to be corrected.
+NEAR_SCORE = 85  # "changed" scores 80 against Chandgad
+NEAR_MIN_LETTERS = 5
 
 
 SUFFIXES = {
@@ -306,17 +311,27 @@ class Scanner:
             runs = [run for run in runs if run not in listed]
             added = bool(listed)
         ignored = []
+        near = {run for run in runs if self._near_miss(*run)}
         for first, last in runs:
             capital = self._is_capital(first)
             named = self._says_unit(last + 1) or self._says_district(last + 1)
             if self._is_everyday(first, last) and not self._in_slot(first, last):
                 continue
-            slot = capital or self._in_slot(first, last)
-            if (not found and (slot or named or first == 0)) or (named and capital):
+            slot = capital or (first, last) in near or self._in_slot(first, last)
+            # With a near miss in the question, the first word alone is no name.
+            opens = first == 0 and not near
+            if (not found and (slot or named or opens)) or (named and capital):
                 names.append(self._unread(first, last))
             elif slot or self._leads(first, last):
                 ignored.append(self._text(first, last))
         return names, ignored
+
+    def _near_miss(self, first: int, last: int) -> bool:
+        word = self.words[first].key
+        if first != last or len(word) < NEAR_MIN_LETTERS or is_devanagari(word):
+            return False
+        ranked = self.index.ranked(word, ("district", "unit"))
+        return bool(ranked) and ranked[0][0] >= NEAR_SCORE
 
     def _is_everyday(self, first: int, last: int) -> bool:
         """A name we hold that is also a word, such as नगर, and was not meant."""
@@ -333,7 +348,7 @@ class Scanner:
         """Words we cannot explain, with neighbours as one name: Pimpri Chinchwad."""
         runs: list[tuple[int, int]] = []
         for at, word in enumerate(self.words):
-            if at in taken or self._is_ordinary(word):
+            if at in taken or self._is_ordinary(at):
                 continue
             if runs and runs[-1][1] == at - 1 and self._gap(at - 1, at).isspace():
                 runs[-1] = (runs[-1][0], at)
@@ -341,11 +356,13 @@ class Scanner:
                 runs.append((at, at))
         return runs
 
-    @staticmethod
-    def _is_ordinary(word: Word) -> bool:
+    def _is_ordinary(self, at: int) -> bool:
+        word = self.words[at]
         about = UNIT_WORDS.match(word.text) or DISTRICT_WORDS.match(word.text)
         listed = word.key in NOT_NAMES or word.key in JOINING
-        return bool(about) or listed or is_ordinary(word.text)
+        if about or listed or is_listed(word.text):
+            return True
+        return is_ordinary(word.text) and not self._near_miss(at, at)
 
     def _gap(self, left: int, right: int) -> str:
         return self.question[self.words[left].end : self.words[right].start]

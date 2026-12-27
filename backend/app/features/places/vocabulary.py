@@ -163,6 +163,11 @@ _STARTS = tuple(
 )
 
 
+def is_listed(word: str) -> bool:
+    """True when the whole word is on a list, not only its beginning."""
+    return key(word) in _EXACT
+
+
 def is_ordinary(word: str) -> bool:
     """True for everyday words, numbers, short words and scripts we cannot check."""
     name = key(word)

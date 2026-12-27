@@ -183,3 +183,15 @@ def test_a_named_place_gets_the_whole_sea_note(conn: sqlite3.Connection) -> None
     near = [{"level": "district", "name": "Ratnagiri"}]
     result = service.run(plan("profile", years=[2024], places=near), "en", conn)
     assert any("whole Arabian Sea" in w for w in result["warnings"])
+
+
+def test_the_deepest_reading_counts_only_at_the_end_of_our_data(
+    conn: sqlite3.Connection,
+) -> None:
+    for profile in ("1_001", "2_001", "1_002"):
+        conn.execute("INSERT INTO argo_level VALUES (?, 498, 10.0, 36.0)", (profile,))
+    edge = service.run(plan("profile", years=[2024], depth_dbar=500), "en", conn)
+    assert "at 500 dbar is 10.00, from 2 profiles" in edge["text"]
+    assert any("stop at about 500 dbar" in w for w in edge["warnings"])
+    deeper = service.run(plan("profile", years=[2024], depth_dbar=600), "en", conn)
+    assert any("no average for 600 dbar" in w for w in deeper["warnings"])
