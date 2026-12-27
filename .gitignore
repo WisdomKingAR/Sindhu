@@ -21,3 +21,5 @@ dist/
 .impeccable/
 .hallmark/
 deck/render/
+deck/*.pptx
+deck/*.pdf
