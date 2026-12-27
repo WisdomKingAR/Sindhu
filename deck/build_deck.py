@@ -184,7 +184,7 @@ def cover(slide):
     row(7.35, "> team_name:", "VAST")
     row(8.0, "> project:", "Sindhu")
     row(8.65, "> problem:",
-        [[("PS38: ", {}), ("[TO FILL: exact PS38 title]", {"color": RED, "bold": True})]])
+        [[("PS38: ", {}), ("Conversational AI Assistant for Unified Groundwater & Ocean Data Discovery", {"bold": True})]])
     text(slide, 1.6, 9.35, 3.4, 0.5, "> abstract:", size=21, color=RED, font=MONO,
          bold=True)
     text(slide, 5.5, 9.37, 12.9, 1.3,
@@ -204,7 +204,7 @@ def team(slide):
     for name, role, name_id, year_id, circle_x in people:
         set_runs(shape_by_id(slide, name_id), name)
         year = shape_by_id(slide, year_id)
-        set_runs(year, "[TO FILL] year")
+        set_runs(year, "2nd year")
         year.text_frame.paragraphs[0].runs[0].font.bold = True
         x = shape_by_id(slide, name_id).left / Inches(1)
         text(slide, circle_x, 5.35, 3.02, 1.0, name[0], size=60, color=DARK, font=HEAD,

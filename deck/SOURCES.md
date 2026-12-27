@@ -42,4 +42,6 @@ Hindi recording transcribed correctly, accuracy not measured. Translation: `feat
 connected to the app. Read aloud is built but off, so the slides do not claim it.
 
 ## Still to fill
-PS38 title (slide 1), year of study (slide 2), repository or recording link (slide 7).
+Repository or recording link (slide 7).
+
+PS38 title: https://webathon.mhsscoe.acm.org/ (Track 05), read 27 Dec. Year of study: as given by Aaryan, all four in 2nd year.
