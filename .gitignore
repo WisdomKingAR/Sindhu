@@ -17,3 +17,7 @@ data/ocean/*.parquet
 .agents/
 .claude/
 skills-lock.json
+dist/
+.impeccable/
+.hallmark/
+deck/render/
