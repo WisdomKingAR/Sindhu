@@ -145,3 +145,21 @@ def test_refusals(conn: sqlite3.Connection, bad: dict) -> None:
 def test_empty_database_refuses(conn: sqlite3.Connection) -> None:
     conn.execute("DELETE FROM argo_profile")
     assert service.run(plan("profile"), "en", conn)["status"] == "refuse"
+
+
+def test_faulty_float_salinity_is_left_out_but_not_its_temperature(
+    conn: sqlite3.Connection,
+) -> None:
+    bad = service.BAD_SALINITY_WMO
+    conn.execute(
+        "INSERT INTO argo_profile VALUES ('bad', ?, 1, '2024-02-01T00:00:00Z',"
+        " 15.0, 65.0, 'Arabian Sea', 'D', 'argo_gdac')",
+        (bad,),
+    )
+    conn.execute("INSERT INTO argo_level VALUES ('bad', 10, 40.0, 20.0)")
+    salt = service.run(plan("profile", metric="psal", years=[2024]), "en", conn)
+    assert salt["chart"]["x"][0] == 36.0
+    assert any(bad in w for w in salt["warnings"])
+    heat = service.run(plan("profile", years=[2024]), "en", conn)
+    assert "3 profiles" in heat["text"]
+    assert not any(bad in w for w in heat["warnings"])

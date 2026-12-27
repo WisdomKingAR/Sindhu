@@ -14,6 +14,10 @@ from app.features.ocean import charts, queries
 from app.features.ocean.templates import ENGLISH_ONLY, LANGUAGES, TEXT
 
 BASIN = "Arabian Sea"
+# This float's salinity averages about 21 near the surface, against about 36 for
+# all floats, although it is flagged good. Its temperature is kept. Team decision,
+# 27 December 2026. The readings stay in the database.
+BAD_SALINITY_WMO = "2902203"
 Window = tuple[datetime.date, datetime.date]  # both days included
 
 
@@ -46,6 +50,8 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     if built is None:
         return refuse(words["no_period"].format(**dates), warnings)
     text, chart, notes, period = built
+    if plan.metric == "psal" and plan.intent != "float_map":
+        warnings.append(words["bad_salinity"].format(wmo=BAD_SALINITY_WMO))
     if plan.places:
         warnings.append(words["place"])
     warnings += notes + [words["offshore"]]
@@ -106,6 +112,7 @@ def read(
             "basin": BASIN,
             "start": first.isoformat(),
             "end": (last + datetime.timedelta(days=1)).isoformat(),
+            "bad_salinity_wmo": BAD_SALINITY_WMO,
         }
         rows += queries.fetch(conn, sql, bounds | params)
     return rows

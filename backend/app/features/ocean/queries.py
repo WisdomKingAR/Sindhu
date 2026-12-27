@@ -23,6 +23,7 @@ SELECT p.profile_id, p.wmo, p.time, l.pres_dbar,
 FROM argo_profile p JOIN argo_level l ON l.profile_id = p.profile_id
 WHERE p.basin = :basin AND p.time >= :start AND p.time < :end
   AND l.pres_dbar <= :max_pres
+  AND NOT (:metric = 'psal' AND p.wmo = :bad_salinity_wmo)
   AND CASE :metric WHEN 'temp_c' THEN l.temp_c WHEN 'psal' THEN l.psal END
       IS NOT NULL
 ORDER BY p.profile_id, l.pres_dbar

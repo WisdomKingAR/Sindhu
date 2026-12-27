@@ -36,6 +36,10 @@ TEXT = {
             " profiles than others."
         ),
         "empty_months": "Months with no profile are left empty.",
+        "bad_salinity": (
+            "Salinity from float {wmo} is left out: its readings are far lower than the"
+            " rest, so we treat its sensor as faulty."
+        ),
         "place": "This is for the whole Arabian Sea box, not for a named place.",
         "no_data": "No ocean data is loaded.",
         "no_period": "We hold Arabian Sea data from {start} to {end} only.",
@@ -75,6 +79,10 @@ TEXT = {
         ),
         "mixed": ("इस औसत में अलग-अलग जगहें और मौसम शामिल हैं। कुछ स्तरों पर कम प्रोफ़ाइल हैं।"),
         "empty_months": "जिन महीनों में कोई प्रोफ़ाइल नहीं है, वे खाली छोड़े गए हैं।",
+        "bad_salinity": (
+            "फ्लोट {wmo} की लवणता शामिल नहीं है: उसके मान बाकी से बहुत कम हैं, इसलिए हम"
+            " उसके सेंसर को खराब मानते हैं।"
+        ),
         "place": "यह पूरे अरब सागर क्षेत्र के लिए है, किसी एक जगह के लिए नहीं।",
         "no_data": "समुद्र का कोई डेटा लोड नहीं है।",
         "no_period": "हमारे पास अरब सागर का डेटा सिर्फ़ {start} से {end} तक का है।",
@@ -115,6 +123,10 @@ TEXT = {
         ),
         "mixed": ("या सरासरीत वेगवेगळ्या जागा आणि ऋतू आहेत. काही स्तरांवर कमी प्रोफाइल आहेत."),
         "empty_months": "ज्या महिन्यांत प्रोफाइल नाही ते रिकामे ठेवले आहेत.",
+        "bad_salinity": (
+            "फ्लोट {wmo} ची क्षारता धरलेली नाही: त्याची मोजमापे इतरांपेक्षा खूप कमी आहेत,"
+            " म्हणून आम्ही त्याचा सेन्सर सदोष मानतो."
+        ),
         "place": "हे संपूर्ण अरबी समुद्र क्षेत्रासाठी आहे, एखाद्या ठिकाणासाठी नाही.",
         "no_data": "समुद्राचा कोणताही डेटा भरलेला नाही.",
         "no_period": "आमच्याकडे अरबी समुद्राचा डेटा फक्त {start} ते {end} पर्यंतचा आहे.",
