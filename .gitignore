@@ -23,3 +23,5 @@ dist/
 deck/render/
 deck/*.pptx
 deck/*.pdf
+.env.*
+!.env.example

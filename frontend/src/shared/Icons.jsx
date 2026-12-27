@@ -1,0 +1,37 @@
+// Small hand-drawn icons, one stroke weight. Always decorative: text carries the meaning.
+function Icon({ children }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const NoteIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v5M12 16.5v.5" />
+  </Icon>
+)
+
+export const SendIcon = () => (
+  <Icon>
+    <path d="M4 12h15M13 6l6 6-6 6" />
+  </Icon>
+)
+
+export const RetryIcon = () => (
+  <Icon>
+    <path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5" />
+  </Icon>
+)
