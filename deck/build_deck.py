@@ -46,6 +46,14 @@ GREY = RGBColor(0xB2, 0xAA, 0xA5)
 HEAD = "Oswald Bold"
 MONO = "Courier New"
 BODY = "Arial"
+# Icons are letters of a font that ships with Windows; the PDF embeds them.
+ICONS = "Segoe MDL2 Assets"
+ICON = {
+    "mic": "\ue720", "document": "\ue8a5", "globe": "\ue774", "chat": "\ue8bd",
+    "warning": "\ue7ba", "check": "\ue930", "next": "\ue72a", "search": "\ue721",
+    "shield": "\uea18", "code": "\ue943", "choose": "\ue9d5", "link": "\ue71b",
+    "people": "\ue716", "calculator": "\ue8ef", "laptop": "\ue7f8", "flag": "\ue7c1",
+}
 
 
 # ---------------------------------------------------------------- helpers
@@ -120,6 +128,16 @@ def chip(slide, x, y, w, label, fill=DARK2, line=BROWN, color=CREAM, size=14,
     text(slide, 0, 0, 0, 0, label, size=size, color=color, font=MONO, bold=True,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, shape=shape)
     return shape
+
+
+def icon(slide, name, x, y, size=22, color=RED, w=0.6, h=0.5):
+    """One icon, centred in a w by h area."""
+    text(slide, x, y, w, h, ICON[name], size=size, color=color, font=ICONS,
+         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+
+
+def database_shape(slide, x, y, w=0.42, h=0.5, color=CREAM):
+    box(slide, x, y, w, h, fill=None, line=color, width=2, kind=MSO_SHAPE.CAN)
 
 
 def arrow(slide, x1, y1, x2, y2, color=RED, width=2.5, dashed=False):
@@ -222,6 +240,7 @@ def technical(slide):
            ("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d", {"bold": True}),
            ("    typed, or spoken in Hindi or Marathi", {"color": GREY, "size": 15})]],
          size=18, anchor=MSO_ANCHOR.MIDDLE)
+    icon(slide, "mic", 13.75, 2.86, color=CREAM)
 
     zones = [
         ("1", "Plan", "model",
@@ -246,6 +265,7 @@ def technical(slide):
         text(slide, x + 0.2, 4.05, 0.5, 0.6, number, size=30, color=RED, font=HEAD, bold=True)
         chip(slide, x + width - 1.45, 4.12, 1.25, tag, fill=RED if llm else DARK,
              line=RED if llm else GREY, size=13, h=0.38)
+        icon(slide, ("choose", "shield", "search", "calculator")[i], x + 0.85, 4.07, size=28)
         text(slide, x + 0.2, 4.72, width - 0.3, 0.5, name, size=22, font=HEAD, bold=True)
         text(slide, x + 0.2, 5.35, width - 0.36, 1.75, body, size=15, gap=6)
         if i:
@@ -265,6 +285,7 @@ def technical(slide):
          [[("Clarify or refuse", {"bold": True})],
           "Unclear, or the data cannot answer. Fixed sentences."],
          size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
+    icon(slide, "warning", x2 + width - 0.6, 7.65, size=18, color=GREY, w=0.5, h=0.4)
     arrow(slide, x2 + width / 2, 7.2, x2 + width / 2, 7.6, color=GREY, width=1.5, dashed=True)
 
     x4 = 1.13 + 3 * (width + gap)
@@ -273,6 +294,7 @@ def technical(slide):
          [[("Answer", {"bold": True, "size": 18})],
           "In English, Hindi or Marathi, with \u201cshow the query\u201d."],
          size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
+    icon(slide, "chat", x4 + width - 0.6, 7.65, size=20, color=CREAM, w=0.5, h=0.4)
     arrow(slide, x4 + width / 2, 7.2, x4 + width / 2, 7.6)
 
     # Data loaded before any request.
@@ -280,17 +302,20 @@ def technical(slide):
          font=MONO, bold=True)
     x3 = 1.13 + 2 * (width + gap)
     box(slide, 1.13, 9.75, 6.0, 0.95, fill=DARK2)
-    text(slide, 1.3, 9.75, 5.7, 0.95,
+    icon(slide, "document", 6.35, 9.97, size=30)
+    text(slide, 1.3, 9.75, 5.0, 0.95,
          ["Published GSDA and CGWB report PDFs",
           "Maharashtra, 2023 to 2025 assessments"],
          size=15, anchor=MSO_ANCHOR.MIDDLE)
     box(slide, x3, 9.75, width, 0.95, line=RED)
     text(slide, x3, 9.75, width, 0.95, "SQLite", size=20, font=HEAD, bold=True,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    database_shape(slide, x3 + 0.4, 9.98)
     box(slide, x4, 9.75, width, 0.95, fill=DARK2)
     text(slide, x4 + 0.15, 9.75, width - 0.25, 0.95,
          ["Argo, Arabian Sea", "offshore, 2023 to 2025"], size=15,
          anchor=MSO_ANCHOR.MIDDLE)
+    icon(slide, "globe", x4 + width - 0.65, 9.97, size=28, w=0.55)
     arrow(slide, 7.13, 10.22, x3, 10.22)
     arrow(slide, x4, 10.22, x3 + width, 10.22)
     arrow(slide, x3 + width / 2, 9.75, x3 + width / 2, 7.2)
@@ -399,6 +424,7 @@ def difference(slide):
         box(slide, x, 7.7, 5.8, 1.75)
         text(slide, x + 0.22, 7.84, 0.7, 0.5, number, size=24, color=RED, font=HEAD, bold=True)
         text(slide, x + 1.0, 7.89, 4.65, 0.45, title, size=20, font=HEAD, bold=True)
+        icon(slide, ("calculator", "link", "shield")[i], x + 5.05, 7.86)
         text(slide, x + 0.22, 8.47, 5.4, 0.9, body, size=15)
 
     box(slide, 1.13, 9.65, 17.74, 0.68, fill=DARK2, line=None)
@@ -433,6 +459,7 @@ def problem(slide):
         box(slide, 1.13, y, 7.0, 2.15, line=edge, width=2 if edge == RED else 1.25)
         text(slide, 1.38, y + 0.16, 6.5, 0.45, title, size=22, font=HEAD, bold=True,
              color=RED)
+        icon(slide, ("warning", "people", "check")[i], 7.3, y + 0.12)
         text(slide, 1.38, y + 0.75, 6.6, 1.3, body, size=16, gap=5)
 
     # Real screenshot, 2360 x 1520.
@@ -659,6 +686,7 @@ def feasibility(slide):
         box(slide, x, 2.75, 5.8, 3.85, line=edge, width=2 if edge == RED else 1.25)
         text(slide, x + 0.25, 2.9, 5.3, 0.45, title, size=22, font=HEAD, bold=True,
              color=RED)
+        icon(slide, ("laptop", "warning", "flag")[i], x + 5.0, 2.9, size=26)
         text(slide, x + 0.25, 3.5, 5.35, 3.05, items, size=17, gap=6)
 
     box(slide, 1.13, 6.8, 17.74, 0.78, fill=BROWN, line=None)
@@ -667,6 +695,7 @@ def feasibility(slide):
            ("[TO FILL: repository or recording link]",
             {"font": MONO, "bold": True, "color": CREAM})]],
          size=18, anchor=MSO_ANCHOR.MIDDLE)
+    icon(slide, "link", 18.0, 6.94, color=CREAM)
 
     text(slide, 1.13, 7.75, 5.0, 0.3, "REFERENCES", size=14, color=RED, font=MONO,
          bold=True)
