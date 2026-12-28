@@ -9,6 +9,8 @@ The Hindi and Marathi were written with an AI tool. A speaker must check them.
 
 from dataclasses import replace
 
+from rapidfuzz import fuzz
+
 from app.core.schema import Language, QueryPlan
 from app.features.places.matcher import key
 from app.features.places.scan import split_words
@@ -208,6 +210,55 @@ def _meaning(words: tuple[str, ...]) -> messages.Texts | None:
     return None
 
 
+# "translate it to english", "say that in Marathi", "हिंदी में बताओ"
+TARGETS: dict[str, Language] = {
+    key(word): language
+    for language, words in {
+        "en": "english angrezi इंग्रजी इंग्रजीत इंग्लिश अंग्रेजी अंग्रेज़ी अंग्रेज़ी",
+        "hi": "hindi हिंदी हिन्दी हिंदीत हिंदीमध्ये",
+        "mr": "marathi मराठी मराठीत",
+        "gu": "gujarati गुजराती",
+        "kn": "kannada कन्नड़ कन्नड",
+        "kok": "konkani कोंकणी",
+        "ml": "malayalam मलयालम",
+    }.items()
+    for word in word_list(words)
+}
+AROUND = {
+    key(word)
+    for word in word_list(
+        "translate translation it this that the above previous last answer reply "
+        "result to in into please pls can you could me say tell give show same "
+        "again language का की को में मध्ये यह इसे इसको ऊपर वाला उत्तर जवाब अनुवाद करो "
+        "करें कीजिए बताओ बताइए हे ते वरील भाषांतर करा सांगा द्या"
+    )
+}
+NOTHING_TO_TRANSLATE = _t(
+    "Ask a question first. Then I can give that answer in English, Hindi or Marathi.",
+    "पहले कोई सवाल पूछें। फिर मैं वह उत्तर अंग्रेज़ी, हिंदी या मराठी में दे सकती हूँ।",
+    "आधी एखादा प्रश्न विचारा. मग मी ते उत्तर इंग्रजी, हिंदी किंवा मराठीत देऊ शकते.",
+)
+
+
+def _asks_translation(words: tuple[str, ...]) -> bool:
+    """Only words about translating. A typo such as "trnslate" still counts."""
+    others = [w for w in words if w not in TARGETS and w not in AROUND]
+    if any(fuzz.ratio(w, "translate") < 80 for w in others):
+        return False
+    named = any(w in TARGETS for w in words)
+    return named or bool(others) or "translate" in words or "अनुवाद" in words
+
+
+def _translation(
+    words: tuple[str, ...], language: Language, previous: QueryPlan | None
+) -> PlanResult:
+    """The same question in another language. Code rebuilds it, so no figure moves."""
+    target = next((TARGETS[w] for w in words if w in TARGETS), "en")
+    if previous is None:
+        return stop("clarify", language, NOTHING_TO_TRANSLATE)
+    return PlanResult(QueryPlan(**previous.model_dump() | {"language": target}))
+
+
 def explain(
     question: str, chosen: Language | None, previous: QueryPlan | None
 ) -> PlanResult | None:
@@ -218,6 +269,8 @@ def explain(
     language = chosen or devanagari_language(words)
     if language not in ("en", "hi", "mr"):
         language = "en"
+    if _asks_translation(words):
+        return _translation(words, language, previous)
     if words in HELP_PHRASES or set(words) <= GREETINGS:
         result = stop("clarify", language, HELP, pending=previous)
         return replace(result, suggestions=messages.SUGGESTIONS[language])
