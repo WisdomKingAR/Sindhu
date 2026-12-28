@@ -20,7 +20,7 @@ Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
 | 1, 4 | Argo 2023 to 2026 | `argo_profile`: 1,112 (2023), 1,429 (2024), 1,629 (2025) and 2,138 (2026, to 27 Dec) profiles |
 | 4, 7 | Sensor water levels, 2026, to 27 Dec | `water_reading`: 1,616 sensors, 34 districts, from the CGWB and GSDA telemetry files on the National Water Data Portal |
 | 5, 6, 7 | English 27/30, Hindi 26/30, Marathi 27/30, Romanised and mixed 11/12 | `python -m app.features.planner.score`, one run, 28 Dec, 102 rows in `backend/tests/gold_questions.jsonl`. Hindi and Marathi rows are not yet checked by a speaker. Of 11 misses, 10 give the same answer as expected and 1 (hi20) uses the wrong measure |
-| 5, 6 | 5 of 15 should refuse or clarify, all did | en11 to en15 in the gold file; the only miss was en06, so these five were correct |
+| 5, 6 | 9 of the 30 English questions should refuse or clarify | en11 to en15 and en27 to en30 in the gold file; the 28 Dec run had no missed refusal or clarification |
 | 5 | AquaRAG: 60 queries, 88.3% ran | AquaRAG PDF, Table I |
 | 5 | SeaSense: faithfulness 0.667, 65% pass, hallucination 0.200 | SeaSense PDF, Table I. Its conclusion says faithfulness 0.96, which disagrees |
 | 6 | 302, 41, 7, 8, 1 (359 talukas) | `SELECT category, COUNT(*) FROM gw_assessment WHERE assessment_year = 2024 GROUP BY category` |
@@ -38,7 +38,7 @@ Checked with pdftotext against the three PDFs in `papers/`.
 Checked in the code: `planner/decision.py` and `choices.py` (fixed options, code finds
 places and dates), `answer/templates.py` (en, hi, mr), `ocean/service.py` (table, no
 map), `frontend/package.json` (Plotly, no Leaflet). Voice input: `features/voice` (IndicConformer, laptop), one real
-Hindi recording transcribed correctly, accuracy not measured. Translation: `features/translate`
+Hindi recording transcribed correctly, accuracy not measured. Marathi voice has not been run on real Marathi audio (`docs/14_VOICE.md`). Translation: `features/translate`
 (IndicTrans2, beta). Bodhan speech to text: `kaggle/bodhan_stt.ipynb`, one run on 27 Dec, not
 connected to the app. Read aloud is built but off, so the slides do not claim it.
 

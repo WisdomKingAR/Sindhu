@@ -359,8 +359,8 @@ def technical(slide):
                  fill=DARK if later else DARK2, logo=logos.get(item))
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Built: web app, API, planner, answers, water levels, plain-word explanations, Hindi "
-         "and Marathi voice input, beta translation.",
+         "Built: web app, API, planner, answers, water levels, plain-word explanations, "
+         "Hindi voice input (Marathi untested), beta translation.",
          size=13, color=GREY, font=MONO)
 
 
@@ -684,7 +684,7 @@ def feasibility(slide):
          ["Web app and API run on one laptop.",
           "SQLite file; no GPU needed for planning.",
           "Planner model is a hosted API.",
-          "Hindi and Marathi voice input.",
+          "Hindi voice input; Marathi untested.",
           "District water levels from sensors, to 27 Dec 2026.",
           "Explains terms in plain words."]),
         ("Limits and risks", RED,
