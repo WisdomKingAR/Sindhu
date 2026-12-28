@@ -379,3 +379,233 @@ FOLLOW_UPS = [
         ),
     ),
 ]
+
+
+# Grids: every figure in every shape of question, so no figure is tied to one shape.
+
+
+def _fill(frames: dict[str, str], words: dict[str, str]) -> dict[str, list[str]]:
+    """Each frame with each way of saying the word put in place of <w>."""
+    return {
+        lang: [
+            f.strip().replace("<w>", w.strip())
+            for f in frames[lang].split("|")
+            for w in words[lang].split("|")
+        ]
+        for lang in frames
+    }
+
+
+def _langs(en: str, hi: str, mr: str, hi_latin: str, mr_latin: str) -> dict[str, str]:
+    return {"en": en, "hi": hi, "mr": mr, "hi_latin": hi_latin, "mr_latin": mr_latin}
+
+
+FIGURES = {
+    "stage_pct": _langs(
+        "extraction level|stage of extraction|extraction percentage",
+        "दोहन का स्तर|दोहन प्रतिशत",
+        "उपशाची पातळी|उपशाची टक्केवारी",
+        "extraction level",
+        "upsa patali",
+    ),
+    "extract_total_ham": _langs(
+        "total groundwater pumped out|volume of water drawn|quantity extracted",
+        "निकाले गए पानी की मात्रा|कुल भूजल निकासी",
+        "उपसलेल्या पाण्याचे प्रमाण|एकूण भूजल उपसा",
+        "total nikala gaya pani",
+        "ekun upaslele pani",
+    ),
+    "recharge_ham": _langs(
+        "recharge|water going back into the ground",
+        "पुनर्भरण|ज़मीन में लौटा पानी",
+        "पुनर्भरण|जमिनीत मुरलेले पाणी",
+        "recharge",
+        "recharge",
+    ),
+    "extractable_ham": _langs(
+        "extractable water|water available for use",
+        "निकालने योग्य पानी|उपलब्ध भूजल",
+        "उपसायोग्य पाणी|उपलब्ध भूजल",
+        "available pani",
+        "uplabdha pani",
+    ),
+}
+SHAPES = [
+    (
+        "value",
+        {},
+        _langs(
+            "what was the <w> in {d} in {y}|<w> of {u} taluka",
+            "{y} में {d} में <w> कितना था|{u} तालुके का <w> बताइए",
+            "{y} मध्ये {d} मधील <w> किती होते|{u} तालुक्याचे <w> सांगा",
+            "{d} ka <w> kitna hai",
+            "{d} cha <w> kiti aahe",
+        ),
+    ),
+    (
+        "compare",
+        {},
+        _langs(
+            "compare the <w> of {d} and {e}|<w> in {d} versus {e} for {y}",
+            "{d} और {e} के <w> की तुलना करें|{y} में {d} बनाम {e} का <w>",
+            "{d} आणि {e} यांच्या <w> ची तुलना करा|{y} मध्ये {d} विरुद्ध {e} <w>",
+            "{d} aur {e} ka <w> compare karo",
+            "{d} ani {e} chya talukyanchi <w> tulana kara",
+        ),
+    ),
+    (
+        "trend",
+        {},
+        _langs(
+            "how has the <w> of {d} changed over the years",
+            "सालों में {d} का <w> कैसे बदला",
+            "वर्षानुवर्षे {d} चे <w> कसे बदलले",
+            "{d} ka <w> saalon me",
+            "{d} cha <w> varshanusar",
+        ),
+    ),
+    (
+        "rank",
+        {},
+        _langs(
+            "which districts have the highest <w>|lowest five districts by <w>",
+            "किन ज़िलों में <w> सबसे अधिक है|<w> में सबसे पीछे पाँच ज़िले",
+            "कोणत्या जिल्ह्यांत <w> सर्वात जास्त आहे|<w> मध्ये सर्वात कमी पाच जिल्हे",
+            "kis district me <w> sabse zyada",
+            "konatya jilhyat <w> sarvat jast",
+        ),
+    ),
+    (
+        "rank",
+        {"group_by": "unit"},
+        _langs(
+            "which talukas of {d} have the highest <w>|rank the blocks of {d} by <w>",
+            "{d} के किन तालुकों में <w> सबसे अधिक है|<w> के अनुसार {d} के ब्लॉक",
+            "{d} च्या कोणत्या तालुक्यांत <w> सर्वात जास्त आहे|<w> नुसार {d} मधील तालुके",
+            "{d} ke kis taluka me <w> sabse zyada",
+            "{d} madhlya konatya talukyat <w> jast",
+        ),
+    ),
+]
+for _intent, _extra, _frames in SHAPES:
+    for _metric, _words in FIGURES.items():
+        PATTERNS.append((_g(_intent, _metric, **_extra), _fill(_frames, _words)))
+
+SEA = {
+    "temp_c": _langs(
+        "temperature|water temperature|warmth",
+        "तापमान",
+        "तापमान",
+        "temperature",
+        "taapman",
+    ),
+    "psal": _langs(
+        "salinity|salt content|saltiness",
+        "लवणता|खारापन|नमक की मात्रा",
+        "क्षारता|खारटपणा|मिठाचे प्रमाण",
+        "salinity|khara pan",
+        "salinity|kharat pana",
+    ),
+}
+SEA_SHAPES = {
+    "profile": _langs(
+        "how does <w> change with depth in the Arabian Sea in {y}|<w> from the surface to the deep sea|<w> of the Arabian Sea at different depths",
+        "{y} में अरब सागर में गहराई के साथ <w> कैसे बदलती है|सतह से गहराई तक समुद्र का <w>",
+        "{y} मध्ये अरबी समुद्रात खोलीनुसार <w> कशी बदलते|पृष्ठभागापासून खोलपर्यंत समुद्राची <w>",
+        "gehrai ke saath <w> kaise badalta hai",
+        "kholi nusar <w> kashi badalte",
+    ),
+    "timeseries": _langs(
+        "how did surface <w> change during {y}|<w> of the Arabian Sea month by month|monthly trend of sea <w> in {y}",
+        "{y} के दौरान अरब सागर की सतह का <w> कैसे बदला|महीने दर महीने समुद्र का <w>",
+        "{y} मध्ये अरबी समुद्राच्या पृष्ठभागाचे <w> कसे बदलले|महिन्यानुसार समुद्राचे <w>",
+        "{y} me samundar ka <w> kaise badla",
+        "{y} madhe samudrache <w> kase badalle",
+    ),
+}
+for _intent, _frames in SEA_SHAPES.items():
+    for _metric, _words in SEA.items():
+        PATTERNS.append((_ocean(_intent, _metric), _fill(_frames, _words)))
+
+CATEGORIES = {
+    "safe": _langs("safe", "सुरक्षित", "सुरक्षित", "safe", "safe"),
+    "semi_critical": _langs(
+        "semi-critical|semi critical",
+        "अर्ध-गंभीर|सेमी क्रिटिकल",
+        "अर्ध-गंभीर|अंशतः शोषित",
+        "semi critical",
+        "semi critical",
+    ),
+    "critical": _langs(
+        "critical", "गंभीर|क्रिटिकल", "गंभीर|क्रिटिकल", "critical", "critical"
+    ),
+    "over_exploited": _langs(
+        "over-exploited|overexploited",
+        "अति-दोहित|अति दोहन वाले",
+        "अतिशोषित|अति उपसा झालेले",
+        "over exploited",
+        "over exploited",
+    ),
+    "saline": _langs("saline", "खारे", "क्षारयुक्त", "saline", "saline"),
+}
+COUNTS = [
+    (
+        "unit",
+        _langs(
+            "how many talukas were <w> in {y}|number of <w> talukas in {d} district",
+            "{y} में कितने तालुके <w> थे|{d} ज़िले के कितने तालुके <w> हैं",
+            "{y} मध्ये किती तालुके <w> होते|{d} जिल्ह्यातील किती तालुके <w> आहेत",
+            "{d} me kitne taluka <w> hai",
+            "{d} madhe kiti taluke <w> aahet",
+        ),
+    ),
+    (
+        "district",
+        _langs(
+            "how many districts were <w> in {y}",
+            "{y} में कितने ज़िले <w> थे",
+            "{y} मध्ये किती जिल्हे <w> होते",
+            "kitne district <w> the",
+            "kiti jilhe <w> hote",
+        ),
+    ),
+]
+for _level, _frames in COUNTS:
+    for _category, _words in CATEGORIES.items():
+        _labels = _g("category_count", group_by=_level, category=_category)
+        PATTERNS.append((_labels, _fill(_frames, _words)))
+
+NOT_HELD = _langs(
+    "nitrate|fluoride|arsenic|iron|pH|hardness|TDS|pollution",
+    "नाइट्रेट|फ्लोराइड|आर्सेनिक|लोहा|प्रदूषण",
+    "नायट्रेट|फ्लोराईड|आर्सेनिक|लोह|प्रदूषण",
+    "nitrate|fluoride",
+    "nitrate|fluoride",
+)
+PATTERNS.append(
+    (
+        _no("other_data"),
+        _fill(
+            _langs(
+                "what is the <w> level in the groundwater of {d}|is there <w> in the water of {u}",
+                "{d} के भूजल में <w> कितना है|क्या {u} के पानी में <w> है",
+                "{d} च्या भूजलात <w> किती आहे|{u} च्या पाण्यात <w> आहे का",
+                "{d} ke pani me <w> kitna",
+                "{d} chya panyat <w> kiti",
+            ),
+            NOT_HELD,
+        ),
+    )
+)
+PATTERNS.append(
+    (
+        _no("cause"),
+        _p(
+            "why is groundwater going down in {d}|what is making {u} run short of water|explain the reason {d} is over-exploited",
+            "{d} ज़िले में भूजल क्यों गिर रहा है|{u} में पानी कम होने की वजह क्या है|{d} अति दोहित क्यों है",
+            "{d} जिल्ह्यात भूजल का घटत आहे|{u} मध्ये पाणी कमी होण्याचे कारण काय|{d} अतिशोषित का आहे",
+            "{d} me bhujal kyu gir raha hai|pani kam hone ki wajah kya hai",
+            "{d} madhe bhujal ka ghatat aahe|pani kami honyache karan kay",
+        ),
+    )
+)
