@@ -59,11 +59,13 @@ def choose(text: str, questions: dict[str, dict], name: str) -> dict[str, Choice
         prompt(text, list(questions)) if trained else described_prompt(text, questions)
     )
     found = {}
+    pending = encode(start)  # not yet read by the model
+    past = None
     with torch.inference_mode():
-        out = model(encode(start), use_cache=True)
-        past = out.past_key_values
         for field, question in questions.items():
-            out = model(encode(f" {field}="), past_key_values=past, use_cache=True)
+            # One pass reads the last letter together with the next field's name.
+            pending = torch.cat([pending, encode(f" {field}=")], dim=1)
+            out = model(pending, past_key_values=past, use_cache=True)
             past = out.past_key_values
             options = list(question["criteria"])
             ids = [encode(LETTERS[i])[0, 0].item() for i in range(len(options))]
@@ -72,8 +74,7 @@ def choose(text: str, questions: dict[str, dict], name: str) -> dict[str, Choice
             found[field] = Choice(
                 options[best], chances[best], dict(zip(options, chances, strict=True))
             )
-            letter = encode(LETTERS[best])
-            past = model(letter, past_key_values=past, use_cache=True).past_key_values
+            pending = encode(LETTERS[best])
     return found
 
 
