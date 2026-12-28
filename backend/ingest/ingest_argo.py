@@ -20,9 +20,11 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import Connection, create_engine, text
 
+from ingest import argo_files
 from ingest.ingest_ingres import BACKEND, DEFAULT_DB, create_tables
 
 OCEAN_DIR = BACKEND.parent / "data" / "ocean"
+FILES_DIR = BACKEND.parent / "data" / "argo_files"  # used when ERDDAP is down
 BASIN = "Arabian Sea"
 BOX = (60, 77, 6, 24)  # longitude west, east, latitude south, north
 MAX_PRES_DBAR = 500
@@ -78,7 +80,17 @@ def cached_month(month: str, folder: Path, refresh: bool) -> tuple[pd.DataFrame,
     """Return a month's readings and the date they were retrieved."""
     path = folder / f"argo_{month}.parquet"
     if refresh or not path.exists():
-        table = fetch_month(month)
+        try:
+            table = fetch_month(month)
+        except RuntimeError:
+            print(f"{month}: ERDDAP failed, reading the GDAC's own files", flush=True)
+            table = argo_files.fetch(
+                FILES_DIR,
+                BOX,
+                f"{month}-01",
+                f"{next_month(month)}-01",
+                MAX_PRES_DBAR,
+            )
         table = table.assign(retrieved_on=datetime.date.today().isoformat())
         if table.empty and path.exists() and len(pd.read_parquet(path)):
             print(f"{month}: the download is empty, so the saved file is kept")
@@ -176,7 +188,8 @@ def save_source(connection: Connection, retrieved_on: str) -> None:
     west, east, south, north = BOX
     note = (
         f"Box {west}-{east} E, {south}-{north} N, 0-{MAX_PRES_DBAR} dbar, via"
-        " erddap.ifremer.fr with argopy standard mode (QC 1 and 2)."
+        " erddap.ifremer.fr with argopy standard mode, or the GDAC files when ERDDAP"
+        " is down (QC 1 and 2 either way)."
     )
     connection.execute(
         text(

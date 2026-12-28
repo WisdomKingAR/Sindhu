@@ -27,3 +27,4 @@ deck/*.pdf
 .env.*
 !.env.example
 data/levels/
+data/argo_files/
