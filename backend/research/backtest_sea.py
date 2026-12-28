@@ -7,7 +7,8 @@ data/ocean_history/, then tests. Methods are chosen on 2012 to 2018 and scored o
 on 2019 onwards. Nothing here is shown in the app.
 """
 
-import io
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -30,26 +31,50 @@ FIELDS = (
 )
 
 
-def year_of_readings(year: int) -> pd.DataFrame:
-    path = FOLDER / f"surface_{year}.csv"
+def request(first: str, last: str, tries: int = 4) -> bytes:
+    """One stretch of readings. The server often fails once and works the next time."""
+    west, east, south, north = BOX
+    limits = [
+        f"longitude>={west}",
+        f"longitude<={east}",
+        f"latitude>={south}",
+        f"latitude<={north}",
+        f"pres<={SURFACE_DBAR}",
+        f"time>={first}T00:00:00Z",
+        f"time<{last}T00:00:00Z",
+    ]
+    query = "&".join([FIELDS, *(urllib.parse.quote(x, safe="=") for x in limits)])
+    for attempt in range(1, tries + 1):
+        try:
+            with urllib.request.urlopen(f"{SERVER}?{query}", timeout=300) as reply:
+                return reply.read()
+        except urllib.error.URLError:
+            if attempt == tries:
+                raise
+            time.sleep(20 * attempt)
+    raise AssertionError("unreachable")
+
+
+def month_of_readings(year: int, month: int) -> Path:
+    """Saved month by month, so a failed run carries on where it stopped."""
+    path = FOLDER / f"surface_{year}-{month:02d}.csv"
     if not path.exists():
-        west, east, south, north = BOX
-        limits = [
-            f"longitude>={west}",
-            f"longitude<={east}",
-            f"latitude>={south}",
-            f"latitude<={north}",
-            f"pres<={SURFACE_DBAR}",
-            f"time>={year}-01-01T00:00:00Z",
-            f"time<{year + 1}-01-01T00:00:00Z",
-        ]
-        query = "&".join([FIELDS, *(urllib.parse.quote(x, safe="=") for x in limits)])
-        with urllib.request.urlopen(f"{SERVER}?{query}", timeout=300) as reply:
-            body = reply.read()
+        after = f"{year + month // 12}-{month % 12 + 1:02d}-01"
+        body = request(f"{year}-{month:02d}-01", after)
         FOLDER.mkdir(parents=True, exist_ok=True)
         path.write_bytes(body)
-    # The second line of the reply holds units.
-    return pd.read_csv(io.BytesIO(path.read_bytes()), skiprows=[1])
+    return path
+
+
+def year_of_readings(year: int) -> pd.DataFrame:
+    whole = FOLDER / f"surface_{year}.csv"
+    paths = (
+        [whole]
+        if whole.exists()
+        else [month_of_readings(year, m) for m in range(1, 13)]
+    )
+    # The second line of each file holds units.
+    return pd.concat([pd.read_csv(path, skiprows=[1]) for path in paths])
 
 
 def monthly() -> pd.Series:
