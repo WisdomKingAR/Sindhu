@@ -32,6 +32,7 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
         return refuse(say("unsupported", lang))
 
     lines, series, weeks, latest = [], [], [], []
+    depths: dict[str, float] = {}
     warnings = [words["not_official"]]
     for place in plan.places:
         name, readings = _readings(conn, place)
@@ -41,25 +42,26 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
         if found is None:
             lines.append(words["none"].format(place=name))
             continue
-        line = words["now"].format(
-            place=name,
-            depth=f"{found['depth']:.1f}",
-            sensors=found["sensors"],
-            day=_said(found["day"]),
-        )
+        parts = [words["now"].format(place=name, depth=f"{found['depth']:.1f}")]
         change = found["change"]
         if change is not None:
             key = "risen" if change > 0 else "fallen"
             if abs(change) < STEADY_M:
                 key = "steady"
-            line += " " + words[key].format(
-                metres=f"{abs(change):.1f}", sensors=found["compared"]
-            )
+            parts.append(words[key].format(metres=f"{abs(change):.1f}"))
+        day = _said(found["day"])
+        parts.append(words["basis"].format(sensors=found["sensors"], day=day))
+        line = " ".join(parts)
+        depths[name] = found["depth"]
         lines.append(line)
         series.append((name, found["weekly"]))
         latest.append(found["day"])
     if not series:
         return refuse(" ".join(lines), warnings)
+
+    if len(depths) > 1:
+        near, far = min(depths, key=depths.get), max(depths, key=depths.get)
+        lines.append(words["verdict"].format(near=near, far=far))
 
     weeks = sorted({week for _, weekly in series for week in weekly.index})
     chart = {
@@ -78,7 +80,7 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     title, url, retrieved_on = conn.execute(ORIGIN, ("nwdp_gw_telemetry",)).fetchone()
     return {
         "status": "answer",
-        "text": "\n".join(lines),
+        "text": "\n\n".join(lines),
         "chart": chart,
         "sources": [
             {

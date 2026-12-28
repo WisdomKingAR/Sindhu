@@ -196,6 +196,7 @@ export function summarise(chart, t) {
       last: formatNumber(chart.x.at(-1)),
     })
   }
+  if (chart.kind === 'line') return t('summaryLine')
   if (chart.series.length > 1) {
     return t('summarySeries', { n: chart.x.length, s: chart.series.length })
   }

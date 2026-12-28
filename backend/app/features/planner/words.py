@@ -303,10 +303,45 @@ _WATER_LEVEL = re.compile(
 _NOT_A_READING = re.compile(
     r"\bwhy\b|\bwill\b|\bpredict|\bforecast|\bfuture\b|\bnext\b|\bvillage\b|\bwell\b|"
     r"borewell|\bmy\b|\bsea\b|क्यों|का घसर|कारण|भविष्य|अगले|पुढ|होईल|(?<![\u0900-\u097F])(गाव|गांव)|विहीर|"
-    r"बोअर|कुआँ|कुएँ|माझ्या|मेरे|समुद्र",
+    r"बोअर|कुआँ|कुएँ|माझ्या|मेरे|समुद्र|"
+    # A question about the government rating or the reserve is not a sensor reading.
+    r"critical|\bsafe\b|exploit|abundant|reserve|categor|\bstage\b|extract|recharge|"
+    r"गंभीर|सुरक्षित|साठा|भंडार|उपश|दोहन",
     re.IGNORECASE,
 )
 
 
 def asks_water_level(question: str) -> bool:
     return bool(_WATER_LEVEL.search(question)) and not _NOT_A_READING.search(question)
+
+
+_STRESSED = re.compile(
+    r"critical|over.?exploit|stressed|worst|scarc|shortage|danger|गंभीर|अति|टंचाई|"
+    r"कमतरता|संकट|कमी पानी",
+    re.IGNORECASE,
+)
+_PLENTY = re.compile(
+    r"abundan|\\bsafe\\b|plenty|surplus|most water|\\bbest\\b|comfortable|सुरक्षित|"
+    r"भरपूर|मुबलक|ज़्यादा पानी|जास्त पाणी",
+    re.IGNORECASE,
+)
+_REPORT = re.compile(
+    r"reserve|detail|overview|summary|situation|status|माहिती|जानकारी|साठा|भंडार|"
+    r"स्थिति|स्थिती",
+    re.IGNORECASE,
+)
+# These want one particular shape of answer, which the planner gives.
+_OTHER_SHAPE = re.compile(
+    r"how many|trend|chang|compar|\\bwhy\\b|\\bwill\\b|predict|forecast|\\bsea\\b|"
+    r"taluk|tehsil|कितने|किती तालु|तालुक|तालुका|क्यों|का घसर|बदल|समुद्र",
+    re.IGNORECASE,
+)
+
+
+def asks_state_report(question: str, names_state: bool) -> bool:
+    """True for "how is the state doing, and which districts are worst and best?"."""
+    if _OTHER_SHAPE.search(question):
+        return False
+    if _STRESSED.search(question) and _PLENTY.search(question):
+        return True
+    return names_state and bool(_REPORT.search(question))

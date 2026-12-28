@@ -11,7 +11,7 @@ from operator import itemgetter
 
 from app.core.schema import QueryPlan
 from app.features.ocean import charts, queries
-from app.features.ocean.templates import ENGLISH_ONLY, LANGUAGES, TEXT
+from app.features.ocean.templates import ENGLISH_ONLY, LANGUAGES, TEXT, month_name
 
 BASIN = "Arabian Sea"
 # This float's salinity averages about 21 near the surface, against about 36 for
@@ -46,7 +46,9 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     if asked and outside_data(windows, held):
         warnings.append(words["partial"].format(**dates))
 
-    built = builder(plan, words, conn, used)
+    built = builder(
+        plan, words | {"lang": lang if lang in LANGUAGES else "en"}, conn, used
+    )
     if built is None:
         return refuse(words["no_period"].format(**dates), warnings)
     text, chart, notes, period = built
@@ -205,14 +207,15 @@ def timeseries(
     low, high = min(held, key=held.get), max(held, key=held.get)
     period = period_of([row[2] for row in rows])
     label = words[plan.metric]
+    lang = words["lang"]
     text = words["timeseries"].format(
         surface=charts.SURFACE_DBAR,
         period=period,
         label=label,
-        low=f"{held[low]:.2f}",
-        low_month=low,
-        high=f"{held[high]:.2f}",
-        high_month=high,
+        low=f"{held[low]:.1f}",
+        low_month=month_name(low, lang),
+        high=f"{held[high]:.1f}",
+        high_month=month_name(high, lang),
         n=sum(counts),
         f=len(floats),
     )

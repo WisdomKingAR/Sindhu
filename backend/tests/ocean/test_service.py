@@ -73,7 +73,7 @@ def test_profile_is_one_average_on_standard_levels(conn: sqlite3.Connection) -> 
     # 10 and 20 dbar lie between readings. 50 to 150 sit in a 175 dbar hole.
     assert chart["series"][0]["y"] == [10, 20, 200]
     assert chart["x"] == [28.5, 27.5, 16.0]
-    assert "2 profiles" in result["text"] and "2 floats" in result["text"]
+    assert "2 readings" in result["text"] and "2 floating" in result["text"]
     assert result["sources"][0]["period"] == "2024-01-10 to 2024-03-05"
 
 
@@ -161,13 +161,16 @@ def test_faulty_float_salinity_is_left_out_but_not_its_temperature(
     assert salt["chart"]["x"][0] == 36.0
     assert any(bad in w for w in salt["warnings"])
     heat = service.run(plan("profile", years=[2024]), "en", conn)
-    assert "3 profiles" in heat["text"]
+    assert "3 readings" in heat["text"]
     assert not any(bad in w for w in heat["warnings"])
 
 
 def test_temperature_at_15_dbar(conn: sqlite3.Connection) -> None:
     result = service.run(plan("profile", years=[2024], depth_dbar=15), "en", conn)
-    assert "at 15 dbar is 28.00, from 2 profiles by 2 floats" in result["text"]
+    assert (
+        "about 15 metres down, the water temperature (°C) is 28.00. Based on 2"
+        in result["text"]
+    )
     assert result["chart"]["series"][0]["y"] == [10, 20, 200]  # the chart is unchanged
 
 
@@ -175,8 +178,8 @@ def test_temperature_at_15_dbar(conn: sqlite3.Connection) -> None:
 def test_a_depth_we_cannot_give_is_said(conn: sqlite3.Connection, lang: str) -> None:
     deep = service.run(plan("profile", years=[2024], depth_dbar=100), lang, conn)
     monthly = service.run(plan("timeseries", years=[2024], depth_dbar=100), lang, conn)
-    assert any("100 dbar" in w for w in deep["warnings"])
-    assert any("100 dbar" in w for w in monthly["warnings"])
+    assert any("100 " in w for w in deep["warnings"])
+    assert any("100 " in w for w in monthly["warnings"])
 
 
 def test_a_named_place_gets_the_whole_sea_note(conn: sqlite3.Connection) -> None:
@@ -191,7 +194,7 @@ def test_the_deepest_reading_counts_only_at_the_end_of_our_data(
     for profile in ("1_001", "2_001", "1_002"):
         conn.execute("INSERT INTO argo_level VALUES (?, 498, 10.0, 36.0)", (profile,))
     edge = service.run(plan("profile", years=[2024], depth_dbar=500), "en", conn)
-    assert "at 500 dbar is 10.00, from 2 profiles" in edge["text"]
-    assert any("stop at about 500 dbar" in w for w in edge["warnings"])
+    assert "about 500 metres down, the water temperature (°C) is 10.00" in edge["text"]
+    assert any("stop at about 500 metres" in w for w in edge["warnings"])
     deeper = service.run(plan("profile", years=[2024], depth_dbar=600), "en", conn)
-    assert any("no average for 600 dbar" in w for w in deeper["warnings"])
+    assert any("no average for 600 metres" in w for w in deeper["warnings"])

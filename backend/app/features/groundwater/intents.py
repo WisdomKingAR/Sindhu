@@ -1,8 +1,16 @@
 """One function for each kind of question."""
 
+from collections import Counter
+
 from app.features.groundwater.charts import chart
 from app.features.groundwater.context import Context, Result
-from app.features.groundwater.measures import Item, category_for, value_of
+from app.features.groundwater.measures import (
+    Item,
+    category_for,
+    category_of,
+    stage_of,
+    value_of,
+)
 from app.features.groundwater.queries import Row
 
 CATEGORIES = ("safe", "semi_critical", "critical", "over_exploited", "saline")
@@ -52,7 +60,57 @@ def value(ctx: Context) -> Result:
         metric=ctx.metric,
     )
     text = _plain(ctx, item) if ctx.plan.overview else ctx.say(key, **fields)
+    if ctx.plan.overview and ctx.plan.places[0].level == "state":
+        extra, drawn = _districts(ctx, item.rows)
+        text += "\n\n" + extra
     return ctx.answer(text, drawn)
+
+
+ENDS = 5  # districts listed at each end
+LAKH = 100_000
+
+
+def _districts(ctx: Context, rows: list[Row]) -> tuple[str, dict]:
+    """Which districts pump most and least of their water, and how many are rated."""
+    by_district: dict[str, list[Row]] = {}
+    for row in rows:
+        by_district.setdefault(row.district, []).append(row)
+    stages = {n: stage_of(group) for n, group in by_district.items()}
+    ranked = sorted(
+        ((n, s) for n, s in stages.items() if s is not None),
+        key=lambda pair: -pair[1],
+    )
+
+    def listed(pairs: list[tuple[str, float]]) -> str:
+        return "\n".join(
+            ctx.say(
+                "district_line",
+                name=name,
+                value=f"{stage:.0f}",
+                category=ctx.say(category_of(stage)),
+            )
+            for name, stage in pairs
+        )
+
+    districts = Counter(category_of(stage) for _, stage in ranked)
+    talukas = Counter(row.category for row in rows)
+    counts = {c: districts[c] for c in CATEGORIES}
+    text = ctx.say(
+        "state_report",
+        most=listed(ranked[:ENDS]),
+        least=listed(ranked[::-1][:ENDS]),
+        t_over=talukas["over_exploited"],
+        t_critical=talukas["critical"],
+        **counts,
+    )
+    drawn = chart(
+        "hbar",
+        [n for n, _ in ranked],
+        [(ctx.say("stage_pct"), [s for _, s in ranked])],
+        y_label=ctx.y_label(),
+        metric="stage_pct",
+    )
+    return text, drawn
 
 
 def _plain(ctx: Context, item: Item) -> str:
@@ -72,7 +130,13 @@ def _plain(ctx: Context, item: Item) -> str:
     figures = {}
     for name, column in columns.items():
         value = value_of(item, column)
-        figures[name] = ctx.say("not_given") if value is None else f"{value:,.2f}"
+        if value is None:
+            figures[name] = ctx.say("not_given")
+        elif ctx.plan.places[0].level == "state" and value >= LAKH:
+            # 33.89 lakh is easier to take in than 3,388,867.87.
+            figures[name] = f"{value / LAKH:,.2f} {ctx.say('lakh')}"
+        else:
+            figures[name] = f"{value:,.2f}"
     return ctx.say(
         "overview",
         place=item.label,

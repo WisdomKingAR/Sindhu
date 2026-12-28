@@ -94,6 +94,32 @@ TEXTS: dict[str, dict[str, str]] = {
         "    घरांसाठी: {domestic}\n"
         "    उद्योगासाठी: {industrial}",
     ),
+    "lakh": _t("lakh", "लाख", "लाख"),
+    "district_line": _t(
+        "• {name}: {value} of every 100 litres ({category})",
+        "• {name}: हर 100 लीटर में {value} ({category})",
+        "• {name}: दर 100 लिटरमागे {value} ({category})",
+    ),
+    "state_report": _t(
+        "Districts using the most of their water (least to spare):\n{most}\n\n"
+        "Districts using the least (most to spare):\n{least}\n\n"
+        "District by district: {safe} Safe, {semi_critical} Semi-critical, "
+        "{critical} Critical, {over_exploited} Over-exploited.\n"
+        "Some smaller areas are worse off: {t_over} talukas are Over-exploited and "
+        "{t_critical} are Critical.",
+        "सबसे ज़्यादा पानी निकालने वाले ज़िले (बचा पानी कम):\n{most}\n\n"
+        "सबसे कम पानी निकालने वाले ज़िले (बचा पानी ज़्यादा):\n{least}\n\n"
+        "ज़िलेवार: {safe} सुरक्षित, {semi_critical} अर्ध-गंभीर, {critical} गंभीर, "
+        "{over_exploited} अति-दोहित।\n"
+        "कुछ छोटे इलाक़ों की हालत ज़्यादा ख़राब है: {t_over} तालुका अति-दोहित और "
+        "{t_critical} गंभीर हैं।",
+        "सर्वात जास्त पाणी उपसणारे जिल्हे (शिल्लक कमी):\n{most}\n\n"
+        "सर्वात कमी पाणी उपसणारे जिल्हे (शिल्लक जास्त):\n{least}\n\n"
+        "जिल्हानिहाय: {safe} सुरक्षित, {semi_critical} अर्ध-गंभीर, {critical} गंभीर, "
+        "{over_exploited} अति-शोषित.\n"
+        "काही लहान भागांची स्थिती अधिक वाईट आहे: {t_over} तालुके अति-शोषित आणि "
+        "{t_critical} गंभीर आहेत.",
+    ),
     "of_100": _t(
         "Of every 100 litres that can be taken out in a year, {value} are pumped.",
         "साल में निकाले जा सकने वाले हर 100 लीटर में से {value} लीटर निकाले जाते हैं।",

@@ -62,6 +62,8 @@ def draft_plan(
 ) -> PlanResult | None:
     """A plan with names as typed. None when the question is not clear enough."""
     found = scan(index, question)
+    if report := _state_report(question, chosen, found):  # no model needed
+        return report
     if words.asks_water_level(question):  # no model needed
         spoken = (
             chosen
@@ -135,6 +137,32 @@ def _overview(
             "intent": "value",
             "metric": "stage_pct",
             "places": places,
+            "years": words.asked_years(question, HELD_YEARS) or None,
+            "overview": True,
+        },
+    )
+    return PlanResult(plan, _notes(question, found, plan)) if plan else None
+
+
+def _state_report(
+    question: str, chosen: Language | None, found: Found
+) -> PlanResult | None:
+    """The whole state: its figures, and the districts at each end."""
+    if found.region or any(p.level != "state" for p in found.places):
+        return None
+    if any(p.name != HELD_STATE for p in found.places):
+        return None
+    if not words.asks_state_report(question, bool(found.places)):
+        return None
+    language = chosen or words.script_language(question)
+    language = language or _devanagari_or_english(question)
+    plan = _build(
+        language,
+        {
+            "domain": "groundwater",
+            "intent": "value",
+            "metric": "stage_pct",
+            "places": [Place(level="state", name=HELD_STATE, state=HELD_STATE)],
             "years": words.asked_years(question, HELD_YEARS) or None,
             "overview": True,
         },
@@ -375,14 +403,20 @@ def _ocean(question: str, found: Found, answers: Answers) -> dict | None:
     metric = _pick(answers["ocean_metric"])
     if intent is None or (metric is None and intent != "float_map"):
         return None
+    depth = _one_depth(question)
+    period = _ocean_period(question, OCEAN_YEARS[-1])
+    first, last = period["date_from"], period["date_to"]
+    one_month = first and last and (first.year, first.month) == (last.year, last.month)
+    if intent == "timeseries" and depth and one_month:
+        intent = "profile"  # one month at one depth has no change to show
     return {
         "domain": "ocean",
         "intent": intent,
         "metric": None if intent == "float_map" else metric,
         "basin": BASIN,
         "places": _named_at_sea(found),
-        "depth_dbar": _one_depth(question),
-    } | _ocean_period(question, OCEAN_YEARS[-1])
+        "depth_dbar": depth,
+    } | period
 
 
 def _named_at_sea(found: Found) -> list[Place]:
