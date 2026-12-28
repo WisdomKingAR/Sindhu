@@ -3,7 +3,7 @@
 The planner's fixed choices can be answered by a small model on the laptop. It only picks
 letters. It never writes a number, a place or a query. Gemini stays behind it.
 
-Status on 28 Dec: code and training data ready. Not trained and not measured yet.
+Status on 28 Dec: trained once and measured. It missed the gate, so Gemini stays the default.
 
 ## Turn it on
 In `backend/.env`: `PLANNER=local`. It needs torch and transformers (same as translation)
@@ -26,3 +26,22 @@ seen the test questions. Only the test files measure it.
 ## The gate
 Default only if it matches Gemini on the gold questions (27/30 en, 26/30 hi, 27/30 mr)
 and answers in under about 3 s on the laptop. Otherwise it stays behind the setting.
+
+## Measured on 28 Dec (one run, hosted backup off)
+| Gold questions | Local | Gemini |
+|---|---|---|
+| English | 20/30 | 27/30 |
+| Hindi | 19/30 | 26/30 |
+| Marathi | 17/30 | 27/30 |
+| Romanised and mixed | 8/12 | 11/12 |
+
+Model time per question on the laptop: median 1.97 s, slowest 2.33 s. The first question
+took 34.7 s with loading. It never wrongly refused, but it answered 5 questions it should
+have refused (nitrate levels, and why water is falling).
+
+On 195 held-back template questions it got 99% of letters right, so the templates are too
+narrow. Common misses: salinity read as temperature, "extracts the most" read as stage %,
+depth profiles read as time series, semi-critical read as critical.
+
+The gold misses have now been read. If the templates are changed to fix them, the gold
+score is no longer a fair test, and new unseen questions are needed.
