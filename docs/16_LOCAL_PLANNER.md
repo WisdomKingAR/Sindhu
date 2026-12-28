@@ -60,5 +60,22 @@ All were fixed, then both were scored again.
 | Marathi | 4/15 | 15/15 |
 
 Gemini's score is after fixes made with these questions in view, so it is on the high side.
-Gemini also worded them, a small advantage. A second model, trained on wider patterns,
-is to be scored on the same file.
+Gemini also worded them, a small advantage.
+
+## Second model (28 Dec, 10,055 training questions)
+Kaggle run 52 minutes. Hosted backup off.
+
+| Questions | First | Second | Gemini |
+|---|---|---|---|
+| Fresh, English | 11/15 | 12/15 | 14/15 |
+| Fresh, Hindi | 8/15 | 13/15 | 15/15 |
+| Fresh, Marathi | 4/15 | 11/15 | 15/15 |
+| Gold, English | 20/30 | 23/30 | 27/30 |
+| Gold, Hindi | 19/30 | 24/30 | 26/30 |
+| Gold, Marathi | 17/30 | 23/30 | 27/30 |
+
+Model time per question: median 2.22 s, slowest 3.01 s. It still misses the gate, so
+Gemini stays the default. It still reads some "most water extracted" questions as stage %,
+and answers some questions it should refuse (nitrate, train timings, why wells are dry).
+The gold score is on the high side: the new patterns were written after reading its misses.
+The fresh questions were not in the training data.
