@@ -39,6 +39,7 @@ Metric = Literal[
     "extract_total_ham",
     "recharge_ham",
     "extractable_ham",
+    "water_level_m",
     "temp_c",
     "psal",
 ]

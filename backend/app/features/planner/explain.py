@@ -181,10 +181,15 @@ AGAIN = _phrases(
     "i don't understand|i did not understand|समझ नहीं आया|आसान भाषा में समझाओ|"
     "सरल भाषा में बताओ|सोप्या भाषेत सांगा|मला समजले नाही"
 )
-MARATHI = {key(w) for w in word_list("म्हणजे काय आहे सांगा सोप्या समजले शकता नमस्कार")}
+MARATHI = {
+    key(w)
+    for w in word_list(
+        "म्हणजे काय आहे सांगा सोप्या समजले शकता नमस्कार किती पातळी पाणी पाण्याची मधील"
+    )
+}
 
 
-def _language(words: tuple[str, ...]) -> Language:
+def devanagari_language(words: tuple[str, ...]) -> Language:
     if not any("ऀ" <= letter <= "ॿ" for word in words for letter in word):
         return "en"
     return "mr" if MARATHI & set(words) else "hi"
@@ -210,7 +215,7 @@ def explain(
     words = _keys(question)
     if not words:
         return None
-    language = chosen or _language(words)
+    language = chosen or devanagari_language(words)
     if language not in ("en", "hi", "mr"):
         language = "en"
     if words in HELP_PHRASES or set(words) <= GREETINGS:

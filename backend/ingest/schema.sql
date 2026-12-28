@@ -38,3 +38,12 @@ CREATE TABLE argo_level (
 CREATE INDEX ix_unit_place ON unit(state, district);
 CREATE INDEX ix_gw_year ON gw_assessment(assessment_year);
 CREATE INDEX ix_argo_basin_time ON argo_profile(basin, time);
+-- Groundwater sensor readings: one row per sensor per day, faults already removed.
+CREATE TABLE water_reading (
+  station_id TEXT NOT NULL, station TEXT NOT NULL, agency TEXT NOT NULL,
+  district TEXT NOT NULL, day TEXT NOT NULL,
+  depth_m REAL NOT NULL,  -- metres below ground, the day's middle value
+  source_id TEXT REFERENCES source(source_id),
+  PRIMARY KEY (station_id, day)
+);
+CREATE INDEX ix_water_district_day ON water_reading(district, day);

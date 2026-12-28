@@ -148,7 +148,38 @@ function profileSpec(chart, color, labels) {
   }
 }
 
+// Line: x in order (weeks or years), one line per series. invertY puts depth downwards.
+function lineSpec(chart, color) {
+  const seriesColors = ['--color-deep', '--color-edge', '--color-ink', '--color-ink-soft']
+  const line = { color: color('--color-ink-soft'), width: 1, dash: 'dash' }
+  return {
+    data: chart.series.map((series, index) => {
+      const tint = color(seriesColors[index % seriesColors.length])
+      return {
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: plain(series.name),
+        x: chart.x,
+        y: series.y,
+        line: { color: tint, width: 2 },
+        marker: { color: tint, size: 4 },
+        hovertemplate: '%{x}: %{y:,.2~f}<extra></extra>',
+      }
+    }),
+    height: 320,
+    layout: {
+      ...baseLayout(color),
+      xaxis: { ...axis(chart.xLabel, color), nticks: 6, ...(chart.x.length < 10 ? { type: 'category' } : {}) },
+      // The caption above already says what is measured, so the axis has no title.
+      yaxis: { ...axis('', color), ...(chart.invertY ? { autorange: 'reversed' } : {}) },
+      shapes: chart.thresholds.map((value) => ({ type: 'line', y0: value, y1: value, xref: 'paper', x0: 0, x1: 1, line })),
+      margin: { t: 12, r: 12, b: 40, l: 40 },
+    },
+  }
+}
+
 export function buildSpec(chart, color, labels) {
+  if (chart.kind === 'line') return lineSpec(chart, color)
   return chart.kind === 'profile' ? profileSpec(chart, color, labels) : barSpec(chart, color)
 }
 

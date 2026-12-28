@@ -149,9 +149,9 @@ REASONS: dict[str, Texts] = {
         "mr": "मी कारणे सांगू शकत नाही. आमच्या माहितीत आकडे आहेत, कारणे नाहीत.",
     },
     "depth": {
-        "en": "We do not hold water depth or data for a single well or village.",
-        "hi": "हमारे पास पानी की गहराई या किसी एक कुएँ या गाँव का डेटा नहीं है।",
-        "mr": "आमच्याकडे पाण्याची खोली किंवा एका विहिरीची वा गावाची माहिती नाही.",
+        "en": "We do not hold data for a single well or village, only districts.",
+        "hi": "हमारे पास किसी एक कुएँ या गाँव का डेटा नहीं है, केवल ज़िलों का है।",
+        "mr": "आमच्याकडे एका विहिरीची किंवा गावाची माहिती नाही, फक्त जिल्ह्यांची आहे.",
     },
     "advice": {
         "en": "I cannot give legal, permit or policy advice.",

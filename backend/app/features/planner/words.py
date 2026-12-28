@@ -289,3 +289,24 @@ def asks_overview(other_words: list[str]) -> bool:
     return any(w in _TOPIC for w in other_words) and all(
         w in _TOPIC or w in _FILLER for w in other_words
     )
+
+
+# "How deep is the water now?" is answered from sensors. "Stage of extraction" and
+# its Marathi "उपशाची पातळी" are not water levels and do not match.
+_WATER_LEVEL = re.compile(
+    r"water[ -]?level|water[ -]?table|groundwater level|how deep is the (ground)?water|"
+    r"जल ?स्तर|पानी का स्तर|भूजल स्तर|पाण्याची पातळी|पाणी पातळी|जल ?पातळी|भूजल पातळी|"
+    r"paani ka (level|star)|jal ?star|panyachi patali",
+    re.IGNORECASE,
+)
+# Why, what next, and one person's own well or village are not answered.
+_NOT_A_READING = re.compile(
+    r"\bwhy\b|\bwill\b|\bpredict|\bforecast|\bfuture\b|\bnext\b|\bvillage\b|\bwell\b|"
+    r"borewell|\bmy\b|\bsea\b|क्यों|का घसर|कारण|भविष्य|अगले|पुढ|होईल|(?<![\u0900-\u097F])(गाव|गांव)|विहीर|"
+    r"बोअर|कुआँ|कुएँ|माझ्या|मेरे|समुद्र",
+    re.IGNORECASE,
+)
+
+
+def asks_water_level(question: str) -> bool:
+    return bool(_WATER_LEVEL.search(question)) and not _NOT_A_READING.search(question)

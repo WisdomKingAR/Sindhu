@@ -24,8 +24,10 @@ from app.features.places.scan import (
     Found,
     names_unit,
     scan,
+    split_words,
 )
 from app.features.planner import choices, filters, messages, words
+from app.features.planner.explain import devanagari_language
 from app.features.planner.messages import say
 from app.features.planner.prompt import HELD_STATE, HELD_YEARS, OCEAN_YEARS
 from app.features.planner.result import PlanResult, stop
@@ -59,9 +61,16 @@ def draft_plan(
     decide: Decide,
 ) -> PlanResult | None:
     """A plan with names as typed. None when the question is not clear enough."""
+    found = scan(index, question)
+    if words.asks_water_level(question):  # no model needed
+        spoken = (
+            chosen
+            or words.script_language(question)
+            or _devanagari_or_english(question)
+        )
+        return _water_level(question, spoken, found, previous)
     answers = decide(question, choices.questions(follow_up=previous is not None))
     language = chosen or words.script_language(question) or answers["language"].choice
-    found = scan(index, question)
 
     # A name we do not hold ("jaipur ka pani") stays with the model's refusal.
     ours = found.known or not found.places or _wants_data(answers["request"])
@@ -130,6 +139,33 @@ def _overview(
             "overview": True,
         },
     )
+    return PlanResult(plan, _notes(question, found, plan)) if plan else None
+
+
+def _devanagari_or_english(question: str) -> Language:
+    return devanagari_language(tuple(word.key for word in split_words(question)))
+
+
+def _water_level(
+    question: str,
+    language: Language,
+    found: Found,
+    previous: QueryPlan | None,
+) -> PlanResult | None:
+    places = found.places
+    if not places and previous and previous.domain == "groundwater":
+        places = previous.places
+    fields = {
+        "domain": "groundwater",
+        "intent": "compare" if len(places) > 1 else "value",
+        "metric": "water_level_m",
+        "places": places,
+        "years": words.years(question) or None,
+    }
+    if not places:
+        pending = _build(language, fields)
+        return stop("clarify", language, messages.WHICH_PLACE, pending=pending, asked=0)
+    plan = _build(language, fields)
     return PlanResult(plan, _notes(question, found, plan)) if plan else None
 
 

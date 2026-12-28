@@ -9,7 +9,7 @@ import { summarise } from './chartSpec.js'
 
 const PlotlyChart = lazy(() => import('./PlotlyChart.jsx'))
 
-const DRAWN = ['bar', 'hbar', 'profile']
+const DRAWN = ['bar', 'hbar', 'line', 'profile']
 
 function tableProps(chart) {
   if (chart.kind === 'profile') {
@@ -45,7 +45,7 @@ export default function ChartPanel({ chart }) {
 
   if (chart.kind === 'stat') return <StatCard chart={chart} />
 
-  // Table answers, and kinds not drawn yet (line, stacked), are shown as a table.
+  // Table answers, and kinds not drawn yet (stacked), are shown as a table.
   if (!DRAWN.includes(chart.kind)) {
     const props = tableProps(chart)
     const table = <DataTable caption={t('summaryTable', { n: props.rows.length })} {...props} />
@@ -64,6 +64,7 @@ export default function ChartPanel({ chart }) {
 
   return (
     <figure className="m-0 space-y-3">
+      {chart.kind === 'line' && chart.yLabel && <p className="font-semibold">{chart.yLabel}</p>}
       <ChartBoundary
         fallback={
           <div className="space-y-2">

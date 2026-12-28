@@ -13,6 +13,7 @@ from app.core.schema import ChatRequest, QueryInfo, QueryPlan, Source
 from app.features.answer.templates import CHECKED, say
 from app.features.chat.shapes import CellChart, Reply
 from app.features.groundwater.executor import execute
+from app.features.levels import service as levels
 from app.features.places.matcher import PlaceIndex
 from app.features.places.native import with_english_names
 from app.features.places.queries import load_aliases
@@ -153,6 +154,8 @@ def _run(planned: PlanResult, connection: Connection) -> Reply:
             text=say("unsupported", language),
             warnings=notes,
         )
+    if plan.metric == "water_level_m":
+        return _levels(plan, language, notes, connection)
     result = execute(plan, connection)
     info = QueryInfo(
         id=str(uuid.uuid4()), plan=plan, sql=result.sql, row_count=result.row_count
@@ -179,6 +182,32 @@ def _stopped(planned: PlanResult) -> Reply:
         text=text,
         warnings=planned.notes,
         suggestions=planned.suggestions,
+    )
+
+
+def _levels(
+    plan: QueryPlan, language: str, notes: list[str], connection: Connection
+) -> Reply:
+    """Sensor readings. Their table is missing until ingest_levels has run."""
+    try:
+        found = levels.run(plan, language, connection.connection.driver_connection)
+    except sqlite3.OperationalError as error:
+        if "no such table" not in str(error):
+            raise
+        return Reply(
+            type="refuse",
+            language=language,
+            text=say("unsupported", language),
+            warnings=notes,
+        )
+    chart = found["chart"]
+    return Reply(
+        type=found["status"],
+        language=language,
+        text=found["text"],
+        chart=CellChart.model_validate(chart) if chart else None,
+        sources=[Source.model_validate(s) for s in found["sources"]],
+        warnings=notes + found["warnings"],
     )
 
 
