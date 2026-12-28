@@ -115,6 +115,7 @@ class ChatRequest(StrictModel):
 class Series(StrictModel):
     name: str
     y: list[float | None]  # None stays a gap in the chart, never 0
+    table_only: bool = False  # another unit: listed with the values, never drawn
 
 
 class Chart(StrictModel):

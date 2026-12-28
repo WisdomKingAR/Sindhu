@@ -63,7 +63,7 @@ function toChart(chart) {
   if (!isObject(chart) || typeof chart.kind !== 'string') return null
   const series = asList(chart.series)
     .filter(isObject)
-    .map((item) => ({ name: asText(item.name), y: asList(item.y).map(asCell) }))
+    .map((item) => ({ name: asText(item.name), y: asList(item.y).map(asCell), tableOnly: item.table_only === true }))
   const x = asList(chart.x)
   // Headings with nothing under them are not a chart.
   if (x.length === 0 || series.every((item) => item.y.length === 0)) return null

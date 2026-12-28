@@ -52,6 +52,15 @@ describe('chart spec', () => {
     expect(spec.data[0].marker.color).toEqual(['--color-over', '--color-safe', '--color-saline'])
   })
 
+  it('does not draw a table only series on the line', () => {
+    const line = buildSpec(
+      { kind: 'line', x: ['2026-01'], series: [{ name: 't', y: [28] }, { name: 'n', y: [165], tableOnly: true }], xLabel: '', yLabel: '', invertY: false, thresholds: [] },
+      color,
+      {},
+    )
+    expect(line.data.map((series) => series.name)).toEqual(['t'])
+  })
+
   it('puts the surface at the top of a profile', () => {
     const profile = buildSpec(
       { kind: 'profile', x: [36, 35], series: [{ name: 'p', y: [5, 500] }], xLabel: 'PSU', yLabel: 'dbar', invertY: true, thresholds: [] },

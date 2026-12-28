@@ -60,6 +60,7 @@ export default function ChartPanel({ chart }) {
   }
 
   const summary = summarise(chart, t)
+  const drawn = chart.series.filter((series) => !series.tableOnly)
   const values = <DataTable caption={summary} {...tableProps(chart)} />
 
   return (
@@ -89,8 +90,8 @@ export default function ChartPanel({ chart }) {
           </div>
         </div>
         {chart.series.length === 1 && isStageScale(chart.thresholds) && <Legend chart={chart} />}
-        {chart.series.length > 1 && (
-          <p className="text-sm">{chart.series.map((series) => series.name).join(', ')}</p>
+        {drawn.length > 1 && (
+          <p className="text-sm">{drawn.map((series) => series.name).join(', ')}</p>
         )}
         <figcaption lang={lang} className="text-sm text-ink-soft">
           {summary}

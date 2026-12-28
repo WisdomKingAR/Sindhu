@@ -226,6 +226,7 @@ def timeseries(
         x_label=words["month"],
         y_label=label,
     )
+    chart["series"][1]["table_only"] = True  # a count, not a temperature
     notes = [words["empty_months"]] if None in means else []
     return text, chart, notes, period
 

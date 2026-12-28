@@ -85,6 +85,8 @@ def test_timeseries_leaves_empty_months_empty(conn: sqlite3.Connection) -> None:
     assert chart["x"][:3] == ["2024-01", "2024-02", "2024-03"]
     assert chart["series"][0]["y"][:3] == [28.0, None, 30.0]
     assert chart["series"][1]["y"][:3] == [1, 0, 1]
+    # A count of readings must not be drawn on the temperature axis.
+    assert [series.get("table_only", False) for series in chart["series"]] == [False, True]
 
 
 def test_float_map_is_a_table(conn: sqlite3.Connection) -> None:

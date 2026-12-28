@@ -153,7 +153,7 @@ function lineSpec(chart, color) {
   const seriesColors = ['--color-deep', '--color-edge', '--color-ink', '--color-ink-soft']
   const line = { color: color('--color-ink-soft'), width: 1, dash: 'dash' }
   return {
-    data: chart.series.map((series, index) => {
+    data: chart.series.filter((series) => !series.tableOnly).map((series, index) => {
       const tint = color(seriesColors[index % seriesColors.length])
       return {
         type: 'scatter',
