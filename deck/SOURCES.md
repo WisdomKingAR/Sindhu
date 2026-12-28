@@ -55,3 +55,6 @@ are characters of the Segoe MDL2 Assets font in Windows.
 
 ## Local planner (slides 4 and 7)
 Qwen3-0.6B with a LoRA trained on Kaggle, second run 28 Dec. Scores and limits in `docs/16_LOCAL_PLANNER.md`. Off by default because it scores below the hosted model. No score is printed on a slide.
+
+## Sindhu symbol (slide 1)
+`logos/sindhu.png` is our own mark, a picture of `frontend/public/favicon.svg`. Not from the Simple Icons set.

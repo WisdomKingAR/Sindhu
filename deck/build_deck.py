@@ -208,6 +208,9 @@ def cover(slide):
         text(slide, 1.6, y, 3.4, 0.5, key, size=21, color=RED, font=MONO, bold=True)
         text(slide, 5.5, y, 13.0, h, value, size=21, font=MONO)
 
+    # Our symbol (a picture of frontend/public/favicon.svg), beside the event title.
+    slide.shapes.add_picture(str(LOGOS / "sindhu.png"), Inches(15.75), Inches(2.85),
+                             Inches(2.7), Inches(2.7))
     row(7.35, "> team_name:", "VAST")
     row(8.0, "> project:", "Sindhu")
     row(8.65, "> problem:",
