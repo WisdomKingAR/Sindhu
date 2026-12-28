@@ -618,7 +618,7 @@ def results(slide):
     text(slide, 1.38, 3.45, 4.8, 1.15, "27 / 30", size=66, font=HEAD, bold=True,
          color=RED)
     text(slide, 1.38, 4.7, 4.75, 0.7,
-         "English test questions gave the correct plan. One run each, 27 Dec.", size=16)
+         "English test questions gave the correct plan. One run each, 28 Dec.", size=16)
     rows = [("English", "27 / 30"), ("Hindi", "26 / 30 *"),
             ("Marathi", "27 / 30 *")]
     for i, (language, score) in enumerate(rows):

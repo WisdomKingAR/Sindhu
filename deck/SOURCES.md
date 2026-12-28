@@ -9,7 +9,7 @@ Deck: `Sindhu_Round1.pptx` (and `.pdf`), built by `build_deck.py`.
 4. Open in PowerPoint and export to PDF.
 
 ## Screenshot (slide 3)
-`shots/answer.png`, taken 27 Dec 2026 from the running app. Question: "Which talukas in
+`shots/answer.png`, taken 28 Dec 2026 from the running app. Question: "Which talukas in
 Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
 `gw_assessment`, 2025, in `backend/data/sindhu.db`. "2 of 15" is from the app's reply.
 
@@ -19,7 +19,7 @@ Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
 | 4 | Maharashtra 2023 to 2025 loaded | `gw_assessment` joined to `unit`: 353, 359, 359 rows, Maharashtra only |
 | 1, 4 | Argo 2023 to 2026 | `argo_profile`: 1,112 (2023), 1,429 (2024), 1,629 (2025) and 2,138 (2026, to 27 Dec) profiles |
 | 4, 7 | Sensor water levels, 2026, to 27 Dec | `water_reading`: 1,616 sensors, 34 districts, from the CGWB and GSDA telemetry files on the National Water Data Portal |
-| 5, 6, 7 | English 27/30, Hindi 26/30, Marathi 27/30, Romanised and mixed 11/12 | `python -m app.features.planner.score`, one run, 27 Dec, 102 rows in `backend/tests/gold_questions.jsonl`. Hindi and Marathi rows are not yet checked by a speaker. Of 11 misses, 10 give the same answer as expected and 1 (hi20) uses the wrong measure |
+| 5, 6, 7 | English 27/30, Hindi 26/30, Marathi 27/30, Romanised and mixed 11/12 | `python -m app.features.planner.score`, one run, 28 Dec, 102 rows in `backend/tests/gold_questions.jsonl`. Hindi and Marathi rows are not yet checked by a speaker. Of 11 misses, 10 give the same answer as expected and 1 (hi20) uses the wrong measure |
 | 5, 6 | 5 of 15 should refuse or clarify, all did | en11 to en15 in the gold file; the only miss was en06, so these five were correct |
 | 5 | AquaRAG: 60 queries, 88.3% ran | AquaRAG PDF, Table I |
 | 5 | SeaSense: faithfulness 0.667, 65% pass, hallucination 0.200 | SeaSense PDF, Table I. Its conclusion says faithfulness 0.96, which disagrees |
