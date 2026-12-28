@@ -31,3 +31,6 @@ data/argo_files/
 backend/training/data/
 backend/models/
 data/ocean_history/
+
+# video renders
+brag-output*/

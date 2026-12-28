@@ -336,7 +336,7 @@ def technical(slide):
         ("frontend", ["React", "Vite", "Tailwind", "Plotly"], False),
         ("backend", ["Python", "FastAPI", "Pydantic", "rapidfuzz"], False),
         ("data", ["SQLite", "SQLAlchemy", "pandas", "argopy"], False),
-        ("query plan", ["gemini-decision-2"], False),
+        ("query plan", ["gemini-decision-2", "Qwen3-0.6B: trained, off"], False),
         ("speech, language", ["IndicConformer: voice", "IndicTrans2: beta",
                               "Bodhan: tried on Kaggle"], False),
     ]
@@ -346,12 +346,13 @@ def technical(slide):
         "SQLite": "sqlite", "SQLAlchemy": "sqlalchemy", "pandas": "pandas",
         "gemini-decision-2": "googlegemini", "IndicConformer: voice": "huggingface",
         "IndicTrans2: beta": "huggingface", "Bodhan: tried on Kaggle": "kaggle",
+        "Qwen3-0.6B: trained, off": "huggingface",
     }
     y = 3.42
     for label, items, later in groups:
         text(slide, 15.2, y, 3.5, 0.26, label, size=13, color=RED, font=MONO, bold=True)
         y += 0.29
-        wide = later or len(items) == 1 or label == "speech, language"
+        wide = later or len(items) == 1 or label in ("query plan", "speech, language")
         for i, item in enumerate(items):
             col, rowno = (0, i) if wide else (i % 2, i // 2)
             chip(slide, 15.2 + col * 1.77, y + rowno * 0.40, 3.47 if wide else 1.70, item,
@@ -686,7 +687,8 @@ def feasibility(slide):
           "Planner model is a hosted API.",
           "Hindi voice input; Marathi untested.",
           "District water levels from sensors, to 27 Dec 2026.",
-          "Explains terms in plain words."]),
+          "Explains terms in plain words.",
+          "Own small planner trained; hosted model still more accurate."]),
         ("Limits and risks", RED,
          ["Assessments are yearly. No village water levels, no forecasts.",
           "Sensor readings are the latest published, not instant.",
@@ -696,7 +698,7 @@ def feasibility(slide):
         ("Next steps", BROWN,
          ["Check Hindi and Marathi with speakers.",
           "Check answer values against the sources.",
-          "Train a small local planner; keep Gemini as backup.",
+          "Make our own planner good enough to replace the hosted one.",
           "Load Goa, Karnataka, Gujarat and Kerala."]),
     ]
     for i, (title, edge, items) in enumerate(columns):
