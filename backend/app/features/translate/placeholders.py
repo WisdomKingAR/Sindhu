@@ -13,7 +13,7 @@ from dataclasses import dataclass
 # A date, or a number with its unit, so the translator cannot move or reword either.
 FIGURE = (
     r"(?:\d{4}-\d{2}-\d{2}"
-    r"|(?:(?<![\w)])[-−])?\d+(?:[.,]\d+)*(?:\s?(?:%|°[CNE]|(?:ham|dbar)\b))?)"
+    r"|(?:(?<![\w)])[-−])?\d+(?:[.,]\d+)*(?:\s?(?:%|°[CNE]|(?:crore litres|ham|dbar)\b))?)"
 )
 # The English to Indian model has no ">" in its vocabulary, so it writes <ID1 and
 # sometimes a prime mark in its place. Only that closer may differ.

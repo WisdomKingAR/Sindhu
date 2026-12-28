@@ -23,8 +23,13 @@ TEXTS: dict[str, dict[str, str]] = {
     "critical": _t("Critical", "गंभीर", "शोषित"),
     "over_exploited": _t("Over-exploited", "अति-दोहित", "अतिशोषित"),
     "saline": _t("Saline", "खारा", "क्षारयुक्त"),
+    "volume_unit": _t("crore litres", "करोड़ लीटर", "कोटी लिटर"),
     "not_given": _t("not given", "दर्ज नहीं", "नोंद नाही"),
-    "stage_pct": _t("stage of extraction", "दोहन का स्तर", "उपशाची पातळी"),
+    "stage_pct": _t(
+        "share of usable water pumped",
+        "उपयोग लायक पानी का निकाला गया हिस्सा",
+        "वापरण्यायोग्य पाण्यापैकी उपसलेला वाटा",
+    ),
     "extract_total_ham": _t("water pumped out", "निकाला गया पानी", "उपसलेले पाणी"),
     "recharge_ham": _t("recharge", "पुनर्भरण", "पुनर्भरण"),
     "extractable_ham": _t("extractable water", "निकालने योग्य पानी", "उपसायोग्य पाणी"),
@@ -48,9 +53,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "हे आमच्याकडील सर्वात अलीकडचे मूल्यांकन आहे.",
     ),
     "value_stage": _t(
-        "In the {year} assessment, {place} is {category}: stage of extraction {value}.",
-        "{year} के आकलन में {place}: श्रेणी {category}, दोहन का स्तर {value}।",
-        "{year} च्या मूल्यांकनात {place}: श्रेणी {category}, उपशाची पातळी {value}.",
+        "In the {year} assessment, {place} is {category}: {value} of the water that "
+        "can be taken out in a year is pumped.",
+        "{year} के आकलन में {place}: श्रेणी {category}। साल में निकाले जा सकने वाले "
+        "पानी का {value} निकाला जाता है।",
+        "{year} च्या मूल्यांकनात {place}: श्रेणी {category}. वर्षात उपसता येणाऱ्या "
+        "पाण्यापैकी {value} उपसले जाते.",
     ),
     "value_stage_none": _t(
         "In the {year} assessment, stage of extraction for {place} is not computed."
@@ -333,4 +341,5 @@ def percent(value: float | None, language: str) -> str:
 
 
 def hectare_metres(value: float | None, language: str) -> str:
-    return number(value, language, " ham", ",.2f")
+    unit = say("volume_unit", language)
+    return number(value, language, f" {unit}", ",.2f")

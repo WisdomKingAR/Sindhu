@@ -20,6 +20,7 @@ from app.features.places.matcher import Match, PlaceIndex, match_place
 from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, scan
 from app.features.planner import filters, messages
 from app.features.planner.decision import Decide, draft_plan
+from app.features.planner.explain import explain
 from app.features.planner.messages import say
 from app.features.planner.prompt import HELD_YEARS, OCEAN_YEARS, SYSTEM
 from app.features.planner.result import PlanResult, stop, suggestions_for
@@ -55,6 +56,8 @@ def make_plan(
     """
     question = spoken_years(question)
     chosen = None if language == "auto" else language
+    if plain := explain(question, chosen, previous):
+        return plain
     if previous and asked is not None:
         plan = _fill_place(question, index, previous, asked)
         if plan:

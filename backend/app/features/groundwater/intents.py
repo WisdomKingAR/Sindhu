@@ -329,7 +329,7 @@ def sector_split(ctx: Context) -> Result:
         "stacked",
         [i.label for i in items],
         [(ctx.say(s), figures[s]) for s in SECTORS],
-        y_label="ham",
+        y_label=ctx.say("volume_unit"),
     )
     return ctx.answer(" ".join(sentences), drawn)
 

@@ -63,7 +63,7 @@ class Context:
         return (percent if is_stage else hectare_metres)(value, self.language)
 
     def y_label(self) -> str:
-        unit = "%" if self.metric == "stage_pct" else "ham"
+        unit = "%" if self.metric == "stage_pct" else self.say("volume_unit")
         name = self.say(self.metric)
         return f"{name[0].upper()}{name[1:]} ({unit})"
 
