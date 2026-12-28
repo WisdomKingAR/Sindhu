@@ -7,6 +7,7 @@ its usual quality flags, so both routes follow the same two rules of docs/02.
 """
 
 import gzip
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -18,6 +19,7 @@ import xarray as xr
 GDAC = "https://data-argo.ifremer.fr"
 INDEX = "ar_index_global_prof.txt.gz"
 MEASURED = ("PRES", "TEMP", "PSAL")
+INDEX_HOURS = 24  # an older copy of the index is fetched again
 
 
 def download(url: str, path: Path, attempts: int = 3) -> None:
@@ -96,7 +98,7 @@ def fetch(
 ) -> pd.DataFrame:
     """Every reading from first up to but not on last ("YYYY-MM-DD")."""
     index = folder / INDEX
-    if not index.exists():
+    if not index.exists() or time.time() - index.stat().st_mtime > INDEX_HOURS * 3600:
         download(f"{GDAC}/{INDEX}", index)
     names = read_index(index, box, first.replace("-", ""), last.replace("-", ""))
 
