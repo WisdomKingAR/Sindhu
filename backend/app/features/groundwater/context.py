@@ -165,7 +165,8 @@ class Context:
         # These three name their years in the answer already.
         all_years = ("trend", "category_change", "coverage")
         if self.plan.years is None and self.plan.intent not in all_years:
-            text = f"{text} {self.say('latest')}"
+            gap = "\n\n" if "\n" in text else " "
+            text = f"{text}{gap}{self.say('latest')}"
         sources = []
         for source_id, year in sorted(
             {(r.source_id, r.assessment_year) for r in self.used}

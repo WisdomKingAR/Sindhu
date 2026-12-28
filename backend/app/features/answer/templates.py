@@ -58,13 +58,58 @@ TEXTS: dict[str, dict[str, str]] = {
         "{year} के आकलन में {place} के लिए दोहन का स्तर नहीं निकाला गया। श्रेणी: {category}।",
         "{year} च्या मूल्यांकनात {place} साठी उपशाची पातळी काढलेली नाही. श्रेणी: {category}.",
     ),
+    # The plain answer to "details of Satara". 1 hectare metre is exactly 1 crore
+    # litres, so the report's figures are unchanged.
     "overview": _t(
-        "Recharge {recharge}, extractable {extractable}, pumped out {pumped}: "
-        "irrigation {irrigation}, domestic {domestic}, industrial {industrial}.",
-        "पुनर्भरण {recharge}, निकालने योग्य पानी {extractable}, निकाला गया {pumped}: "
-        "सिंचाई {irrigation}, घरेलू {domestic}, उद्योग {industrial}।",
-        "पुनर्भरण {recharge}, उपसायोग्य पाणी {extractable}, उपसलेले {pumped}: "
-        "सिंचन {irrigation}, घरगुती {domestic}, उद्योग {industrial}.",
+        "{place}, {year} assessment: {category}\n{meaning}\n\n"
+        "Groundwater in one year, in crore litres:\n"
+        "• Added back by rain and other sources: {recharge}\n"
+        "• Can be taken out: {extractable}\n"
+        "• Actually pumped out: {pumped}\n"
+        "    for farming: {irrigation}\n"
+        "    for homes: {domestic}\n"
+        "    for industry: {industrial}",
+        "{place}, {year} का आकलन: {category}\n{meaning}\n\n"
+        "एक साल का भूजल, करोड़ लीटर में:\n"
+        "• बारिश और दूसरे स्रोतों से वापस भरा: {recharge}\n"
+        "• निकाला जा सकता है: {extractable}\n"
+        "• असल में निकाला गया: {pumped}\n"
+        "    खेती के लिए: {irrigation}\n"
+        "    घरों के लिए: {domestic}\n"
+        "    उद्योग के लिए: {industrial}",
+        "{place}, {year} चे मूल्यांकन: {category}\n{meaning}\n\n"
+        "एका वर्षाचे भूजल, कोटी लिटरमध्ये:\n"
+        "• पाऊस आणि इतर स्रोतांतून परत भरलेले: {recharge}\n"
+        "• उपसता येणारे: {extractable}\n"
+        "• प्रत्यक्षात उपसलेले: {pumped}\n"
+        "    शेतीसाठी: {irrigation}\n"
+        "    घरांसाठी: {domestic}\n"
+        "    उद्योगासाठी: {industrial}",
+    ),
+    "of_100": _t(
+        "Of every 100 litres that can be taken out in a year, {value} are pumped.",
+        "साल में निकाले जा सकने वाले हर 100 लीटर में से {value} लीटर निकाले जाते हैं।",
+        "वर्षात उपसता येणाऱ्या दर 100 लिटरपैकी {value} लिटर उपसले जातात.",
+    ),
+    "means_safe": _t(
+        "Safe means there is still room.",
+        "सुरक्षित का मतलब है कि अभी गुंजाइश बाकी है।",
+        "सुरक्षित म्हणजे अजून वाव शिल्लक आहे.",
+    ),
+    "means_semi_critical": _t(
+        "Semi-critical means use is getting high and needs watching.",
+        "अर्ध-गंभीर का मतलब है कि उपयोग बढ़ रहा है और नज़र रखनी होगी।",
+        "अर्ध-गंभीर म्हणजे वापर वाढत आहे आणि लक्ष ठेवणे गरजेचे आहे.",
+    ),
+    "means_critical": _t(
+        "Critical means almost all the usable water is already being used.",
+        "गंभीर का मतलब है कि लगभग सारा उपयोग लायक पानी निकाला जा रहा है।",
+        "गंभीर म्हणजे वापरण्यायोग्य जवळपास सर्व पाणी उपसले जात आहे.",
+    ),
+    "means_over_exploited": _t(
+        "Over-exploited means more is pumped than can be taken out in a year.",
+        "अति-दोहित का मतलब है कि साल में निकाले जा सकने से ज़्यादा पानी निकल रहा है।",
+        "अति-शोषित म्हणजे वर्षात उपसता येण्यापेक्षा जास्त पाणी उपसले जात आहे.",
     ),
     "value_volume": _t(
         "In the {year} assessment, {metric} for {place}: {value}.",

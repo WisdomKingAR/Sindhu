@@ -194,3 +194,10 @@ def test_hindi_and_marathi_templates(conn: Connection) -> None:
 def test_database_is_read_only(conn: Connection) -> None:
     with pytest.raises(Exception, match="readonly"):
         conn.execute(text("DELETE FROM unit"))
+
+
+def test_details_of_a_place_are_said_in_plain_words(conn: Connection) -> None:
+    text = execute(plan("value", district("Amravati"), overview=True), conn).text
+    assert "crore litres" in text and "ham" not in text
+    assert "Of every 100 litres" in text and ", are pumped" not in text
+    assert "• Actually pumped out: " in text

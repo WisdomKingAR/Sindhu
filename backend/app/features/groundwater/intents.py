@@ -51,24 +51,36 @@ def value(ctx: Context) -> Result:
         y_label=ctx.y_label(),
         metric=ctx.metric,
     )
-    text = ctx.say(key, **fields)
-    if ctx.plan.overview:
-        text = f"{text} {_other_figures(ctx, item)}"
+    text = _plain(ctx, item) if ctx.plan.overview else ctx.say(key, **fields)
     return ctx.answer(text, drawn)
 
 
-def _other_figures(ctx: Context, item: Item) -> str:
-    """Recharge, what can be taken out, what is taken out, and by whom."""
-    columns = ("recharge_ham", "extractable_ham", "extract_total_ham")
-    figures = {
-        name: ctx.show(value_of(item, column), column)
-        for name, column in zip(("recharge", "extractable", "pumped"), columns)
-    }
-    figures |= {
-        sector: ctx.show(value_of(item, column), column)
-        for sector, column in SECTORS.items()
-    }
-    return ctx.say("overview", **figures)
+def _plain(ctx: Context, item: Item) -> str:
+    """The same figures in everyday words, one to a line."""
+    stage = value_of(item, "stage_pct")
+    category = category_for(item)
+    meaning = []
+    if stage is not None:
+        meaning.append(ctx.say("of_100", value=f"{stage:.2f}"))
+    if category in ("safe", "semi_critical", "critical", "over_exploited"):
+        meaning.append(ctx.say(f"means_{category}"))
+    columns = {
+        "recharge": "recharge_ham",
+        "extractable": "extractable_ham",
+        "pumped": "extract_total_ham",
+    } | SECTORS
+    figures = {}
+    for name, column in columns.items():
+        value = value_of(item, column)
+        figures[name] = ctx.say("not_given") if value is None else f"{value:,.2f}"
+    return ctx.say(
+        "overview",
+        place=item.label,
+        year=ctx.year,
+        category=ctx.say(category or "not_given"),
+        meaning=" ".join(meaning),
+        **figures,
+    )
 
 
 def compare(ctx: Context) -> Result:
