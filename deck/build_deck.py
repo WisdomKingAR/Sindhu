@@ -216,8 +216,8 @@ def cover(slide):
          bold=True)
     text(slide, 5.5, 9.37, 12.9, 1.3,
          "A multilingual assistant for groundwater assessments (Maharashtra first, "
-         "western India planned) and Arabian Sea Argo profiles. The model only plans "
-         "the query, code fetches every number, and each data answer shows its source.",
+         "western India planned), sensor water levels and Arabian Sea Argo profiles. The "
+         "model only plans the query, code fetches every number, and answers show sources.",
          size=18)
 
 
@@ -313,8 +313,8 @@ def technical(slide):
     box(slide, 1.13, 9.75, 6.0, 0.95, fill=DARK2)
     icon(slide, "document", 6.35, 9.97, size=30)
     text(slide, 1.3, 9.75, 5.0, 0.95,
-         ["Published GSDA and CGWB report PDFs",
-          "Maharashtra, 2023 to 2025 assessments"],
+         ["GSDA and CGWB reports, 2023 to 2025",
+          "Water level sensors, 2026"],
          size=15, anchor=MSO_ANCHOR.MIDDLE)
     box(slide, x3, 9.75, width, 0.95, line=RED)
     text(slide, x3, 9.75, width, 0.95, "SQLite", size=20, font=HEAD, bold=True,
@@ -322,7 +322,7 @@ def technical(slide):
     database_shape(slide, x3 + 0.4, 9.98)
     box(slide, x4, 9.75, width, 0.95, fill=DARK2)
     text(slide, x4 + 0.15, 9.75, width - 0.25, 0.95,
-         ["Argo, Arabian Sea", "offshore, 2023 to 2025"], size=15,
+         ["Argo, Arabian Sea", "offshore, 2023 to 2026"], size=15,
          anchor=MSO_ANCHOR.MIDDLE)
     icon(slide, "globe", x4 + width - 0.65, 9.97, size=28, w=0.55)
     arrow(slide, 7.13, 10.22, x3, 10.22)
@@ -359,8 +359,8 @@ def technical(slide):
                  fill=DARK if later else DARK2, logo=logos.get(item))
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Built: web app, API, planner, data, answers, plain-word explanations, Hindi and "
-         "Marathi voice input, beta translation.",
+         "Built: web app, API, planner, answers, water levels, plain-word explanations, Hindi "
+         "and Marathi voice input, beta translation.",
          size=13, color=GREY, font=MONO)
 
 
@@ -685,18 +685,19 @@ def feasibility(slide):
           "SQLite file; no GPU needed for planning.",
           "Planner model is a hosted API.",
           "Hindi and Marathi voice input.",
-          "Explains terms such as Semi-critical in plain words.",
-          "Repeat questions come from a cache."]),
+          "District water levels from sensors, to 27 Dec 2026.",
+          "Explains terms in plain words."]),
         ("Limits and risks", RED,
-         ["Annual data: not live, no village water levels, no forecasts.",
+         ["Assessments are yearly. No village water levels, no forecasts.",
+          "Sensor readings are the latest published, not instant.",
           "Maharashtra only so far.",
           "No link shown between ocean and groundwater.",
           "Free tier: Google may use question text to improve its products."]),
         ("Next steps", BROWN,
          ["Check Hindi and Marathi with speakers.",
-          "Check answer values against the reports.",
-          "Load Goa, Karnataka, Gujarat and Kerala.",
-          "Measure speech accuracy with speakers."]),
+          "Check answer values against the sources.",
+          "Train a small local planner; keep Gemini as backup.",
+          "Load Goa, Karnataka, Gujarat and Kerala."]),
     ]
     for i, (title, edge, items) in enumerate(columns):
         x = 1.13 + i * 5.97
