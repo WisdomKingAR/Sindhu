@@ -28,3 +28,5 @@ deck/*.pdf
 !.env.example
 data/levels/
 data/argo_files/
+backend/training/data/
+backend/models/

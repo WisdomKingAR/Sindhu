@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import ValidationError
 
-from app.core import llm
+from app.core import llm, local_llm
 from app.core.config import get_settings
 from app.core.schema import Language, Place, QueryPlan
 from app.features.places.matcher import Match, PlaceIndex, match_place
@@ -66,6 +66,8 @@ def make_plan(
     if generate is None and decide is None:
         if get_settings().planner == "generate":
             generate = llm.generate_json
+        elif get_settings().planner == "local":
+            decide = local_llm.decide
         else:
             decide = llm.decide
     if generate:

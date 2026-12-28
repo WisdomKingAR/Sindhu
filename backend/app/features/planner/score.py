@@ -254,6 +254,8 @@ def main() -> None:
     model, version = settings.gemini_model, PROMPT_VERSION
     if settings.planner == "decision":
         model, version = settings.gemini_decision_model, CHOICES_VERSION
+    if settings.planner == "local":
+        model, version = settings.local_model, CHOICES_VERSION
     print(f"Planner {settings.planner}, model {model}, file {args.file.name}")
     print(report(score_rows(rows, index, delay=args.delay), version))
 

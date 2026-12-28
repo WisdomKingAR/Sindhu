@@ -22,7 +22,12 @@ class Settings(BaseSettings):
 
     # "decision" picks from fixed choices and code finds places and dates.
     # "generate" asks GEMINI_MODEL to write the whole plan as JSON.
-    planner: Literal["decision", "generate"] = "decision"
+    # "local" is "decision" answered on this computer, with the hosted model behind it.
+    planner: Literal["decision", "generate", "local"] = "decision"
+    local_model: str = Field(
+        default=str(ENV_FILE.parent / "models" / "Qwen3-0.6B"), min_length=1
+    )
+    local_confidence: float = Field(default=0.6, ge=0, le=1)
     gemini_decision_model: str = Field(default="gemini-decision-2", min_length=1)
 
     # The API can only read. Ingest scripts use the second address to write.

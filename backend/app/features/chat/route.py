@@ -1,6 +1,6 @@
 """The HTTP routes. They parse, call and return."""
 
-from functools import lru_cache
+from functools import lru_cache, partial
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.core import llm, models
+from app.core import llm, local_llm, models
 from app.core.config import get_settings
 from app.core.db import get_engine, public_settings
 from app.core.ratelimit import SlidingWindow
@@ -69,6 +69,9 @@ def get_generate() -> Generate | None:
 
 
 def get_decide() -> Decide:
+    if key_is_set() and get_settings().planner == "local":
+        # The hosted model, behind the local one, still counts against the limits.
+        return partial(local_llm.decide, hosted=_call_decisions)
     return _call_decisions
 
 
