@@ -45,3 +45,20 @@ depth profiles read as time series, semi-critical read as critical.
 
 The gold misses have now been read. If the templates are changed to fix them, the gold
 score is no longer a fair test, and new unseen questions are needed.
+
+## Fresh questions (28 Dec)
+`tests/fresh_questions.jsonl`, 45 questions, made by `python -m training.make_checks`. Code
+chose the expected plan, Gemini only worded each question. No person has reviewed them.
+The first run showed three mistakes in the expected plans (old district names, and
+`group_by` on taluka counts) and a real bug: everyday words were read as district names.
+All were fixed, then both were scored again.
+
+| Fresh questions | Local, first model | Gemini |
+|---|---|---|
+| English | 11/15 | 14/15 |
+| Hindi | 8/15 | 15/15 |
+| Marathi | 4/15 | 15/15 |
+
+Gemini's score is after fixes made with these questions in view, so it is on the high side.
+Gemini also worded them, a small advantage. A second model, trained on wider patterns,
+is to be scored on the same file.
