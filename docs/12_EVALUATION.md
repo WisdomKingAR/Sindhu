@@ -52,3 +52,23 @@ No speaker, so this tests understanding only.
 4. Under 8 of 10: switch that language off. The threshold is our own choice, not a standard.
 
 Report it only as "machine-translated input, not checked by a speaker". A miss may be the translator's fault, and a pass says nothing about real users' phrasing or about our answer wording.
+
+## The 300 question exam (28 Dec)
+`backend/tests/exam_questions.jsonl` holds 100 cases, each in English, Hindi and Marathi, so the three
+scores compare like with like. 25 Hindi and 24 Marathi questions are in Roman or mixed script. Each
+language has 16 that should be refused and 4 that should be asked back.
+
+- The expected plan is written by code in `backend/training/golden_cases.py`. The wording was written by
+  an AI assistant (not Gemini, the model under test) and is a draft until speakers mark
+  `backend/tests/exam_review.csv`. Put their corrections in `golden_cases.py`, then run
+  `python -m training.make_golden`.
+- It is checked against the training lines, the prompt examples and the other test files for near copies.
+- Never train on it or tune the planner to its mistakes.
+- It scores the plan, not the figures in the answer. No model has been run on it yet.
+
+Score it from `backend/`:
+
+    python -m app.features.planner.score --file tests/exam_questions.jsonl
+
+The report gives each language out of 100 with its likely range (95%). It uses the planner set in
+`backend/.env`. With Gemini, 300 questions count against the free limit; `--delay` spaces them out.

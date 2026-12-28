@@ -20,7 +20,12 @@ from training.templates import FOLLOW_UPS, PATTERNS
 
 BACKEND = Path(__file__).resolve().parents[1]
 OUT = BACKEND / "training" / "data"
-TEST_FILES = ("gold_questions.jsonl", "dev_questions.jsonl", "fresh_questions.jsonl")
+TEST_FILES = (
+    "gold_questions.jsonl",
+    "dev_questions.jsonl",
+    "fresh_questions.jsonl",
+    "exam_questions.jsonl",
+)
 NEAR_COPY = 92  # percent of characters shared with a test question
 PER_PATTERN = 20  # fillings of each pattern
 DEFAULTS = {

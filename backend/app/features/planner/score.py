@@ -12,6 +12,7 @@ because that needs the database queries.
 
 import argparse
 import json
+import math
 import re
 import sys
 import time
@@ -127,6 +128,16 @@ def group_of(row: Row) -> str:
     return row.lang
 
 
+def likely_range(right: int, total: int) -> tuple[int, int]:
+    """95% range (Wilson) for the true share, in whole percent."""
+    z = 1.96
+    share = right / total
+    base = 1 + z * z / total
+    middle = (share + z * z / (2 * total)) / base
+    half = z / base * math.sqrt(share * (1 - share) / total + z * z / (4 * total**2))
+    return round(100 * (middle - half)), round(100 * (middle + half))
+
+
 def score_rows(
     rows: list[Row],
     index: PlaceIndex,
@@ -156,6 +167,13 @@ def report(results: list[Result], version: str = PROMPT_VERSION) -> str:
     totals = Counter(group_of(r.row) for r in results)
     right = Counter(group_of(r.row) for r in results if r.correct)
     lines += [f"  {g}: {right[g]}/{totals[g]}" for g in sorted(totals)]
+
+    lines += ["", "By language, all scripts, with the likely range (95%):"]
+    for lang in sorted({r.row.lang for r in results}):
+        of_lang = [r for r in results if r.row.lang == lang]
+        good = sum(r.correct for r in of_lang)
+        low, high = likely_range(good, len(of_lang))
+        lines.append(f"  {lang}: {good}/{len(of_lang)} ({low} to {high}%)")
 
     answered = [r for r in results if r.plan]
 

@@ -89,3 +89,4 @@ No team questions open. Organiser questions are in 01 section 7.
 - Local planner (28 Dec): trained on Kaggle, scored 20/30 en, 19/30 hi, 17/30 mr against Gemini's 27, 26, 27, at about 2 s a question. Gemini stays the default. Numbers and misses in `docs/16_LOCAL_PLANNER.md`.
 - Local planner, second model (28 Dec): 36/45 on the fresh questions against 23/45 for the first and 44/45 for Gemini. Still below the gate, so Gemini stays the default.
 - Symbol (28 Dec): three river strands forming an S with the dot of सिंधु, in frontend/public/favicon.svg. Used in the app header and the demo video. The deck shows it on the cover.
+- Exam set (28 Dec): 300 questions, 100 per language, in `backend/tests/exam_questions.jsonl`, because 15 per language is too few to judge accuracy. Wording not yet checked by speakers. No model run on it yet. See docs/12.
