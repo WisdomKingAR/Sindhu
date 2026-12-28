@@ -8,9 +8,12 @@ export default function Header({ onUiLang, answerLang, onAnswerLang, betaCodes }
   return (
     <header className="border-b border-line bg-sheet">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
-        <div lang={lang}>
-          <h1 className="text-2xl text-deep">Sindhu</h1>
-          <p className="text-sm text-ink-soft">{t('tagline')}</p>
+        <div lang={lang} className="flex items-center gap-3">
+          <span aria-hidden="true" className="size-11 shrink-0 bg-[url(/favicon.svg)] bg-contain" />
+          <div>
+            <h1 className="text-2xl text-deep">Sindhu</h1>
+            <p className="text-sm text-ink-soft">{t('tagline')}</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -7,6 +7,7 @@ Every app screen in the video is a real screenshot. Typing, cursor and camera mo
 import argparse
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -142,6 +143,17 @@ CHART = (960, 190, 1440)
 CARD = (960, 160, 1440)
 
 
+def mark(ident: str, at: float, size: int) -> str:
+    """The Sindhu symbol: the strands flow in, then the dot drops into place."""
+    svg = (ROOT / "frontend" / "public" / "favicon.svg").read_text(encoding="utf-8")
+    svg = svg.replace("<svg ", f'<svg id="{ident}" width="{size}" height="{size}" ', 1)
+    tweens.append(f"tl.fromTo('#{ident}',{{scale:0.7,opacity:0}},{{scale:1,opacity:1,duration:0.6,ease:'back.out(1.6)'}},{t(at)});")
+    tweens.append(f"tl.fromTo('#{ident} .strand',{{clipPath:'inset(0% 0% 100% 0%)'}},{{clipPath:'inset(0% 0% 0% 0%)',duration:0.9,stagger:0.14,ease:'power2.inOut'}},{t(at + 0.2)});")
+    tweens.append(f"tl.fromTo('#{ident} .bindu',{{y:-30,opacity:0}},{{y:0,opacity:1,duration:0.55,ease:'bounce.out'}},{t(at + 1.15)});")
+    sound(at + 1.15, "interface/drop_001.ogg", 0.6)
+    return re.sub(r"<!--.*?-->", "", svg, flags=re.S)
+
+
 def compose() -> None:
     # 1. Hook: the question, then the number it gets.
     hook = record["marathi"]["question"]
@@ -155,7 +167,7 @@ def compose() -> None:
 
     # 2. Name.
     card_scene("name", 5.0, 11.0,
-               '<div id="name-t" class="title">Sindhu</div>'
+               f'<div class="lockup">{mark("name-m", 5.2, 230)}<div id="name-t" class="title">Sindhu</div></div>'
                '<div id="name-s" class="sub">Ask about Maharashtra\'s groundwater and the Arabian Sea, in your own words.</div>'
                '<div id="name-l" class="row"><span class="chip">English</span><span class="chip" lang="hi">हिंदी</span>'
                '<span class="chip" lang="mr">मराठी</span></div>', "iris")
@@ -232,7 +244,7 @@ def compose() -> None:
 
     # 15. Limits and close.
     card_scene("end", 112.3, TOTAL,
-               '<div id="end-t" class="title">Sindhu</div>'
+               f'<div class="lockup">{mark("end-m2", 112.4, 230)}<div id="end-t" class="title">Sindhu</div></div>'
                '<div id="end-s" class="sub">Maharashtra first. Yearly assessments, no forecasts yet.</div>'
                '<div id="end-v" class="heading">Team VAST · Webathon 3.0</div>'
                '<div id="end-m" class="credit">Music: Sascha Ende, ende.app (CC BY 4.0)</div>', "iris")
@@ -299,6 +311,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#10262e}
 .title{font-family:'SindhuHead',sans-serif;font-size:220px;line-height:1.1}
 .sub{font-size:44px;line-height:1.5;max-width:1300px;color:#bfe3e0}
 .heading{font-family:'SindhuHead',sans-serif;font-size:64px;line-height:1.3}
+.lockup{display:flex;align-items:center;gap:56px}
+.lockup svg{flex:none;border-radius:50%;box-shadow:0 0 0 3px rgba(191,227,224,.35)}
 .credit{font-size:28px;color:#8fb0b6}
 .big{font-family:'SindhuHead','SindhuHeadDeva',sans-serif;font-size:66px;line-height:1.5;max-width:1600px}
 .row{display:flex;gap:24px}
