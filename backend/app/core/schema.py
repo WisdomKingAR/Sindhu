@@ -84,6 +84,8 @@ class QueryPlan(StrictModel):
     lowest_first: bool = False  # for a list; read from the words by code
     depth_dbar: int | None = Field(default=None, ge=0, le=2000)  # ocean only
     message: str | None = Field(default=None, max_length=500)
+    # "details of Satara": say the other figures too. Left out of the plan when off.
+    overview: bool = Field(default=False, exclude_if=lambda on: not on)
 
     @model_validator(mode="after")
     def check_query(self) -> "QueryPlan":

@@ -51,7 +51,24 @@ def value(ctx: Context) -> Result:
         y_label=ctx.y_label(),
         metric=ctx.metric,
     )
-    return ctx.answer(ctx.say(key, **fields), drawn)
+    text = ctx.say(key, **fields)
+    if ctx.plan.overview:
+        text = f"{text} {_other_figures(ctx, item)}"
+    return ctx.answer(text, drawn)
+
+
+def _other_figures(ctx: Context, item: Item) -> str:
+    """Recharge, what can be taken out, what is taken out, and by whom."""
+    columns = ("recharge_ham", "extractable_ham", "extract_total_ham")
+    figures = {
+        name: ctx.show(value_of(item, column), column)
+        for name, column in zip(("recharge", "extractable", "pumped"), columns)
+    }
+    figures |= {
+        sector: ctx.show(value_of(item, column), column)
+        for sector, column in SECTORS.items()
+    }
+    return ctx.say("overview", **figures)
 
 
 def compare(ctx: Context) -> Result:

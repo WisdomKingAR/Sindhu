@@ -146,6 +146,7 @@ class Found:
     lists_districts: bool = False
     both_talukas: bool = False  # "Latur and Nanded talukas"
     only_place: bool = False  # nothing but a name: an answer to "Which one?"
+    other_words: list[str] = field(default_factory=list)  # keys of all but the names
 
 
 def split_words(text: str) -> list[Word]:
@@ -438,6 +439,7 @@ class Scanner:
                 or DISTRICT_WORDS.match(w.text)
                 for w in rest
             ),
+            other_words=[w.key for w in rest],
         )
 
     def _region(self, found: list[Mention]) -> str | None:

@@ -58,6 +58,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "{year} के आकलन में {place} के लिए दोहन का स्तर नहीं निकाला गया। श्रेणी: {category}।",
         "{year} च्या मूल्यांकनात {place} साठी उपशाची पातळी काढलेली नाही. श्रेणी: {category}.",
     ),
+    "overview": _t(
+        "Recharge {recharge}, extractable {extractable}, pumped out {pumped}: "
+        "irrigation {irrigation}, domestic {domestic}, industrial {industrial}.",
+        "पुनर्भरण {recharge}, निकालने योग्य पानी {extractable}, निकाला गया {pumped}: "
+        "सिंचाई {irrigation}, घरेलू {domestic}, उद्योग {industrial}।",
+        "पुनर्भरण {recharge}, उपसायोग्य पाणी {extractable}, उपसलेले {pumped}: "
+        "सिंचन {irrigation}, घरगुती {domestic}, उद्योग {industrial}.",
+    ),
     "value_volume": _t(
         "In the {year} assessment, {metric} for {place}: {value}.",
         "{year} के आकलन में {place} के लिए {metric}: {value}।",

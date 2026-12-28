@@ -63,6 +63,10 @@ def draft_plan(
     language = chosen or words.script_language(question) or answers["language"].choice
     found = scan(index, question)
 
+    # A name we do not hold ("jaipur ka pani") stays with the model's refusal.
+    ours = found.known or not found.places or _wants_data(answers["request"])
+    if ours and (plan := _overview(question, language, found, previous)):
+        return plan
     ocean = answers["domain"].choice == "ocean"
     kind, reason = _request(answers["request"], found.known, ocean)
     if OTHER_SEAS.search(question) and kind != "refuse":
@@ -94,6 +98,38 @@ def draft_plan(
                 "clarify", language, messages.WHICH_PLACE, pending=pending, asked=0
             )
     plan = _build(language, fields) if fields else None
+    return PlanResult(plan, _notes(question, found, plan)) if plan else None
+
+
+def _wants_data(request: Choice) -> bool:
+    return request.choice in ("data", "missing")
+
+
+def _overview(
+    question: str,
+    language: Language,
+    found: Found,
+    previous: QueryPlan | None,
+) -> PlanResult | None:
+    """The stage of a place and its other figures, for "details of Satara"."""
+    if not words.asks_overview(found.other_words) or found.region:
+        return None
+    places = found.places
+    if not places and previous and previous.domain == "groundwater":
+        places = previous.places  # "give other details" after an answer
+    if not places:
+        return None
+    plan = _build(
+        language,
+        {
+            "domain": "groundwater",
+            "intent": "value",
+            "metric": "stage_pct",
+            "places": places,
+            "years": words.asked_years(question, HELD_YEARS) or None,
+            "overview": True,
+        },
+    )
     return PlanResult(plan, _notes(question, found, plan)) if plan else None
 
 

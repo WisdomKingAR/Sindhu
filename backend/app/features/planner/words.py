@@ -257,3 +257,35 @@ def _counts_rows(after: list, group: str | None) -> bool:
 
 def limit(question: str, group: str | None = None) -> int:
     return named_limit(question, group) or DEFAULT_LIMIT
+
+
+# "Give water details of Satara" names no figure. Code reads it, not the model: it
+# counts only when every word besides the place is on one of these two lists, so
+# "rainfall details" or "water quality of Satara" never match.
+_TOPIC = {
+    key(word)
+    for word in word_list(
+        "detail details info information overview summary status data water "
+        "groundwater about जानकारी विवरण ब्यौरा पानी जल भूजल बारे बारेमें माहिती तपशील "
+        "पाणी भूजलाची पाण्याची पाण्याबद्दल भूजलाबद्दल बद्दल jankari jaankari mahiti "
+        "pani paani paani bhujal"
+    )
+}
+_FILLER = {
+    key(word)
+    for word in word_list(
+        "give show tell get send me us the a an of on for in please pls other more "
+        "all full some is are can could you i want need to know district "
+        "taluka tehsil ground का की के को में मुझे बताओ बताइए दो दीजिए दें और अन्य पूरी "
+        "सारी जिले ज़िले जिला ज़िला तालुका तालुके चा ची चे च्या मला सांगा द्या इतर अजून "
+        "संपूर्ण सर्व जिल्हा जिल्ह्याची जिल्ह्यातील तालुक्याची मधील ka ki ke ko mein mujhe "
+        "batao bataiye do aur cha chi che mala sanga dya"
+    )
+}
+
+
+def asks_overview(other_words: list[str]) -> bool:
+    """True when the words beside a place only ask for its details."""
+    return any(w in _TOPIC for w in other_words) and all(
+        w in _TOPIC or w in _FILLER for w in other_words
+    )
