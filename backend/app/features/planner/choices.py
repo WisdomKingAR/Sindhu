@@ -24,7 +24,10 @@ REQUEST = {
         "wanted. A question about all districts or talukas, or about the sea, is not "
         "missing a place. Pick another option if one fits, even when no place is named."
     ),
-    "forecast": "Asks what will happen in the future, or for a prediction.",
+    "forecast": (
+        "Asks what will happen in the future, or for a prediction. Any month up to "
+        "December 2026 is already past and is not the future."
+    ),
     "cause": "Asks why something happened, for a reason, or who is to blame.",
     "depth": (
         "Asks how deep water is, or about one well, borewell, farm or village, whether "
