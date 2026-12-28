@@ -239,3 +239,15 @@ def test_a_misspelt_district_is_asked_about_not_dropped(
     result = scan(index, question)
     assert [place.name for place in result.places] == [typed]
     assert match_place(index, result.places[0]).status == "unknown"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "समुद्राचे तापमान कसे बदलले हे सांगू शकाल का",
+        "अरबी समुद्रात फ्लोट कुठे होते हे पाहता येईल का",
+        "मैं समुद्र विज्ञान का छात्र हूँ, तापमान बताइए",
+    ],
+)
+def test_everyday_words_are_not_read_as_places(index, question: str) -> None:
+    assert find_places(index, question) == []
