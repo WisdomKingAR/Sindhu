@@ -292,7 +292,7 @@ def technical(slide):
     box(slide, x2, 7.6, width, 1.5, fill=None, line=GREY, dashed=True)
     text(slide, x2 + 0.2, 7.65, width - 0.35, 1.4,
          [[("Clarify or refuse", {"bold": True})],
-          "Unclear, or the data cannot answer. Fixed sentences."],
+          "Unclear or not held. Greetings and \u201cwhat is semi-critical?\u201d get fixed replies."],
          size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
     icon(slide, "warning", x2 + width - 0.6, 7.65, size=18, color=GREY, w=0.5, h=0.4)
     arrow(slide, x2 + width / 2, 7.2, x2 + width / 2, 7.6, color=GREY, width=1.5, dashed=True)
@@ -359,8 +359,8 @@ def technical(slide):
                  fill=DARK if later else DARK2, logo=logos.get(item))
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Built: web app, API, planner, data, answers, Hindi and Marathi voice input, "
-         "beta translation.",
+         "Built: web app, API, planner, data, answers, plain-word explanations, Hindi and "
+         "Marathi voice input, beta translation.",
          size=13, color=GREY, font=MONO)
 
 
@@ -466,7 +466,7 @@ def problem(slide):
             {"bold": True})],
           "Answers come in English, Hindi or Marathi."]),
         ("Sindhu answers", RED,
-         ["1  Ask in plain words; get a sentence and a chart.",
+         ["1  Ask in plain words; get a plain answer and a chart.",
           "2  The same box answers sea temperature and salinity.",
           "3  Code fills every number and shows the source."]),
     ]
@@ -489,7 +489,7 @@ def problem(slide):
         "descr", "The Sindhu web app answering which talukas in Jalgaon district are "
         "over-exploited: Raver and Yawal, with a bar chart and the source.")
     text(slide, 8.42, 2.75 + height + 0.08, width, 0.25,
-         "Real answer from the running prototype, 27 Dec 2026.", size=12, color=GREY,
+         "Real answer from the running prototype, 28 Dec 2026.", size=12, color=GREY,
          font=MONO)
 
     steps = ["Ask", "Model picks a plan", "Code runs fixed SQL", "Answer and source"]
@@ -685,6 +685,7 @@ def feasibility(slide):
           "SQLite file; no GPU needed for planning.",
           "Planner model is a hosted API.",
           "Hindi and Marathi voice input.",
+          "Explains terms such as Semi-critical in plain words.",
           "Repeat questions come from a cache."]),
         ("Limits and risks", RED,
          ["Annual data: not live, no village water levels, no forecasts.",
