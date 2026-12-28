@@ -34,3 +34,6 @@ data/ocean_history/
 
 # video renders
 brag-output*/
+
+# Personal study notes, kept on this laptop
+.rederive/
