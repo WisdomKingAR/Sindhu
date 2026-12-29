@@ -145,7 +145,17 @@ def score_rows(
     delay: float = 0,
 ) -> list[Result]:
     results = []
+    started = time.monotonic()
     for number, row in enumerate(rows):
+        if number:  # a counter on stderr, so the report on stdout stays clean
+            each = (time.monotonic() - started) / number
+            left = each * (len(rows) - number) / 60
+            print(
+                f"{number} of {len(rows)} done, {each:.1f} s each, "
+                f"about {left:.0f} min left",
+                file=sys.stderr,
+                flush=True,
+            )
         if number and delay:
             time.sleep(delay)
         try:

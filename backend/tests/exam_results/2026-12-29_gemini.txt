@@ -1,0 +1,235 @@
+Planner decision, model gemini-decision-2, file exam_questions.jsonl
+Prompt choices-3. Correct plans, after place matching:
+  en: 89/100
+  hi: 67/75
+  hi mixed: 9/12
+  hi romanised: 12/13
+  mr: 65/76
+  mr mixed: 8/11
+  mr romanised: 12/13
+
+By language, all scripts, with the likely range (95%):
+  en: 89/100 (81 to 94%)
+  hi: 88/100 (80 to 93%)
+  mr: 85/100 (77 to 91%)
+
+Wrong refusals (answerable, but refused): 2 [exam-hi-076, exam-mr-076]
+Wrong questions back (answerable, but asked to clarify): 4 [exam-hi-025, exam-mr-025, exam-mr-046, exam-mr-065]
+Missed refusals (should be refused, but answered): 0
+Missed clarifications (should ask, but answered): 0
+Refused and asked mixed up: 0
+No reply from the model: 0
+
+FAIL exam-en-035 (en): intent, metric, group_by, years
+  question: How has Ahilyanagar's extraction stage moved from 2023 to 2025?
+  intent expected: "trend"
+  intent got: "category_change"
+  metric expected: "stage_pct"
+  metric got: null
+  group_by expected: null
+  group_by got: "unit"
+  years expected: [2023, 2024, 2025]
+  years got: [2023, 2025]
+
+FAIL exam-en-045 (en): metric
+  question: Which part of Amravati district is using up groundwater the most, taluka wise?
+  metric expected: "stage_pct"
+  metric got: "extract_total_ham"
+
+FAIL exam-en-050 (en): group_by
+  question: How many talukas of Nashik were over-exploited in 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-051 (en): group_by
+  question: jalgaon 2024 how many critical talukas
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-052 (en): group_by
+  question: Number of safe talukas in Latur district for 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-053 (en): group_by
+  question: count of semi-critical talukas in Ahilyanagar, 2023
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-054 (en): group_by
+  question: How many talukas across Maharashtra were over-exploited in 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-055 (en): group_by
+  question: total saline talukas in the state in 2024
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-056 (en): intent, metric
+  question: Name the over-exploited talukas of Pune district in 2025.
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-en-057 (en): intent, metric
+  question: which talukas in buldhana were semi critical 2025
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-en-058 (en): intent, metric
+  question: Which talukas of Sangli are critical?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-025 (hi): action
+  question: हिंगणा तालुका में 2025 में इस्तेमाल के लिए कितना भूजल उपलब्ध था?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-hi-050 (hi): group_by
+  question: 2025 में नाशिक के कितने तालुके अति-दोहित थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-051 (hi romanised): group_by
+  question: jalgaon me 2024 me kitne taluke critical the
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-052 (hi): group_by
+  question: लातूर जिले में 2025 में सुरक्षित तालुकों की संख्या?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-053 (hi mixed): group_by
+  question: अहिल्यानगर में 2023 में semi-critical तालुके कितने?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-054 (hi): group_by
+  question: 2025 में पूरे महाराष्ट्र में कितने तालुके अति-दोहित थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-055 (hi mixed): group_by
+  question: राज्य में 2024 में खारे (saline) तालुके कुल कितने थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-056 (hi): intent, metric
+  question: 2025 में पुणे जिले के अति-दोहित तालुकों के नाम बताइए।
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-057 (hi mixed): intent, metric
+  question: बुलढाणा के कौन से तालुके 2025 में semi-critical थे
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-058 (hi): intent, metric
+  question: सांगली के कौन से तालुके गंभीर श्रेणी में हैं?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-074 (hi): places
+  question: 2024 में अरब सागर से रिपोर्ट करने वाले तैरते यंत्रों की सूची
+  places expected: []
+  places got: [{"level": "district", "name": "तैरते यंत्रों"}]
+
+FAIL exam-hi-076 (hi): action
+  question: जालना में अभी पानी कितनी गहराई पर है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-025 (mr): action
+  question: हिंगणा तालुक्यात 2025 मध्ये वापरासाठी किती भूजल उपलब्ध होते?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-045 (mr): metric
+  question: अमरावती जिल्ह्यात तालुकानिहाय भूजलाचा सर्वाधिक उपसा कुठे आहे?
+  metric expected: "stage_pct"
+  metric got: "extract_total_ham"
+
+FAIL exam-mr-046 (mr): action
+  question: 2024 मध्ये उपसा स्तरात कोणते जिल्हे आघाडीवर होते?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-050 (mr): group_by
+  question: 2025 मध्ये नाशिकचे किती तालुके अति-शोषित होते?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-051 (mr romanised): group_by
+  question: jalgaon madhe 2024 la kiti taluke critical hote
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-052 (mr): group_by
+  question: लातूर जिल्ह्यात 2025 मध्ये सुरक्षित तालुक्यांची संख्या?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-053 (mr mixed): group_by
+  question: अहिल्यानगरमध्ये 2023 ला semi-critical तालुके किती?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-054 (mr): group_by
+  question: 2025 मध्ये महाराष्ट्रभर किती तालुके अति-शोषित होते?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-055 (mr mixed): group_by
+  question: राज्यात 2024 मध्ये क्षारयुक्त (saline) तालुके एकूण किती होते?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-056 (mr): intent, metric
+  question: 2025 मधील पुणे जिल्ह्यातील अति-शोषित तालुक्यांची नावे सांगा.
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-057 (mr mixed): intent, metric
+  question: बुलढाण्यातील कोणते तालुके 2025 मध्ये semi-critical होते
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-058 (mr): intent, metric
+  question: सांगलीचे कोणते तालुके गंभीर श्रेणीत आहेत?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-065 (mr): action
+  question: 2023 ते 2024 मध्ये कोणते तालुके वरच्या किंवा खालच्या श्रेणीत गेले?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-074 (mr): places
+  question: 2024 मध्ये अरबी समुद्रातून नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची यादी
+  places expected: []
+  places got: [{"level": "district", "name": "नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची"}]
+
+FAIL exam-mr-076 (mr): action
+  question: जालन्यात सध्या पाणी किती खोलीवर आहे?
+  action expected: "query"
+  action got: "refuse"

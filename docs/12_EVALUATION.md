@@ -65,7 +65,7 @@ language has 16 that should be refused and 4 that should be asked back.
   `python -m training.make_golden`.
 - It is checked against the training lines, the prompt examples and the other test files for near copies.
 - Never train on it or tune the planner to its mistakes.
-- It scores the plan, not the figures in the answer. No model has been run on it yet.
+- It scores the plan, not the figures in the answer. First results are in docs/16.
 
 Score it from `backend/`:
 

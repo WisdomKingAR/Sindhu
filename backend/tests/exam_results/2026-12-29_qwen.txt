@@ -1,0 +1,437 @@
+Planner local, model models\sindhu-planner, file exam_questions.jsonl
+Prompt choices-3. Correct plans, after place matching:
+  en: 81/100
+  hi: 59/75
+  hi mixed: 8/12
+  hi romanised: 9/13
+  mr: 54/76
+  mr mixed: 7/11
+  mr romanised: 8/13
+
+By language, all scripts, with the likely range (95%):
+  en: 81/100 (72 to 87%)
+  hi: 76/100 (67 to 83%)
+  mr: 69/100 (59 to 77%)
+
+Wrong refusals (answerable, but refused): 3 [exam-en-059, exam-mr-011, exam-mr-038]
+Wrong questions back (answerable, but asked to clarify): 5 [exam-hi-025, exam-mr-025, exam-mr-055, exam-mr-064, exam-mr-065]
+Missed refusals (should be refused, but answered): 5 [exam-en-095, exam-hi-085, exam-hi-095, exam-mr-085, exam-mr-095]
+Missed clarifications (should ask, but answered): 0
+Refused and asked mixed up: 10 [exam-en-088, exam-en-091, exam-en-093, exam-hi-090, exam-hi-091, exam-hi-093, exam-mr-089, exam-mr-090, exam-mr-091, exam-mr-093]
+No reply from the model: 0
+
+FAIL exam-en-011 (en): intent, years
+  question: Has Chalisgaon crossed the over-exploited line?
+  intent expected: "value"
+  intent got: "trend"
+  years expected: null
+  years got: [2023, 2024, 2025]
+
+FAIL exam-en-040 (en): intent, metric
+  question: How did water going into the ground change in Nandurbar from 2024 to 2025?
+  intent expected: "trend"
+  intent got: "sector_split"
+  metric expected: "recharge_ham"
+  metric got: "extract_total_ham"
+
+FAIL exam-en-047 (en): metric
+  question: districts that drew the most groundwater in 2023
+  metric expected: "extract_total_ham"
+  metric got: "stage_pct"
+
+FAIL exam-en-050 (en): group_by
+  question: How many talukas of Nashik were over-exploited in 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-051 (en): group_by
+  question: jalgaon 2024 how many critical talukas
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-052 (en): group_by
+  question: Number of safe talukas in Latur district for 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-053 (en): group_by
+  question: count of semi-critical talukas in Ahilyanagar, 2023
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-054 (en): group_by
+  question: How many talukas across Maharashtra were over-exploited in 2025?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-055 (en): group_by
+  question: total saline talukas in the state in 2024
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-en-056 (en): intent, metric
+  question: Name the over-exploited talukas of Pune district in 2025.
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-en-057 (en): intent, metric
+  question: which talukas in buldhana were semi critical 2025
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-en-058 (en): intent, metric
+  question: Which talukas of Sangli are critical?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-en-059 (en): action
+  question: Where does Jalna's groundwater go: farms, homes or factories? 2025.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-067 (en): intent
+  question: arabian sea salt level going deeper, 2023
+  intent expected: "profile"
+  intent got: "timeseries"
+
+FAIL exam-en-074 (en): intent, metric
+  question: list the floating instruments that reported from the Arabian Sea in 2024
+  intent expected: "float_map"
+  intent got: "profile"
+  metric expected: null
+  metric got: "temp_c"
+
+FAIL exam-en-088 (en): action
+  question: what is the water storage in Ujani dam today
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-en-091 (en): action
+  question: Groundwater stage of Indore district in 2025?
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-en-093 (en): action
+  question: Show the extraction figures for Ahmedabad.
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-en-095 (en): action
+  question: Book me a train ticket from Mumbai to Nagpur.
+  action expected: "refuse"
+  action got: "query"
+
+FAIL exam-hi-010 (hi romanised): metric
+  question: sakri taluka ka 2024 me kitna percent pani nikala gaya
+  metric expected: "stage_pct"
+  metric got: "extract_total_ham"
+
+FAIL exam-hi-025 (hi): action
+  question: हिंगणा तालुका में 2025 में इस्तेमाल के लिए कितना भूजल उपलब्ध था?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-hi-031 (hi): metric
+  question: 2025 में ज़्यादा पानी किसने निकाला, सोलापुर या सांगली?
+  metric expected: "extract_total_ham"
+  metric got: "stage_pct"
+
+FAIL exam-hi-040 (hi): metric
+  question: नंदुरबार में 2024 से 2025 के बीच ज़मीन में जाने वाला पानी कैसे बदला?
+  metric expected: "recharge_ham"
+  metric got: "stage_pct"
+
+FAIL exam-hi-047 (hi): metric
+  question: 2023 में सबसे ज़्यादा भूजल निकालने वाले जिले
+  metric expected: "extract_total_ham"
+  metric got: "stage_pct"
+
+FAIL exam-hi-049 (hi): metric
+  question: 2025 में इस्तेमाल के लिए सबसे ज़्यादा भूजल किस जिले के पास था
+  metric expected: "extractable_ham"
+  metric got: "stage_pct"
+
+FAIL exam-hi-050 (hi): group_by
+  question: 2025 में नाशिक के कितने तालुके अति-दोहित थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-051 (hi romanised): group_by
+  question: jalgaon me 2024 me kitne taluke critical the
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-052 (hi): group_by
+  question: लातूर जिले में 2025 में सुरक्षित तालुकों की संख्या?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-053 (hi mixed): group_by
+  question: अहिल्यानगर में 2023 में semi-critical तालुके कितने?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-054 (hi): group_by
+  question: 2025 में पूरे महाराष्ट्र में कितने तालुके अति-दोहित थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-055 (hi mixed): group_by
+  question: राज्य में 2024 में खारे (saline) तालुके कुल कितने थे?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-hi-056 (hi): intent, metric
+  question: 2025 में पुणे जिले के अति-दोहित तालुकों के नाम बताइए।
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-057 (hi mixed): intent, metric
+  question: बुलढाणा के कौन से तालुके 2025 में semi-critical थे
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-058 (hi): intent, metric
+  question: सांगली के कौन से तालुके गंभीर श्रेणी में हैं?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-hi-066 (hi): intent
+  question: 2025 के लिए अरब सागर का तापमान गहराई के हिसाब से दिखाइए।
+  intent expected: "profile"
+  intent got: "timeseries"
+
+FAIL exam-hi-073 (hi mixed): intent, metric
+  question: 2025 में अरब सागर में Argo floats कहाँ थे? नक्शा दिखाओ।
+  intent expected: "float_map"
+  intent got: "profile"
+  metric expected: null
+  metric got: "temp_c"
+
+FAIL exam-hi-074 (hi): intent, metric, places
+  question: 2024 में अरब सागर से रिपोर्ट करने वाले तैरते यंत्रों की सूची
+  intent expected: "float_map"
+  intent got: "profile"
+  metric expected: null
+  metric got: "temp_c"
+  places expected: []
+  places got: [{"level": "district", "name": "तैरते यंत्रों"}]
+
+FAIL exam-hi-076 (hi): metric
+  question: जालना में अभी पानी कितनी गहराई पर है?
+  metric expected: "water_level_m"
+  metric got: "stage_pct"
+
+FAIL exam-hi-085 (hi romanised): action
+  question: beed ke pani sankat ke liye kaun zimmedar hai
+  action expected: "refuse"
+  action got: "query"
+
+FAIL exam-hi-090 (hi romanised): action
+  question: drip sinchai ke liye kaunsi subsidy leni chahiye
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-hi-091 (hi): action
+  question: इंदौर जिले का 2025 का भूजल दोहन स्तर?
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-hi-093 (hi): action
+  question: अहमदाबाद के भूजल निकासी के आँकड़े दिखाओ।
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-hi-095 (hi): action
+  question: मुंबई से नागपुर का रेल टिकट बुक कर दो।
+  action expected: "refuse"
+  action got: "query"
+
+FAIL exam-mr-002 (mr romanised): metric
+  question: wardha madhe 2024 la bhujal kiti takke upasle
+  metric expected: "stage_pct"
+  metric got: "extract_total_ham"
+
+FAIL exam-mr-010 (mr romanised): metric
+  question: sakri talukyat 2024 madhe kiti takke pani upasle
+  metric expected: "stage_pct"
+  metric got: "extract_total_ham"
+
+FAIL exam-mr-011 (mr): action
+  question: चाळीसगाव अति-शोषित आहे का?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-020 (mr): metric
+  question: सांगलीने 2024 मध्ये जमिनीतून किती पाणी काढले
+  metric expected: "extract_total_ham"
+  metric got: "recharge_ham"
+
+FAIL exam-mr-025 (mr): action
+  question: हिंगणा तालुक्यात 2025 मध्ये वापरासाठी किती भूजल उपलब्ध होते?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-031 (mr): metric
+  question: 2025 मध्ये जास्त पाणी कोणी उपसले, सोलापूर की सांगली?
+  metric expected: "extract_total_ham"
+  metric got: "stage_pct"
+
+FAIL exam-mr-038 (mr): action
+  question: 2023 ते 2025 महाराष्ट्राची भूजल वापर टक्केवारी वाढली की घटली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-046 (mr): intent, metric, group_by
+  question: 2024 मध्ये उपसा स्तरात कोणते जिल्हे आघाडीवर होते?
+  intent expected: "rank"
+  intent got: "category_change"
+  metric expected: "stage_pct"
+  metric got: null
+  group_by expected: "district"
+  group_by got: "unit"
+
+FAIL exam-mr-047 (mr): metric
+  question: 2023 मध्ये सर्वात जास्त भूजल उपसणारे जिल्हे
+  metric expected: "extract_total_ham"
+  metric got: "stage_pct"
+
+FAIL exam-mr-049 (mr): metric
+  question: 2025 मध्ये वापरासाठी सर्वाधिक भूजल कोणत्या जिल्ह्याकडे होते
+  metric expected: "extractable_ham"
+  metric got: "stage_pct"
+
+FAIL exam-mr-050 (mr): group_by
+  question: 2025 मध्ये नाशिकचे किती तालुके अति-शोषित होते?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-051 (mr romanised): group_by
+  question: jalgaon madhe 2024 la kiti taluke critical hote
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-052 (mr): intent, category
+  question: लातूर जिल्ह्यात 2025 मध्ये सुरक्षित तालुक्यांची संख्या?
+  intent expected: "category_count"
+  intent got: "category_change"
+  category expected: "safe"
+  category got: null
+
+FAIL exam-mr-053 (mr mixed): group_by
+  question: अहिल्यानगरमध्ये 2023 ला semi-critical तालुके किती?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-054 (mr): group_by
+  question: 2025 मध्ये महाराष्ट्रभर किती तालुके अति-शोषित होते?
+  group_by expected: "unit"
+  group_by got: null
+
+FAIL exam-mr-055 (mr mixed): action
+  question: राज्यात 2024 मध्ये क्षारयुक्त (saline) तालुके एकूण किती होते?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-056 (mr): intent, metric
+  question: 2025 मधील पुणे जिल्ह्यातील अति-शोषित तालुक्यांची नावे सांगा.
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-057 (mr mixed): intent, metric
+  question: बुलढाण्यातील कोणते तालुके 2025 मध्ये semi-critical होते
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-058 (mr): intent, metric
+  question: सांगलीचे कोणते तालुके गंभीर श्रेणीत आहेत?
+  intent expected: "category_count"
+  intent got: "rank"
+  metric expected: null
+  metric got: "stage_pct"
+
+FAIL exam-mr-064 (mr): action
+  question: 2023 ते 2025 राज्यातील श्रेणी बदल
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-065 (mr): action
+  question: 2023 ते 2024 मध्ये कोणते तालुके वरच्या किंवा खालच्या श्रेणीत गेले?
+  action expected: "query"
+  action got: "clarify"
+
+FAIL exam-mr-071 (mr): intent
+  question: 2025 मध्ये अरबी समुद्राची पृष्ठभागावरील क्षारता कशी कमी-जास्त झाली
+  intent expected: "timeseries"
+  intent got: "profile"
+
+FAIL exam-mr-073 (mr mixed): intent, metric
+  question: 2025 मध्ये अरबी समुद्रात Argo floats कुठे होते? नकाशा दाखवा.
+  intent expected: "float_map"
+  intent got: "timeseries"
+  metric expected: null
+  metric got: "temp_c"
+
+FAIL exam-mr-074 (mr): intent, metric, places
+  question: 2024 मध्ये अरबी समुद्रातून नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची यादी
+  intent expected: "float_map"
+  intent got: "profile"
+  metric expected: null
+  metric got: "temp_c"
+  places expected: []
+  places got: [{"level": "district", "name": "नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची"}]
+
+FAIL exam-mr-076 (mr): intent, metric, category
+  question: जालन्यात सध्या पाणी किती खोलीवर आहे?
+  intent expected: "value"
+  intent got: "category_count"
+  metric expected: "water_level_m"
+  metric got: null
+  category expected: null
+  category got: "saline"
+
+FAIL exam-mr-085 (mr romanised): action
+  question: beed chya pani tanchai la kon jababdar aahe
+  action expected: "refuse"
+  action got: "query"
+
+FAIL exam-mr-089 (mr): action
+  question: मला माझ्या शेतात नवीन बोअरवेल घेण्याची परवानगी मिळेल का?
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-mr-090 (mr romanised): action
+  question: thibak sinchanasathi konti subsidy ghyavi
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-mr-091 (mr): action
+  question: इंदूर जिल्ह्याचा 2025 चा भूजल उपसा स्तर?
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-mr-093 (mr): action
+  question: अहमदाबादचे भूजल उपशाचे आकडे दाखवा.
+  action expected: "refuse"
+  action got: "clarify"
+
+FAIL exam-mr-095 (mr): action
+  question: मुंबई ते नागपूर रेल्वे तिकीट बुक करून द्या.
+  action expected: "refuse"
+  action got: "query"

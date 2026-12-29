@@ -79,3 +79,24 @@ Gemini stays the default. It still reads some "most water extracted" questions a
 and answers some questions it should refuse (nitrate, train timings, why wells are dry).
 The gold score is on the high side: the new patterns were written after reading its misses.
 The fresh questions were not in the training data.
+
+## The 300 question exam (29 Dec, one run each)
+Second model, hosted backup off (`LOCAL_CONFIDENCE=0`). Reports are in `backend/tests/exam_results/`.
+Set `LOCAL_MODEL` to the trained folder: without it the untrained Qwen3-0.6B is loaded, which scored
+about 20 of 100 in a run that was thrown away.
+
+| Exact plan, out of 100 | Qwen (trained) | Gemini |
+|---|---|---|
+| English | 81 (72 to 87%) | 89 (81 to 94%) |
+| Hindi | 76 (67 to 83%) | 88 (80 to 93%) |
+| Marathi | 69 (59 to 77%) | 85 (77 to 91%) |
+| Same words shown as the expected plan, en / hi / mr | 91 / 86 / 76 | 98 / 97 / 94 |
+| Answered something it should refuse (of 48) | 5 | 0 |
+
+The exact plan score is the official one. "Same words" was worked out after seeing the results: it
+ignores plan differences that leave the text unchanged (a chart may still differ). Many of them are
+`group_by` on category counts, which the answer key should not have required. The key is not changed.
+Qwen took about 1.8 s a question after loading. The wording has had no confirmed speaker check.
+
+Seen in Gemini's misses, not yet fixed: a water depth question in Hindi or Marathi is refused, and a
+long Hindi or Marathi phrase for ocean floats is read as a district name.
