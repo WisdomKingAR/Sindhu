@@ -717,11 +717,19 @@ def feasibility(slide):
         text(slide, x + 0.25, 3.5, 5.35, 3.05, items, size=17, gap=6)
 
     box(slide, 1.13, 6.8, 17.74, 0.78, fill=BROWN, line=None)
-    text(slide, 1.38, 6.8, 17.3, 0.78,
-         [[("Prototype  ", {"font": HEAD, "bold": True, "size": 22}),
-           ("[TO FILL: repository or recording link]",
-            {"font": MONO, "bold": True, "color": CREAM})]],
-         size=18, anchor=MSO_ANCHOR.MIDDLE)
+    repo = "https://github.com/WisdomKingAR/Sindhu"
+    video = "https://drive.google.com/file/d/1B6fJECWVpzEIjlEYcSECIW-b0zVrxAXY/view"
+    text(slide, 1.38, 6.8, 2.0, 0.78, "Prototype", size=20, font=HEAD, bold=True,
+         anchor=MSO_ANCHOR.MIDDLE)
+    # The link sits on the box, not the words: linked words take the theme's dark blue.
+    for x, w, label, url in ((3.45, 5.0, "code", repo),
+                             (8.75, 9.1, "video", video + "?usp=sharing")):
+        shown = url.removeprefix("https://").removesuffix("?usp=sharing")
+        link = text(slide, x, 6.8, w, 0.78,
+                    [[(label + " ", {"color": GREY}),
+                      (shown, {"font": MONO, "bold": True})]],
+                    size=13, anchor=MSO_ANCHOR.MIDDLE)
+        link.click_action.hyperlink.address = url
     icon(slide, "link", 18.0, 6.94, color=CREAM)
 
     text(slide, 1.13, 7.75, 5.0, 0.3, "REFERENCES", size=14, color=RED, font=MONO,
