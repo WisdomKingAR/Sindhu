@@ -623,21 +623,23 @@ def results(slide):
          color=RED)
     text(slide, 1.38, 4.7, 4.75, 0.7,
          "English test questions gave the correct plan. 100 per language, 29 Dec.", size=16)
-    rows = [("English", "89 / 100"), ("Hindi", "88 / 100 *"),
-            ("Marathi", "85 / 100 *")]
-    for i, (language, score) in enumerate(rows):
-        y = 5.65 + i * 0.5
-        chip(slide, 1.38, y, 1.9, language, size=13, h=0.42)
-        chip(slide, 3.36, y, 2.72, score, size=13, h=0.42, dashed=i > 0,
-             color=CREAM)
-    text(slide, 1.38, 7.35, 4.75, 3.2,
-         [[("Misses: ", {"bold": True, "color": RED}),
-           ("27 of the 38, mostly \u201chow many\u201d questions, still show the same "
-            "words and figures.", {})],
-          "No question it should refuse was answered.",
-          "* Not yet checked by a speaker.",
-          "This scores the plan only, not the figures in the answer."],
-         size=15, gap=10)
+    # Hosted model beside our own trained Qwen3-0.6B (same questions, one run each).
+    for x, label in ((3.02, "hosted"), (4.6, "ours, laptop")):
+        text(slide, x, 5.5, 1.48, 0.3, label, size=12, color=GREY, font=MONO)
+    rows = [("English", "89", "81"), ("Hindi *", "88", "76"), ("Marathi *", "85", "69")]
+    for i, (language, hosted, ours) in enumerate(rows):
+        y = 5.85 + i * 0.5
+        chip(slide, 1.38, y, 1.56, language, size=13, h=0.42)
+        chip(slide, 3.02, y, 1.48, hosted, size=14, h=0.42, color=CREAM)
+        chip(slide, 4.6, y, 1.48, ours, size=14, h=0.42, dashed=True, color=CREAM)
+    text(slide, 1.38, 7.45, 4.75, 3.1,
+         [[("Ours: ", {"bold": True, "color": RED}),
+           ("Qwen3-0.6B trained by us. A second training round took a 45 question "
+            "check from 23 to 36.", {})],
+          "Refusals: hosted answered none it should refuse; ours answered 5 of 48.",
+          "27 of the hosted model\u2019s 38 misses still show the same words and figures.",
+          "Plans are scored, not the figures. * Not yet checked by a speaker."],
+         size=14, gap=8)
 
     panels = [6.55, 10.69, 14.83]
     width = 4.04
@@ -691,7 +693,7 @@ def feasibility(slide):
           "Hindi voice input; Marathi untested.",
           "District water levels from sensors, to 27 Dec 2026.",
           "Explains terms in plain words.",
-          "Own small planner trained; hosted model still more accurate."]),
+          "Own planner runs on the laptop; hosted model still ahead."]),
         ("Limits and risks", RED,
          ["Assessments are yearly. No village water levels, no forecasts.",
           "Sensor readings are the latest published, not instant.",

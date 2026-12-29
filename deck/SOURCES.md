@@ -58,3 +58,5 @@ Qwen3-0.6B with a LoRA trained on Kaggle, second run 28 Dec. Scores and limits i
 
 ## Sindhu symbol (slide 1)
 `logos/sindhu.png` is our own mark, a picture of `frontend/public/favicon.svg`. Not from the Simple Icons set.
+
+Slide 6, "ours" (29 Dec): trained Qwen3-0.6B, hosted backup off, 81, 76, 69 of 100 and 5 of 48 missed refusals, report in `backend/tests/exam_results/2026-12-29_qwen.txt`. 23 and 36 of 45 are the first and second training rounds on `fresh_questions.jsonl` (docs/16). The line "No score is printed on a slide" above is from 28 Dec and no longer holds.
