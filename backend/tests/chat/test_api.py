@@ -14,7 +14,7 @@ from app.core.config import Settings
 from app.core.llm import LLMError
 from app.features.chat import route
 from app.main import app
-from ingest import ingest_ingres
+from ingest import ingest_assessments
 
 QUESTION = "Which talukas in Jalgaon district are over-exploited?"
 SESSION = "3f0c8a52-3b6e-4a7e-9a57-0d1f6c2b9e11"
@@ -51,7 +51,7 @@ class FakeModel:
 @pytest.fixture(scope="module")
 def path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     database = tmp_path_factory.mktemp("api") / "test.db"
-    ingest_ingres.load(database)
+    ingest_assessments.load(database)
     return database
 
 

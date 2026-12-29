@@ -17,7 +17,7 @@ from app.core.schema import ChatRequest
 from app.features.chat import route, service
 from app.features.chat.shapes import Reply
 from app.features.planner import messages
-from ingest import ingest_ingres
+from ingest import ingest_assessments
 
 RANK = {"intent": "rank"}
 COUNT = {"intent": "category_count"}
@@ -49,7 +49,7 @@ class Chat:
 @pytest.fixture(scope="module")
 def engine(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Engine]:
     path: Path = tmp_path_factory.mktemp("questions") / "test.db"
-    ingest_ingres.load(path)
+    ingest_assessments.load(path)
     made = db.make_engine(f"sqlite:///file:{path.as_posix()}?mode=ro&uri=true")
     yield made
     made.dispose()

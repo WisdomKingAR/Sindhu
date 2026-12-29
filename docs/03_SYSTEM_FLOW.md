@@ -8,7 +8,7 @@ flowchart LR
   API --> P[Planner LLM]
   API --> E[Executor]
   E --> DB[(SQLite, later Supabase)]
-  I1[ingest_ingres.py] --> DB
+  I1[ingest_assessments.py] --> DB
   I2[ingest_argo.py] --> DB
 ```
 

@@ -9,13 +9,13 @@ from app.core.scripts import from_devanagari, to_devanagari
 from app.features.places.matcher import PlaceIndex
 from app.features.places.native import with_english_names
 from app.features.places.queries import load_aliases
-from ingest import ingest_ingres
+from ingest import ingest_assessments
 
 
 @pytest.fixture(scope="module")
 def index(tmp_path_factory: pytest.TempPathFactory) -> PlaceIndex:
     database: Path = tmp_path_factory.mktemp("native") / "test.db"
-    ingest_ingres.load(database)
+    ingest_assessments.load(database)
     engine = db.make_engine(f"sqlite:///file:{database.as_posix()}?mode=ro&uri=true")
     with engine.connect() as connection:
         rows = load_aliases(connection)

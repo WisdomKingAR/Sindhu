@@ -17,7 +17,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import Connection, create_engine, text
 
-from ingest.ingest_ingres import BACKEND, DEFAULT_DB, create_tables, insert
+from ingest.ingest_assessments import BACKEND, DEFAULT_DB, create_tables, insert
 
 LEVEL_DIR = BACKEND.parent / "data" / "levels"
 PORTAL = "https://nwdp.nwic.gov.in/dataset"

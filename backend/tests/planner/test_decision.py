@@ -16,7 +16,7 @@ from app.features.places.matcher import PlaceIndex
 from app.features.planner import choices, messages, planner, words
 from app.features.planner.planner import PlanResult, make_plan
 from app.main import app
-from ingest import ingest_ingres
+from ingest import ingest_assessments
 
 
 def plan(
@@ -322,7 +322,7 @@ def test_chat_uses_the_decision_planner(
 ) -> None:
     """From the HTTP request to an answer, with only the model replaced."""
     path = tmp_path / "test.db"
-    ingest_ingres.load(path)
+    ingest_assessments.load(path)
     engine = db.make_engine(f"sqlite:///file:{path.as_posix()}?mode=ro&uri=true")
     settings = Settings(_env_file=None, gemini_api_key="x", gemini_model="m")
     fake = FakeDecide()

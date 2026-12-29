@@ -1,6 +1,6 @@
 """Load Maharashtra groundwater assessments into the database.
 
-Run from backend/:  python -m ingest.ingest_ingres [--db PATH]
+Run from backend/:  python -m ingest.ingest_assessments [--db PATH]
 
 Figures come from tables extracted from the published report PDFs. It is safe to
 run again: the Maharashtra rows are replaced inside one transaction, and nothing

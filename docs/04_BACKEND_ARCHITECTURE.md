@@ -16,7 +16,7 @@ backend/
       voice/           # speech to text
       translate/       # translation of answers
       speech/          # read aloud (text to speech)
-  ingest/  schema.sql  ingest_ingres.py  ingest_argo.py  aliases.csv
+  ingest/  schema.sql  ingest_assessments.py  ingest_argo.py  aliases.csv
   tests/   one folder per feature, plus gold_questions.jsonl and dev_questions.jsonl
   data/    sindhu.db   (git-ignored)
   .env.example  requirements.txt

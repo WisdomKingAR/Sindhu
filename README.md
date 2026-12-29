@@ -41,7 +41,7 @@ Backend, from `backend/`:
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 copy .env.example .env        # then fill in GEMINI_API_KEY and GEMINI_MODEL
-.venv\Scripts\python.exe -m ingest.ingest_ingres
+.venv\Scripts\python.exe -m ingest.ingest_assessments
 .venv\Scripts\python.exe -m ingest.ingest_argo
 .venv\Scripts\python.exe -m ingest.ingest_levels
 .venv\Scripts\python.exe -m uvicorn app.main:app --port 8000

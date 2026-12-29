@@ -9,7 +9,7 @@ from sqlalchemy import Connection, text
 from app.core.db import make_engine
 from app.core.schema import Place, QueryPlan
 from app.features.groundwater.executor import execute
-from ingest import ingest_ingres
+from ingest import ingest_assessments
 
 STATE = "Maharashtra"
 MH = Place(level="state", name=STATE, state=STATE)
@@ -18,7 +18,7 @@ MH = Place(level="state", name=STATE, state=STATE)
 @pytest.fixture(scope="module")
 def path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     db = tmp_path_factory.mktemp("executor") / "test.db"
-    ingest_ingres.load(db)
+    ingest_assessments.load(db)
     return db
 
 

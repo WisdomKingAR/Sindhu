@@ -38,7 +38,7 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 sqlite3 data/sindhu.db < ingest/schema.sql
-python ingest/ingest_ingres.py
+python ingest/ingest_assessments.py
 python ingest/ingest_argo.py
 uvicorn app.main:app --port 8000
 ```

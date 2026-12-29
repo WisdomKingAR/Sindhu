@@ -278,7 +278,7 @@ def main() -> None:
     try:
         index = load_index(settings.database_url)
     except SQLAlchemyError:
-        sys.exit("No database. Run from backend/: python -m ingest.ingest_ingres")
+        sys.exit("No database. Run from backend/: python -m ingest.ingest_assessments")
     model, version = settings.gemini_model, PROMPT_VERSION
     if settings.planner == "decision":
         model, version = settings.gemini_decision_model, CHOICES_VERSION

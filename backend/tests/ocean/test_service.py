@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 
 from app.core.schema import Chart, QueryPlan, Source
 from app.features.ocean import service
-from ingest.ingest_ingres import create_tables
+from ingest.ingest_assessments import create_tables
 
 
 @pytest.fixture

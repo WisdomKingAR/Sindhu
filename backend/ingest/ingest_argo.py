@@ -21,7 +21,7 @@ import pandas as pd
 from sqlalchemy import Connection, create_engine, text
 
 from ingest import argo_files
-from ingest.ingest_ingres import BACKEND, DEFAULT_DB, create_tables
+from ingest.ingest_assessments import BACKEND, DEFAULT_DB, create_tables
 
 OCEAN_DIR = BACKEND.parent / "data" / "ocean"
 FILES_DIR = BACKEND.parent / "data" / "argo_files"  # used when ERDDAP is down
