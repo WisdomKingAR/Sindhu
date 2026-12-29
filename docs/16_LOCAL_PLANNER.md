@@ -98,5 +98,6 @@ ignores plan differences that leave the text unchanged (a chart may still differ
 `group_by` on category counts, which the answer key should not have required. The key is not changed.
 Qwen took about 1.8 s a question after loading. The wording has had no confirmed speaker check.
 
-Seen in Gemini's misses, not yet fixed: a water depth question in Hindi or Marathi is refused, and a
-long Hindi or Marathi phrase for ocean floats is read as a district name.
+Two bugs seen in Gemini's misses were fixed afterwards: a water depth question in Hindi or Marathi
+was refused, and a long Hindi or Marathi phrase for ocean floats was read as a district name. The
+scores above are from before the fix, and the exam has now been used for a fix.

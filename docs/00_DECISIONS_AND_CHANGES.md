@@ -91,3 +91,4 @@ No team questions open. Organiser questions are in 01 section 7.
 - Symbol (28 Dec): three river strands forming an S with the dot of सिंधु, in frontend/public/favicon.svg. Used in the app header and the demo video. The deck shows it on the cover.
 - Exam set (28 Dec): 300 questions, 100 per language, in `backend/tests/exam_questions.jsonl`, because 15 per language is too few to judge accuracy. Wording checked by a second AI (Sarvam, 29 Dec), not confirmed by speakers. See docs/12.
 - Exam results (29 Dec): exact plan out of 100 in en, hi, mr: Gemini 89, 88, 85; trained Qwen alone 81, 76, 69. Gemini stays the default. Details in docs/16.
+- Fixed after the exam (29 Dec): Hindi and Marathi water depth questions, and words for ocean floats read as a district. The published scores are from before the fix.

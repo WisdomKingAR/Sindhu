@@ -13,7 +13,7 @@ from app.core.llm import LLMError
 from app.core.schema import QueryPlan
 from app.features.chat import route
 from app.features.places.matcher import PlaceIndex
-from app.features.planner import choices, messages, planner
+from app.features.planner import choices, messages, planner, words
 from app.features.planner.planner import PlanResult, make_plan
 from app.main import app
 from ingest import ingest_ingres
@@ -440,3 +440,19 @@ def test_naming_the_same_years_again_answers_again(index: PlaceIndex) -> None:
     ).plan
     then = plan(index, "since 2024", previous=first, follow_up="continues").plan
     assert (then.action, then.years) == ("query", [2024, 2025])
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["जालना में अभी पानी कितनी गहराई पर है?", "जालन्यात सध्या पाणी किती खोलीवर आहे?"],
+)
+def test_how_deep_the_water_is_in_hindi_and_marathi(question):
+    assert words.asks_water_level(question)
+
+
+@pytest.mark.parametrize(
+    "question",
+    ["अरब सागर में पानी कितना गहरा है?", "माझ्या विहिरीत पाणी किती खोल आहे?"],
+)
+def test_the_sea_and_one_well_are_not_sensor_readings(question):
+    assert not words.asks_water_level(question)

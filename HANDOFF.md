@@ -1,3 +1,15 @@
+# Handoff
+
+## Status on 29 Dec 2026
+The app is built and runs: see README.md. Decisions and results are in docs/00.
+Next: upload the deck before 2 January, Round 1 presentation on 2 January (6 minutes and 4 of
+questions). Still open: a speaker check of Hindi and Marathi, answer values checked against the
+reports, and states other than Maharashtra.
+
+Everything below is the first handoff, written on 27 December before any code, kept as history.
+
+---
+
 # Handoff to Claude Code (written 27 Dec 2026)
 
 ## Where things stand

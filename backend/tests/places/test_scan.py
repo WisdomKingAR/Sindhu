@@ -251,3 +251,14 @@ def test_a_misspelt_district_is_asked_about_not_dropped(
 )
 def test_everyday_words_are_not_read_as_places(index, question: str) -> None:
     assert find_places(index, question) == []
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "2024 में अरब सागर से रिपोर्ट करने वाले तैरते यंत्रों की सूची",
+        "2024 मध्ये अरबी समुद्रातून नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची यादी",
+    ],
+)
+def test_words_for_floats_are_not_places(index: PlaceIndex, question: str) -> None:
+    assert scan(index, question).places == []
