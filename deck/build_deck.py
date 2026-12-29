@@ -245,92 +245,94 @@ def team(slide):
 
 
 def technical(slide):
-    # Question in.
-    box(slide, 1.13, 2.75, 13.45, 0.72, fill=DARK2)
-    text(slide, 1.38, 2.75, 13.0, 0.72,
-         [[("ASK  ", {"font": MONO, "bold": True, "color": RED}),
-           ("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d", {"bold": True}),
-           ("    typed, or spoken in Hindi or Marathi", {"color": GREY, "size": 15})]],
-         size=18, anchor=MSO_ANCHOR.MIDDLE)
-    icon(slide, "mic", 13.75, 2.86, color=CREAM)
+    # The browser: where a question starts and where the answer is shown.
+    box(slide, 1.13, 2.7, 13.45, 0.8, fill=DARK2)
+    icon(slide, "chat", 1.25, 2.85, size=24, color=CREAM)
+    text(slide, 1.95, 2.7, 11.6, 0.8,
+         [[("Browser (React)  ", {"font": HEAD, "bold": True, "size": 19}),
+           ("Type a question, or speak it and check the text before sending (the server "
+            "runs IndicConformer). Shows the answer, chart and source.", {})]],
+         size=15, anchor=MSO_ANCHOR.MIDDLE)
+    icon(slide, "mic", 13.85, 2.85, color=CREAM)
 
-    zones = [
-        ("1", "Plan", "model",
-         ["gemini-decision-2 picks from fixed options: request, language, data, "
-          "kind of answer, figure, category.",
-          "It writes no SQL and no numbers."]),
-        ("2", "Validate", "no model",
-         ["Code finds places and dates: Nashik, Nasik, \u0928\u093e\u0936\u093f\u0915.",
-          "Pydantic checks the plan."]),
-        ("3", "Fixed query", "no model",
-         ["Parameterised SQL, written for this app, runs on SQLite.",
-          "Stage % is recomputed from sums."]),
-        ("4", "Fill and cite", "no model",
-         ["Code fills every number, place and category.",
-          "Adds chart or table, source, period and link."]),
-    ]
-    width, gap = 3.04, 0.43
-    for i, (number, name, tag, body) in enumerate(zones):
-        x = 1.13 + i * (width + gap)
-        llm = tag == "model"
-        box(slide, x, 3.9, width, 3.3, line=RED if llm else BROWN, width=2 if llm else 1.25)
-        text(slide, x + 0.2, 4.05, 0.5, 0.6, number, size=30, color=RED, font=HEAD, bold=True)
-        chip(slide, x + width - 1.45, 4.12, 1.25, tag, fill=RED if llm else DARK,
-             line=RED if llm else GREY, size=13, h=0.38)
-        icon(slide, ("choose", "shield", "search", "calculator")[i], x + 0.85, 4.07, size=28)
-        text(slide, x + 0.2, 4.72, width - 0.3, 0.5, name, size=22, font=HEAD, bold=True)
-        text(slide, x + 0.2, 5.35, width - 0.36, 1.75, body, size=15, gap=6)
-        if i:
-            arrow(slide, x - gap + 0.05, 5.55, x - 0.05, 5.55)
-    arrow(slide, 2.65, 3.47, 2.65, 3.9)
+    # The server holds the three stages.
+    box(slide, 1.13, 4.05, 13.45, 4.35, fill=None, line=GREY, dashed=True)
+    text(slide, 5.6, 4.13, 4.6, 0.3, "SERVER: FastAPI, on one laptop", size=14,
+         color=GREY, font=MONO, bold=True, align=PP_ALIGN.CENTER)
+    arrow(slide, 3.45, 3.5, 3.45, 4.55)
+    text(slide, 3.6, 3.62, 1.6, 0.3, "question", size=13, color=RED, font=MONO, bold=True)
+    arrow(slide, 12.27, 4.55, 12.27, 3.5)
+    text(slide, 9.0, 3.62, 3.12, 0.3, "answer, chart, source", size=13, color=RED,
+         font=MONO, bold=True, align=PP_ALIGN.RIGHT)
 
-    # Under the zones: example plan, the refusal branch, the answer.
-    box(slide, 1.13, 7.6, width, 1.5, fill=DARK2)
-    text(slide, 1.28, 7.7, width - 0.2, 1.35,
-         ["intent: category_count", "domain: groundwater", "category:", "  over_exploited",
-          "place: Jalgaon"], size=13, color=GREY, font=MONO)
-    arrow(slide, 2.65, 7.2, 2.65, 7.6, color=GREY, width=1.5)
+    def step(x, y, w, h, lines, mark, fill=DARK2, line=BROWN, dashed=False):
+        box(slide, x, y, w, h, fill=fill, line=line, dashed=dashed, radius=0.08)
+        icon(slide, mark, x + 0.06, y + (h - 0.4) / 2, size=18,
+             color=GREY if dashed else RED, w=0.45, h=0.4)
+        text(slide, x + 0.6, y, w - 0.7, h, lines, size=13, anchor=MSO_ANCHOR.MIDDLE)
 
-    x2 = 1.13 + width + gap
-    box(slide, x2, 7.6, width, 1.5, fill=None, line=GREY, dashed=True)
-    text(slide, x2 + 0.2, 7.65, width - 0.35, 1.4,
-         [[("Clarify or refuse", {"bold": True})],
-          "Unclear or not held. Greetings and \u201cwhat is semi-critical?\u201d get fixed replies."],
-         size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
-    icon(slide, "warning", x2 + width - 0.6, 7.65, size=18, color=GREY, w=0.5, h=0.4)
-    arrow(slide, x2 + width / 2, 7.2, x2 + width / 2, 7.6, color=GREY, width=1.5, dashed=True)
+    def zone(x, w, name, tag, llm=False):
+        box(slide, x, 4.55, w, 3.7, line=RED if llm else BROWN, width=2 if llm else 1.25)
+        text(slide, x + 0.18, 4.68, w - 1.4, 0.4, name, size=19, font=HEAD, bold=True)
+        chip(slide, x + w - 1.3, 4.66, 1.15, tag, fill=RED if llm else DARK,
+             line=RED if llm else GREY, size=12, h=0.36)
 
-    x4 = 1.13 + 3 * (width + gap)
-    box(slide, x4, 7.6, width, 1.5, fill=BROWN, line=None)
-    text(slide, x4 + 0.2, 7.65, width - 0.35, 1.4,
-         [[("Answer", {"bold": True, "size": 18})],
-          "In English, Hindi or Marathi, with \u201cshow the query\u201d."],
-         size=15, anchor=MSO_ANCHOR.MIDDLE, gap=4)
-    icon(slide, "chat", x4 + width - 0.6, 7.65, size=20, color=CREAM, w=0.5, h=0.4)
-    arrow(slide, x4 + width / 2, 7.2, x4 + width / 2, 7.6)
+    zone(1.3, 4.3, "1  Understand", "model", llm=True)
+    step(1.45, 5.15, 4.0, 0.66,
+         ["Code first: places, dates, greetings. Water depth needs no model"], "search")
+    step(1.45, 5.89, 4.0, 0.8,
+         [[("Model picks from fixed options", {"bold": True})],
+          "Gemini (hosted); our Qwen3-0.6B: off"], "choose", fill=BROWN, line=RED)
+    step(1.45, 6.77, 4.0, 0.56, ["Pydantic checks the query plan"], "shield")
+    step(1.45, 7.41, 4.0, 0.7, ["Unclear or not held: ask again or refuse"],
+         "warning", fill=DARK, line=GREY, dashed=True)
+
+    zone(6.25, 3.25, "2  Fetch", "no model")
+    for i, (label, mark) in enumerate((("Groundwater assessments", "document"),
+                                       ("Sensor water levels", "calculator"),
+                                       ("Arabian Sea Argo", "globe"))):
+        step(6.37, 5.15 + i * 0.74, 3.01, 0.66, [label], mark)
+    text(slide, 6.45, 7.45, 2.9, 0.65,
+         "Fixed, parameterised SQL. Stage % recomputed from sums.", size=13, color=GREY)
+
+    zone(10.15, 4.25, "3  Answer", "by code")
+    step(10.3, 5.15, 3.95, 0.8,
+         ["Ready sentence in English, Hindi or Marathi; code fills the figures"],
+         "calculator")
+    step(10.3, 6.03, 3.95, 0.66, ["Chart or table"], "choose")
+    step(10.3, 6.77, 3.95, 0.66, ["Source, period, link and the query"], "document")
+    step(10.3, 7.51, 3.95, 0.6, ["Other languages: IndicTrans2, beta"], "globe",
+         fill=DARK, line=GREY, dashed=True)
+
+    arrow(slide, 5.62, 6.29, 6.23, 6.29)
+    text(slide, 5.62, 5.95, 0.6, 0.3, "plan", size=12, color=RED, font=MONO, bold=True,
+         align=PP_ALIGN.CENTER)
+    arrow(slide, 9.52, 6.29, 10.13, 6.29)
+    text(slide, 9.52, 5.95, 0.6, 0.3, "rows", size=12, color=RED, font=MONO, bold=True,
+         align=PP_ALIGN.CENTER)
 
     # Data loaded before any request.
-    text(slide, 1.13, 9.38, 9.0, 0.3, "LOADED BEFOREHAND, NO MODEL", size=14, color=RED,
+    text(slide, 1.13, 8.57, 5.0, 0.3, "LOADED BEFOREHAND, NO MODEL", size=14, color=RED,
          font=MONO, bold=True)
-    x3 = 1.13 + 2 * (width + gap)
-    box(slide, 1.13, 9.75, 6.0, 0.95, fill=DARK2)
-    icon(slide, "document", 6.35, 9.97, size=30)
-    text(slide, 1.3, 9.75, 5.0, 0.95,
-         ["GSDA and CGWB reports, 2023 to 2025",
-          "Water level sensors, 2026"],
-         size=15, anchor=MSO_ANCHOR.MIDDLE)
-    box(slide, x3, 9.75, width, 0.95, line=RED)
-    text(slide, x3, 9.75, width, 0.95, "SQLite", size=20, font=HEAD, bold=True,
-         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    database_shape(slide, x3 + 0.4, 9.98)
-    box(slide, x4, 9.75, width, 0.95, fill=DARK2)
-    text(slide, x4 + 0.15, 9.75, width - 0.25, 0.95,
-         ["Argo, Arabian Sea", "offshore, 2023 to 2026"], size=15,
-         anchor=MSO_ANCHOR.MIDDLE)
-    icon(slide, "globe", x4 + width - 0.65, 9.97, size=28, w=0.55)
-    arrow(slide, 7.13, 10.22, x3, 10.22)
-    arrow(slide, x4, 10.22, x3 + width, 10.22)
-    arrow(slide, x3 + width / 2, 9.75, x3 + width / 2, 7.2)
+    box(slide, 1.13, 8.95, 3.55, 1.65, fill=DARK2)
+    text(slide, 1.3, 8.95, 3.3, 1.65,
+         ["GSDA and CGWB report PDFs", "Water level sensors, 2026",
+          "Argo floats, 2023 to 2026"], size=14, anchor=MSO_ANCHOR.MIDDLE, gap=7)
+    box(slide, 5.15, 8.95, 2.2, 1.65, fill=DARK2)
+    text(slide, 5.25, 8.95, 2.0, 1.65, ["Loading scripts", "check the data first"],
+         size=14, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, gap=5)
+    box(slide, 7.8, 8.95, 1.7, 1.65, line=RED, width=2)
+    database_shape(slide, 8.4, 9.15, w=0.5, h=0.62)
+    text(slide, 7.8, 9.9, 1.7, 0.45, "SQLite", size=19, font=HEAD, bold=True,
+         align=PP_ALIGN.CENTER)
+    arrow(slide, 4.68, 9.77, 5.15, 9.77)
+    arrow(slide, 7.35, 9.77, 7.8, 9.77)
+    arrow(slide, 8.65, 8.95, 8.65, 8.25)
+    box(slide, 10.15, 8.95, 4.43, 1.65, line=RED, fill=DARK)
+    icon(slide, "shield", 10.25, 9.52, size=30, w=0.65)
+    text(slide, 11.05, 8.95, 3.4, 1.65,
+         [[("The model reads the question. It never writes SQL or a number.",
+            {"bold": True})]], size=15, anchor=MSO_ANCHOR.MIDDLE)
 
     # Side panel: stack as text chips.
     box(slide, 14.95, 2.75, 3.95, 7.95)
@@ -774,7 +776,7 @@ def main():
     team(team_slide)
 
     problem(content_slide(prs, team_slide, "Problem and solution", "cat problem.md"))
-    technical(content_slide(prs, team_slide, "Technical approach", "./trace --question"))
+    technical(content_slide(prs, team_slide, "Technical approach", "cat architecture.md"))
     difference(content_slide(prs, team_slide, "What is different", "diff papers/ sindhu/"))
     results(content_slide(prs, team_slide, "Results", "cat results.log"))
     feasibility(content_slide(prs, team_slide, "Feasibility, limits, prototype",
