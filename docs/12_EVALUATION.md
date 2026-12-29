@@ -59,8 +59,9 @@ scores compare like with like. 25 Hindi and 24 Marathi questions are in Roman or
 language has 16 that should be refused and 4 that should be asked back.
 
 - The expected plan is written by code in `backend/training/golden_cases.py`. The wording was written by
-  an AI assistant (not Gemini, the model under test) and is a draft until speakers mark
-  `backend/tests/exam_review.csv`. Put their corrections in `golden_cases.py`, then run
+  an AI assistant (not Gemini, the model under test). A second AI (Sarvam chat) marked
+  `backend/tests/exam_review.csv` on 29 Dec: 199 of 200 lines passed and one Marathi line was fixed.
+  That is not a speaker check. Put any later corrections in `golden_cases.py`, then run
   `python -m training.make_golden`.
 - It is checked against the training lines, the prompt examples and the other test files for near copies.
 - Never train on it or tune the planner to its mistakes.

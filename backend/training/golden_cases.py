@@ -2,7 +2,7 @@
 
 Each case is (plan, english, hindi, marathi). `plan` comes from a small helper below, so
 the answer key is decided here by code. The wording was written by an AI assistant, not
-by the model under test, and is DRAFT until speakers have read it (see the review sheet).
+by the model under test, and has had a second AI pass (Sarvam, see the review sheet) but no confirmed speaker check.
 Edit a wording here, then run: python -m training.make_golden
 """
 
@@ -99,7 +99,7 @@ CASES = [
     (value("stage_pct", dist("Wardha"), 2024),
      "how stressed was wardha's groundwater in 2024",
      "wardha me 2024 me groundwater ki halat kaisi thi, kitna percent nikala",
-     "wardha madhe 2024 la bhujal kiti takke upasla"),
+     "wardha madhe 2024 la bhujal kiti takke upasle"),
     (value("stage_pct", dist("Kolhapur")),
      "Is the groundwater in Kolhapur district safe?",
      "क्या कोल्हापुर जिले का भूजल सुरक्षित है?",
