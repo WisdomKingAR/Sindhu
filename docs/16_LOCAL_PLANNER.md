@@ -83,7 +83,7 @@ The fresh questions were not in the training data.
 ## The 300 question exam (29 Dec, one run each)
 Second model, hosted backup off (`LOCAL_CONFIDENCE=0`). Reports are in `backend/tests/exam_results/`.
 Set `LOCAL_MODEL` to the trained folder: without it the untrained Qwen3-0.6B is loaded, which scored
-about 20 of 100 in a run that was thrown away.
+21, 20 and 20 of 100 on the same exam (`2026-12-29_qwen_untrained.txt`), which serves as the before training score.
 
 | Exact plan, out of 100 | Qwen (trained) | Gemini |
 |---|---|---|

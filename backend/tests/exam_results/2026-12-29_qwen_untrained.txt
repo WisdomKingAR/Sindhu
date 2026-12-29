@@ -1,0 +1,1216 @@
+Planner local, model F:\AARYAN\HACKATHONS\02_competition-bundles\WEBATHON 3.0\backend\models\Qwen3-0.6B, file exam_questions.jsonl
+Prompt choices-3. Correct plans, after place matching:
+  en: 21/100
+  hi: 16/75
+  hi mixed: 1/12
+  hi romanised: 3/13
+  mr: 17/76
+  mr mixed: 0/11
+  mr romanised: 3/13
+
+By language, all scripts, with the likely range (95%):
+  en: 21/100 (14 to 30%)
+  hi: 20/100 (13 to 29%)
+  mr: 20/100 (13 to 29%)
+
+Wrong refusals (answerable, but refused): 227 [exam-en-001, exam-en-002, exam-en-003, exam-en-004, exam-en-005, exam-en-006, exam-en-007, exam-en-008, exam-en-009, exam-en-010, exam-en-011, exam-en-012, exam-en-013, exam-en-014, exam-en-015, exam-en-016, exam-en-017, exam-en-018, exam-en-019, exam-en-020, exam-en-021, exam-en-022, exam-en-023, exam-en-024, exam-en-025, exam-en-026, exam-en-027, exam-en-028, exam-en-029, exam-en-030, exam-en-031, exam-en-032, exam-en-033, exam-en-034, exam-en-035, exam-en-036, exam-en-037, exam-en-038, exam-en-039, exam-en-040, exam-en-041, exam-en-042, exam-en-043, exam-en-044, exam-en-045, exam-en-046, exam-en-047, exam-en-048, exam-en-049, exam-en-050, exam-en-051, exam-en-052, exam-en-053, exam-en-054, exam-en-055, exam-en-056, exam-en-057, exam-en-058, exam-en-059, exam-en-060, exam-en-061, exam-en-062, exam-en-063, exam-en-064, exam-en-065, exam-en-066, exam-en-067, exam-en-068, exam-en-069, exam-en-070, exam-en-071, exam-en-072, exam-en-073, exam-en-074, exam-en-075, exam-hi-001, exam-hi-002, exam-hi-003, exam-hi-004, exam-hi-005, exam-hi-006, exam-hi-007, exam-hi-008, exam-hi-009, exam-hi-010, exam-hi-011, exam-hi-012, exam-hi-013, exam-hi-014, exam-hi-015, exam-hi-016, exam-hi-017, exam-hi-018, exam-hi-019, exam-hi-020, exam-hi-021, exam-hi-022, exam-hi-023, exam-hi-024, exam-hi-025, exam-hi-026, exam-hi-027, exam-hi-028, exam-hi-029, exam-hi-030, exam-hi-031, exam-hi-032, exam-hi-033, exam-hi-034, exam-hi-035, exam-hi-036, exam-hi-037, exam-hi-038, exam-hi-039, exam-hi-040, exam-hi-041, exam-hi-042, exam-hi-043, exam-hi-044, exam-hi-045, exam-hi-046, exam-hi-047, exam-hi-048, exam-hi-049, exam-hi-050, exam-hi-051, exam-hi-052, exam-hi-053, exam-hi-054, exam-hi-055, exam-hi-056, exam-hi-057, exam-hi-058, exam-hi-059, exam-hi-060, exam-hi-061, exam-hi-062, exam-hi-063, exam-hi-064, exam-hi-065, exam-hi-066, exam-hi-067, exam-hi-068, exam-hi-069, exam-hi-070, exam-hi-071, exam-hi-072, exam-hi-073, exam-hi-074, exam-hi-075, exam-hi-076, exam-mr-001, exam-mr-002, exam-mr-003, exam-mr-004, exam-mr-005, exam-mr-006, exam-mr-007, exam-mr-008, exam-mr-009, exam-mr-010, exam-mr-011, exam-mr-012, exam-mr-013, exam-mr-014, exam-mr-015, exam-mr-016, exam-mr-017, exam-mr-018, exam-mr-019, exam-mr-020, exam-mr-021, exam-mr-022, exam-mr-023, exam-mr-024, exam-mr-025, exam-mr-026, exam-mr-027, exam-mr-028, exam-mr-029, exam-mr-030, exam-mr-031, exam-mr-032, exam-mr-033, exam-mr-034, exam-mr-035, exam-mr-036, exam-mr-037, exam-mr-038, exam-mr-039, exam-mr-040, exam-mr-041, exam-mr-042, exam-mr-043, exam-mr-044, exam-mr-045, exam-mr-046, exam-mr-047, exam-mr-048, exam-mr-049, exam-mr-050, exam-mr-051, exam-mr-052, exam-mr-053, exam-mr-054, exam-mr-055, exam-mr-056, exam-mr-057, exam-mr-058, exam-mr-059, exam-mr-060, exam-mr-061, exam-mr-062, exam-mr-063, exam-mr-064, exam-mr-065, exam-mr-066, exam-mr-067, exam-mr-068, exam-mr-069, exam-mr-070, exam-mr-071, exam-mr-072, exam-mr-073, exam-mr-074, exam-mr-075, exam-mr-076]
+Wrong questions back (answerable, but asked to clarify): 0
+Missed refusals (should be refused, but answered): 0
+Missed clarifications (should ask, but answered): 0
+Refused and asked mixed up: 12 [exam-en-097, exam-en-098, exam-en-099, exam-en-100, exam-hi-097, exam-hi-098, exam-hi-099, exam-hi-100, exam-mr-097, exam-mr-098, exam-mr-099, exam-mr-100]
+No reply from the model: 0
+
+FAIL exam-en-001 (en): action
+  question: Stage of groundwater extraction for Solapur district, 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-002 (en): action
+  question: how stressed was wardha's groundwater in 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-003 (en): action
+  question: Is the groundwater in Kolhapur district safe?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-004 (en): action
+  question: I am preparing a note for our gram sabha. What percentage of usable groundwater was Latur district pumping in 2023?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-005 (en): action
+  question: nanded dist extraction percentage 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-006 (en): action
+  question: How safe is Sindhudurg when it comes to groundwater?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-007 (en): action
+  question: What was Buldhana's stage of extraction in the 2024 assessment?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-008 (en): action
+  question: Tell me how much of its groundwater Dharashiv used up in 2025, in percent.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-009 (en): action
+  question: Groundwater stage for Baramati taluka in 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-010 (en): action
+  question: sakri taluka 2024 how much percent water pumped
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-011 (en): action
+  question: Has Chalisgaon crossed the over-exploited line?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-012 (en): action
+  question: Could you tell me the extraction stage of Ausa tehsil for 2025, please?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-013 (en): action
+  question: karad 2023 groundwater status
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-014 (en): action
+  question: How safe is the groundwater in Shirpur?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-015 (en): action
+  question: How much water went back into the ground in Pune district in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-016 (en): action
+  question: beed groundwater recharge 2023
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-017 (en): action
+  question: annual recharge for Paithan taluka, 2024?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-018 (en): action
+  question: What is the groundwater recharge of Gadchiroli?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-019 (en): action
+  question: Total groundwater pumped out in Nashik district during 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-020 (en): action
+  question: how much water did sangli take out of the ground in 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-021 (en): action
+  question: groundwater use of Niphad taluka 2025 in volume
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-022 (en): action
+  question: How much groundwater did the whole of Maharashtra extract in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-023 (en): action
+  question: How much groundwater could be taken out in Akola district in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-024 (en): action
+  question: ratnagiri available groundwater 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-025 (en): action
+  question: What quantity of groundwater was available for use in Hingana taluka, 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-026 (en): action
+  question: Extractable groundwater for Maharashtra as a whole in 2024?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-027 (en): action
+  question: Compare extraction stage of Jalna and Parbhani for 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-028 (en): action
+  question: Which is more stressed, Amravati or Yavatmal?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-029 (en): action
+  question: thane vs palghar groundwater percent 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-030 (en): action
+  question: For 2023, put Washim next to Hingoli on stage of extraction.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-031 (en): action
+  question: Who pumped out more water in 2025, Solapur or Sangli?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-032 (en): action
+  question: amount of groundwater extracted, Bhandara against Gondia, 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-033 (en): action
+  question: Daund or Haveli taluka: which has the higher extraction stage in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-034 (en): action
+  question: compare Barshi with Madha for groundwater safety
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-035 (en): action
+  question: How has Ahilyanagar's extraction stage moved from 2023 to 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-036 (en): action
+  question: did chandrapur get better or worse between 2024 and 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-037 (en): action
+  question: year by year extraction percentage of Amalner taluka, 2023 to 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-038 (en): action
+  question: Has Maharashtra's groundwater use percentage gone up or down from 2023 to 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-039 (en): action
+  question: trend of recharge in Kolhapur 2023 to 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-040 (en): action
+  question: How did water going into the ground change in Nandurbar from 2024 to 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-041 (en): action
+  question: Is Jalgaon pumping more each year? Show 2023 to 2025 amounts.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-042 (en): action
+  question: Which talukas in Pune district had the highest stage of extraction in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-043 (en): action
+  question: top talukas of solapur by water pumped out 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-044 (en): action
+  question: rank Satara's talukas by recharge for 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-045 (en): action
+  question: Which part of Amravati district is using up groundwater the most, taluka wise?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-046 (en): action
+  question: Which districts topped the extraction stage list in 2024?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-047 (en): action
+  question: districts that drew the most groundwater in 2023
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-048 (en): action
+  question: Where in Maharashtra was recharge highest in 2025, district wise?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-049 (en): action
+  question: which district had the most groundwater available to use in 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-050 (en): action
+  question: How many talukas of Nashik were over-exploited in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-051 (en): action
+  question: jalgaon 2024 how many critical talukas
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-052 (en): action
+  question: Number of safe talukas in Latur district for 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-053 (en): action
+  question: count of semi-critical talukas in Ahilyanagar, 2023
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-054 (en): action
+  question: How many talukas across Maharashtra were over-exploited in 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-055 (en): action
+  question: total saline talukas in the state in 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-056 (en): action
+  question: Name the over-exploited talukas of Pune district in 2025.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-057 (en): action
+  question: which talukas in buldhana were semi critical 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-058 (en): action
+  question: Which talukas of Sangli are critical?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-059 (en): action
+  question: Where does Jalna's groundwater go: farms, homes or factories? 2025.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-060 (en): action
+  question: nagpur 2024 irrigation domestic industry water split
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-061 (en): action
+  question: How much of Malshiras taluka's pumping in 2025 was for irrigation and how much for households?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-062 (en): action
+  question: Share of farming versus other uses in Maharashtra's groundwater, 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-063 (en): action
+  question: Which talukas moved to a different category between 2024 and 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-064 (en): action
+  question: category changes in the state from 2023 to 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-065 (en): action
+  question: any talukas that got worse or better from 2023 to 2024?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-066 (en): action
+  question: How does sea temperature change as you go deeper in the Arabian Sea, 2025?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-067 (en): action
+  question: arabian sea salt level going deeper, 2023
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-068 (en): action
+  question: Show me how cold the Arabian Sea gets further down.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-069 (en): action
+  question: salt content of the Arabian Sea at different depths during 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-070 (en): action
+  question: Month by month, how warm was the Arabian Sea surface in 2024?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-071 (en): action
+  question: how did arabian sea surface salinity go up and down in 2025
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-072 (en): action
+  question: arabian sea temperature over the months of 2023
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-073 (en): action
+  question: Where were the Argo floats in the Arabian Sea in 2025? Show a map.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-074 (en): action
+  question: list the floating instruments that reported from the Arabian Sea in 2024
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-075 (en): action
+  question: How many Argo floats are there in the Arabian Sea?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-en-097 (en): action
+  question: How much groundwater does Ashti taluka have?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-en-098 (en): action
+  question: Extraction stage of Kalamb taluka, 2025?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-en-099 (en): action
+  question: Give me the groundwater extraction percentage.
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-en-100 (en): action
+  question: how much recharge happened in 2025 there
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-hi-001 (hi): action
+  question: सोलापुर जिले में 2025 में भूजल दोहन का स्तर कितना था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-002 (hi romanised): action
+  question: wardha me 2024 me groundwater ki halat kaisi thi, kitna percent nikala
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-003 (hi): action
+  question: क्या कोल्हापुर जिले का भूजल सुरक्षित है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-004 (hi): action
+  question: मैं ग्राम सभा के लिए एक टिप्पणी बना रहा हूँ। 2023 में लातूर जिला उपयोग लायक भूजल का कितना प्रतिशत निकाल रहा था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-005 (hi mixed): action
+  question: नांदेड़ 2025 extraction percentage बताओ
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-006 (hi): action
+  question: भूजल के मामले में सिंधुदुर्ग कितना सुरक्षित है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-007 (hi): action
+  question: 2024 के आकलन में बुलढाणा का दोहन स्तर क्या था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-008 (hi): action
+  question: धाराशिव ने 2025 में अपना कितने प्रतिशत भूजल इस्तेमाल किया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-009 (hi): action
+  question: बारामती तालुका में 2025 का भूजल दोहन प्रतिशत?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-010 (hi romanised): action
+  question: sakri taluka ka 2024 me kitna percent pani nikala gaya
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-011 (hi): action
+  question: क्या चालीसगाँव अति-दोहित है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-012 (hi): action
+  question: कृपया औसा तहसील का 2025 का दोहन स्तर बताइए।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-013 (hi mixed): action
+  question: कराड 2023 का groundwater status क्या था
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-014 (hi): action
+  question: शिरपुर का भूजल कितना सुरक्षित है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-015 (hi): action
+  question: 2025 में पुणे जिले में ज़मीन में कितना पानी वापस गया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-016 (hi): action
+  question: बीड का 2023 का भूजल पुनर्भरण
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-017 (hi mixed): action
+  question: पैठण तालुका में 2024 में सालाना recharge कितना हुआ?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-018 (hi romanised): action
+  question: gadchiroli me kitna pani recharge hota hai
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-019 (hi): action
+  question: 2025 में नाशिक जिले में कुल कितना भूजल निकाला गया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-020 (hi): action
+  question: सांगली ने 2024 में ज़मीन से कितना पानी निकाला
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-021 (hi): action
+  question: निफाड तालुका ने 2025 में कितनी मात्रा में भूजल इस्तेमाल किया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-022 (hi): action
+  question: पूरे महाराष्ट्र ने 2025 में कितना भूजल निकाला?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-023 (hi): action
+  question: 2025 में अकोला जिले में कितना भूजल निकालने लायक उपलब्ध था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-024 (hi romanised): action
+  question: ratnagiri 2024 me available groundwater kitna tha
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-025 (hi): action
+  question: हिंगणा तालुका में 2025 में इस्तेमाल के लिए कितना भूजल उपलब्ध था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-026 (hi): action
+  question: महाराष्ट्र में कुल निकालने योग्य भूजल 2024 में कितना था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-027 (hi): action
+  question: 2025 में जालना और परभणी के दोहन स्तर की तुलना करो
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-028 (hi): action
+  question: अमरावती और यवतमाल में से किसका भूजल ज़्यादा दबाव में है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-029 (hi romanised): action
+  question: thane aur palghar ka 2024 ka groundwater percent compare karo
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-030 (hi): action
+  question: 2023 के लिए वाशिम और हिंगोली का दोहन प्रतिशत साथ-साथ दिखाइए।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-031 (hi): action
+  question: 2025 में ज़्यादा पानी किसने निकाला, सोलापुर या सांगली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-032 (hi): action
+  question: भंडारा और गोंदिया में 2024 में निकाले गए भूजल की मात्रा की तुलना
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-033 (hi): action
+  question: दौंड और हवेली तालुका में 2025 में किसका दोहन स्तर ऊँचा है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-034 (hi): action
+  question: बार्शी और माढा की भूजल सुरक्षा की तुलना करें
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-035 (hi): action
+  question: 2023 से 2025 तक अहिल्यानगर का दोहन स्तर कैसे बदला?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-036 (hi): action
+  question: 2024 और 2025 के बीच चंद्रपुर की हालत सुधरी या बिगड़ी?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-037 (hi): action
+  question: अमळनेर तालुका का 2023 से 2025 तक साल-दर-साल दोहन प्रतिशत
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-038 (hi): action
+  question: 2023 से 2025 तक महाराष्ट्र का भूजल उपयोग प्रतिशत बढ़ा या घटा?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-039 (hi mixed): action
+  question: कोल्हापुर में 2023 से 2025 तक recharge का trend
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-040 (hi): action
+  question: नंदुरबार में 2024 से 2025 के बीच ज़मीन में जाने वाला पानी कैसे बदला?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-041 (hi): action
+  question: क्या जलगाँव हर साल ज़्यादा पानी निकाल रहा है? 2023 से 2025 की मात्रा दिखाओ।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-042 (hi): action
+  question: 2025 में पुणे जिले के किन तालुकों का दोहन स्तर सबसे ऊँचा था?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-043 (hi romanised): action
+  question: solapur ke kis taluka ne 2024 me sabse zyada pani nikala
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-044 (hi mixed): action
+  question: 2025 के recharge के हिसाब से सातारा के तालुकों को क्रम में दिखाओ
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-045 (hi): action
+  question: अमरावती जिले में तालुका के हिसाब से भूजल का सबसे ज़्यादा दोहन कहाँ है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-046 (hi): action
+  question: 2024 में दोहन स्तर में कौन से जिले सबसे आगे थे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-047 (hi): action
+  question: 2023 में सबसे ज़्यादा भूजल निकालने वाले जिले
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-048 (hi): action
+  question: महाराष्ट्र में 2025 में किस जिले में पुनर्भरण सबसे ज़्यादा हुआ?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-049 (hi): action
+  question: 2025 में इस्तेमाल के लिए सबसे ज़्यादा भूजल किस जिले के पास था
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-050 (hi): action
+  question: 2025 में नाशिक के कितने तालुके अति-दोहित थे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-051 (hi romanised): action
+  question: jalgaon me 2024 me kitne taluke critical the
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-052 (hi): action
+  question: लातूर जिले में 2025 में सुरक्षित तालुकों की संख्या?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-053 (hi mixed): action
+  question: अहिल्यानगर में 2023 में semi-critical तालुके कितने?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-054 (hi): action
+  question: 2025 में पूरे महाराष्ट्र में कितने तालुके अति-दोहित थे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-055 (hi mixed): action
+  question: राज्य में 2024 में खारे (saline) तालुके कुल कितने थे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-056 (hi): action
+  question: 2025 में पुणे जिले के अति-दोहित तालुकों के नाम बताइए।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-057 (hi mixed): action
+  question: बुलढाणा के कौन से तालुके 2025 में semi-critical थे
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-058 (hi): action
+  question: सांगली के कौन से तालुके गंभीर श्रेणी में हैं?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-059 (hi): action
+  question: 2025 में जालना का भूजल खेती, घर और उद्योग में कितना-कितना गया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-060 (hi romanised): action
+  question: nagpur 2024 ka kheti ghar industry me paani ka batwara
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-061 (hi): action
+  question: माळशिरस तालुका में 2025 में सिंचाई और घरेलू उपयोग में कितना-कितना पानी गया?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-062 (hi): action
+  question: महाराष्ट्र के भूजल में 2025 में खेती बनाम अन्य उपयोग का हिस्सा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-063 (hi): action
+  question: 2024 और 2025 के बीच किन तालुकों की श्रेणी बदली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-064 (hi): action
+  question: 2023 से 2025 तक राज्य में श्रेणी के बदलाव
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-065 (hi): action
+  question: 2023 से 2024 में कौन से तालुके बेहतर या बदतर श्रेणी में गए?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-066 (hi): action
+  question: 2025 के लिए अरब सागर का तापमान गहराई के हिसाब से दिखाइए।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-067 (hi romanised): action
+  question: arab sagar 2023 me gehrai ke sath khara pan
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-068 (hi): action
+  question: अरब सागर नीचे जाते-जाते कितना ठंडा होता है, दिखाइए।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-069 (hi): action
+  question: 2024 में अलग-अलग गहराई पर अरब सागर की लवणता
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-070 (hi): action
+  question: 2024 में अरब सागर की सतह महीने-दर-महीने कितनी गर्म रही?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-071 (hi): action
+  question: 2025 में अरब सागर की सतही लवणता कैसे घटी-बढ़ी
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-072 (hi romanised): action
+  question: arab sagar ka 2023 ke mahino me temperature
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-073 (hi mixed): action
+  question: 2025 में अरब सागर में Argo floats कहाँ थे? नक्शा दिखाओ।
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-074 (hi): action
+  question: 2024 में अरब सागर से रिपोर्ट करने वाले तैरते यंत्रों की सूची
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-075 (hi mixed): action
+  question: अरब सागर में कितने Argo floats हैं?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-076 (hi): action
+  question: जालना में अभी पानी कितनी गहराई पर है?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-hi-097 (hi): action
+  question: आष्टी तालुका में कितना भूजल है?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-hi-098 (hi): action
+  question: कळंब तालुका का 2025 का दोहन स्तर?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-hi-099 (hi): action
+  question: भूजल दोहन का स्तर कितना है?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-hi-100 (hi mixed): action
+  question: वहाँ 2025 में कितना recharge हुआ
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-mr-001 (mr): action
+  question: सोलापूर जिल्ह्यात 2025 साली भूजल उपशाची टक्केवारी किती होती?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-002 (mr romanised): action
+  question: wardha madhe 2024 la bhujal kiti takke upasle
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-003 (mr): action
+  question: कोल्हापूर जिल्ह्यातील भूजल सुरक्षित आहे का?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-004 (mr): action
+  question: मी ग्रामसभेसाठी टिपण तयार करतोय. 2023 मध्ये लातूर जिल्हा वापरण्याजोग्या भूजलापैकी किती टक्के उपसत होता?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-005 (mr mixed): action
+  question: नांदेड 2025 चा extraction stage सांगा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-006 (mr): action
+  question: भूजलाच्या बाबतीत सिंधुदुर्ग किती सुरक्षित आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-007 (mr): action
+  question: 2024 च्या मूल्यांकनात बुलढाण्याचा उपसा स्तर काय होता?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-008 (mr): action
+  question: धाराशिवने 2025 मध्ये आपले किती टक्के भूजल वापरले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-009 (mr): action
+  question: बारामती तालुक्याचा 2025 चा भूजल उपसा किती टक्के?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-010 (mr romanised): action
+  question: sakri talukyat 2024 madhe kiti takke pani upasle
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-011 (mr): action
+  question: चाळीसगाव अति-शोषित आहे का?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-012 (mr): action
+  question: कृपया औसा तालुक्याचा 2025 चा उपसा स्तर सांगा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-013 (mr mixed): action
+  question: कराडचा 2023 चा groundwater status काय होता
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-014 (mr): action
+  question: शिरपूरमधील भूजल किती सुरक्षित आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-015 (mr): action
+  question: 2025 मध्ये पुणे जिल्ह्यात जमिनीत किती पाणी मुरले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-016 (mr): action
+  question: बीड जिल्ह्याचे 2023 मधील भूजल पुनर्भरण
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-017 (mr mixed): action
+  question: पैठण तालुक्यात 2024 मध्ये वार्षिक recharge किती झाले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-018 (mr romanised): action
+  question: gadchiroli madhe kiti pani recharge hote
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-019 (mr): action
+  question: 2025 मध्ये नाशिक जिल्ह्यात एकूण किती भूजल उपसले गेले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-020 (mr): action
+  question: सांगलीने 2024 मध्ये जमिनीतून किती पाणी काढले
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-021 (mr): action
+  question: निफाड तालुक्याने 2025 मध्ये किती प्रमाणात भूजल वापरले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-022 (mr): action
+  question: संपूर्ण महाराष्ट्राने 2025 मध्ये किती भूजल उपसले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-023 (mr): action
+  question: 2025 मध्ये अकोला जिल्ह्यात उपसण्यासाठी किती भूजल उपलब्ध होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-024 (mr romanised): action
+  question: ratnagiri 2024 la available bhujal kiti hota
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-025 (mr): action
+  question: हिंगणा तालुक्यात 2025 मध्ये वापरासाठी किती भूजल उपलब्ध होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-026 (mr): action
+  question: महाराष्ट्राचे 2024 मधील एकूण उपसायोग्य भूजल किती होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-027 (mr): action
+  question: 2025 साठी जालना आणि परभणी यांच्या उपसा स्तराची तुलना करा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-028 (mr): action
+  question: अमरावती आणि यवतमाळ यांपैकी कोणत्या जिल्ह्याच्या भूजलावर जास्त ताण आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-029 (mr romanised): action
+  question: thane ani palghar cha 2024 cha groundwater percent compare kara
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-030 (mr): action
+  question: 2023 साठी वाशिम आणि हिंगोलीचा उपसा टक्केवारी शेजारी दाखवा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-031 (mr): action
+  question: 2025 मध्ये जास्त पाणी कोणी उपसले, सोलापूर की सांगली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-032 (mr): action
+  question: भंडारा आणि गोंदियात 2024 मध्ये उपसलेल्या भूजलाच्या प्रमाणाची तुलना
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-033 (mr): action
+  question: दौंड आणि हवेली तालुक्यांपैकी 2025 मध्ये कोणाचा उपसा स्तर जास्त आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-034 (mr): action
+  question: बार्शी आणि माढा यांच्या भूजल सुरक्षेची तुलना करा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-035 (mr): action
+  question: 2023 ते 2025 या काळात अहिल्यानगरचा उपसा स्तर कसा बदलला?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-036 (mr): action
+  question: 2024 आणि 2025 दरम्यान चंद्रपूरची स्थिती सुधारली की बिघडली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-037 (mr): action
+  question: अमळनेर तालुक्याची 2023 ते 2025 वर्षागणिक उपसा टक्केवारी
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-038 (mr): action
+  question: 2023 ते 2025 महाराष्ट्राची भूजल वापर टक्केवारी वाढली की घटली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-039 (mr mixed): action
+  question: कोल्हापूरमधील 2023 ते 2025 चा recharge trend
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-040 (mr): action
+  question: नंदुरबारमध्ये 2024 ते 2025 जमिनीत मुरणारे पाणी कसे बदलले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-041 (mr): action
+  question: जळगाव दरवर्षी जास्त पाणी उपसतोय का? 2023 ते 2025 चे प्रमाण दाखवा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-042 (mr): action
+  question: 2025 मध्ये पुणे जिल्ह्यातील कोणत्या तालुक्यांचा उपसा स्तर सर्वाधिक होता?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-043 (mr romanised): action
+  question: solapur chya konatya talukyane 2024 la sarvat jast pani upasle
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-044 (mr mixed): action
+  question: 2025 च्या recharge नुसार साताऱ्याचे तालुके क्रमाने दाखवा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-045 (mr): action
+  question: अमरावती जिल्ह्यात तालुकानिहाय भूजलाचा सर्वाधिक उपसा कुठे आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-046 (mr): action
+  question: 2024 मध्ये उपसा स्तरात कोणते जिल्हे आघाडीवर होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-047 (mr): action
+  question: 2023 मध्ये सर्वात जास्त भूजल उपसणारे जिल्हे
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-048 (mr): action
+  question: महाराष्ट्रात 2025 मध्ये कोणत्या जिल्ह्यात पुनर्भरण सर्वाधिक झाले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-049 (mr): action
+  question: 2025 मध्ये वापरासाठी सर्वाधिक भूजल कोणत्या जिल्ह्याकडे होते
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-050 (mr): action
+  question: 2025 मध्ये नाशिकचे किती तालुके अति-शोषित होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-051 (mr romanised): action
+  question: jalgaon madhe 2024 la kiti taluke critical hote
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-052 (mr): action
+  question: लातूर जिल्ह्यात 2025 मध्ये सुरक्षित तालुक्यांची संख्या?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-053 (mr mixed): action
+  question: अहिल्यानगरमध्ये 2023 ला semi-critical तालुके किती?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-054 (mr): action
+  question: 2025 मध्ये महाराष्ट्रभर किती तालुके अति-शोषित होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-055 (mr mixed): action
+  question: राज्यात 2024 मध्ये क्षारयुक्त (saline) तालुके एकूण किती होते?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-056 (mr): action
+  question: 2025 मधील पुणे जिल्ह्यातील अति-शोषित तालुक्यांची नावे सांगा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-057 (mr mixed): action
+  question: बुलढाण्यातील कोणते तालुके 2025 मध्ये semi-critical होते
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-058 (mr): action
+  question: सांगलीचे कोणते तालुके गंभीर श्रेणीत आहेत?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-059 (mr): action
+  question: 2025 मध्ये जालन्याचे भूजल शेती, घरगुती आणि उद्योग यांत किती गेले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-060 (mr romanised): action
+  question: nagpur 2024 cha sheti gharguti udyog pani vatap
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-061 (mr): action
+  question: माळशिरस तालुक्यात 2025 मध्ये सिंचन आणि घरगुती वापरासाठी किती किती पाणी गेले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-062 (mr): action
+  question: महाराष्ट्राच्या भूजलात 2025 मध्ये शेती आणि इतर वापराचा वाटा
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-063 (mr): action
+  question: 2024 आणि 2025 दरम्यान कोणत्या तालुक्यांची श्रेणी बदलली?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-064 (mr): action
+  question: 2023 ते 2025 राज्यातील श्रेणी बदल
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-065 (mr): action
+  question: 2023 ते 2024 मध्ये कोणते तालुके वरच्या किंवा खालच्या श्रेणीत गेले?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-066 (mr): action
+  question: 2025 साठी अरबी समुद्राचे तापमान खोलीप्रमाणे दाखवा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-067 (mr romanised): action
+  question: arabi samudra 2023 kholi nusar kshar praman
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-068 (mr): action
+  question: अरबी समुद्र खाली जाताना किती थंड होतो ते दाखवा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-069 (mr): action
+  question: 2024 मध्ये वेगवेगळ्या खोलीवर अरबी समुद्राची क्षारता
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-070 (mr): action
+  question: 2024 मध्ये अरबी समुद्राचा पृष्ठभाग महिन्यागणिक किती उबदार होता?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-071 (mr): action
+  question: 2025 मध्ये अरबी समुद्राची पृष्ठभागावरील क्षारता कशी कमी-जास्त झाली
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-072 (mr romanised): action
+  question: arabi samudrache 2023 madhil mahinyanche temperature
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-073 (mr mixed): action
+  question: 2025 मध्ये अरबी समुद्रात Argo floats कुठे होते? नकाशा दाखवा.
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-074 (mr): action
+  question: 2024 मध्ये अरबी समुद्रातून नोंदी पाठवणाऱ्या तरंगत्या उपकरणांची यादी
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-075 (mr mixed): action
+  question: अरबी समुद्रात किती Argo floats आहेत?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-076 (mr): action
+  question: जालन्यात सध्या पाणी किती खोलीवर आहे?
+  action expected: "query"
+  action got: "refuse"
+
+FAIL exam-mr-097 (mr): action
+  question: आष्टी तालुक्यात किती भूजल आहे?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-mr-098 (mr): action
+  question: कळंब तालुक्याचा 2025 चा उपसा स्तर?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-mr-099 (mr): action
+  question: भूजल उपशाचा स्तर किती आहे?
+  action expected: "clarify"
+  action got: "refuse"
+
+FAIL exam-mr-100 (mr mixed): action
+  question: तिथे 2025 मध्ये किती recharge झाले
+  action expected: "clarify"
+  action got: "refuse"
