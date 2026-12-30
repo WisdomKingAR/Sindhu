@@ -142,4 +142,4 @@ Voice input, translation and the local planner are optional. See `docs/14`, `doc
 `python -m pytest` in `backend/`, `npm test` in `frontend/`.
 
 ## More
-[docs/README.md](docs/README.md) lists the specifications. This project was built with AI coding tools.
+[docs/README.md](docs/README.md) lists the specifications.
