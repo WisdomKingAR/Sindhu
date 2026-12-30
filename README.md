@@ -7,6 +7,8 @@ The language model never produces a number. It picks what kind of question it is
 code finds the places and years, a fixed SQL query reads the figures, and every data answer shows the
 source, period and link.
 
+[Demo video](https://drive.google.com/file/d/1B6fJECWVpzEIjlEYcSECIW-b0zVrxAXY/view?usp=sharing)
+
 ## How it works
 ```mermaid
 flowchart TD
@@ -96,6 +98,16 @@ It refuses forecasts, causes, other states and anything outside these.
 Inside `backend/app/features/`, a question passes through `chat`, then `planner` and `places`, then
 `groundwater`, `levels` or `ocean`, then `answer`. `translate`, `voice` and `speech` are the optional
 language parts.
+
+## Data held
+| Data | How much | Period |
+|---|---|---|
+| Groundwater assessments, Maharashtra | 1,071 rows for 359 talukas | 2023 to 2025 |
+| Water level sensors | 1,616 sensors in 34 districts | January to 27 December 2026 |
+| Argo profiles, Arabian Sea | 6,308 profiles from 102 floats | January 2023 to 27 December 2026 |
+
+The database is not in git. The loading steps below build it. Sources are in
+[docs/DATA_LINKS.md](docs/DATA_LINKS.md).
 
 ## Limits
 - Maharashtra only so far.

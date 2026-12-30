@@ -36,4 +36,4 @@ The contract in `docs/02` section 6 leaves these open. This is how the page read
 | Category colour | Worked out from the value when `thresholds` is exactly `[70, 90, 100]` |
 | `/api/catalog` | `languages` (and optionally `beta_languages`) as lists of language codes |
 
-`line` and `stacked` are not drawn yet; they show as a table. `map` is ignored in Round 1.
+`bar`, `hbar`, `line` and `profile` are drawn. `stacked` shows as a table. `map` is ignored in Round 1.

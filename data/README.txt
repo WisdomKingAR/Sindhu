@@ -42,4 +42,7 @@ Notes
 - Gujarat, Valia: category not printed in the row, set from stage. Surat Urban: one recharge value is corrupt and left blank.
 - District and unit spellings are as each report prints them, so match names across years with care.
 
-Ocean data is NOT here yet. See docs/DATA_LINKS.md, section Ocean.
+Also used by the app, and not in git:
+- Ocean: Argo profiles for the Arabian Sea. See ocean/README.txt.
+- Water levels: 2026 sensor readings from the National Water Data Portal, kept only from 0 to 100 m
+  below ground. Build from backend/:  python -m ingest.ingest_levels

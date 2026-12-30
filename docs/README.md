@@ -22,6 +22,9 @@ The project name is "Sindhu". A quick web search (27 Dec 2026) showed no obvious
 | 15_TRANSLATION_AND_SPEECH.md | Beta language answers and read aloud: set up, safety, what was measured |
 | 16_LOCAL_PLANNER.md | Our trained planner: how it was built and how it scored |
 | DATA_LINKS.md | Where to download the data |
+| REFERENCES.md | Papers and sources |
+| RELATED_WORK.md | What others have built, and what we may claim |
+| RESEARCH_NOTES.md | Early research notes |
 | history/ | The first handoff, the build prompts and the first deck plan |
 
 **What is current.** 00, 12, 14, 15 and 16 describe the app as it was built. 01 to 08 and 11 were written before the build; where they differ, the main [README](../README.md) and 00 are right. 02 also holds the planner rules the code follows.
