@@ -27,5 +27,5 @@ Can, if our test is run and reported honestly: "In the three IEEE Argo chat pape
 
 ## Changes made to the docs (27 Dec)
 1. 12_EVALUATION: the same 15 core questions in English, Hindi and Marathi, 5 of them refuse or clarify; 12 more Romanised and code-mixed rows reported separately; strict scoring; value check against the official report kept.
-2. 13_ROUND1_DECK: the sentence above, the claims we may not make, and the AquaRAG question to rehearse.
+2. history/13_ROUND1_DECK: the sentence above, the claims we may not make, and the AquaRAG question to rehearse.
 3. 00, 06, README and RESEARCH_NOTES updated to match.

@@ -1,7 +1,7 @@
 # PS38 — Sindhu documentation
 
 > Conversational AI Assistant for Unified Groundwater & Ocean Data Discovery.
-> Answer plain-language, multilingual questions on INGRES and ARGO data with sourced charts.
+> Answer plain-language, multilingual questions on groundwater assessments and Arabian Sea Argo data with sourced charts. The groundwater figures come from published report PDFs; there is no INGRES integration.
 
 The project name is "Sindhu". A quick web search (27 Dec 2026) showed no obvious same-product clash. That does not prove the name is free.
 
@@ -14,21 +14,14 @@ The project name is "Sindhu". A quick web search (27 Dec 2026) showed no obvious
 | 04_BACKEND_ARCHITECTURE.md | FastAPI modules, SQLite, Supabase migration |
 | 05_FRONTEND_ARCHITECTURE.md | React structure, state, UI states |
 | 06_BACKEND_IMPLEMENTATION_PLAN.md | Step-by-step backend build |
-| 07_FRONTEND_BUILD_PROMPT.md | Paste into your AI coding tool |
-| 08_BACKEND_BUILD_PROMPT.md | Paste into your AI coding tool |
 | 09_SECURITY_STANDARD_PROMPT.md | Security rules and review prompt |
 | 10_BACKEND_GUIDELINES.md | Backend coding rules |
 | 11_FRONTEND_GUIDELINES.md | Frontend coding rules |
-| 12_EVALUATION.md | The test set (45 core rows, 12 extra) and how we report it |
-| 13_ROUND1_DECK.md | Slide-by-slide plan for 2 January |
+| 12_EVALUATION.md | The test sets, including the 300 question exam, and how we report them |
 | 14_VOICE.md | Voice input: set up, safety, what was measured |
 | 15_TRANSLATION_AND_SPEECH.md | Beta language answers and read aloud: set up, safety, what was measured |
+| 16_LOCAL_PLANNER.md | Our trained planner: how it was built and how it scored |
 | DATA_LINKS.md | Where to download the data |
+| history/ | The first handoff, the build prompts and the first deck plan |
 
-**Use order:** read 00-03, check the data (06, day 1-2), run prompt 08, then prompt 07, then prompt 09. Write the test questions (12) before the planner prompt.
-
-**Assumptions**
-- Stack: React + Vite + FastAPI (from the earlier PS38 research), not the Next.js/Express HackApp template.
-- "Local production" means a production build running on your own laptop.
-- SQLite replaces the DuckDB in the earlier notes. Supabase (Postgres) comes later.
-- No login in version 1.
+**What is current.** 00, 12, 14, 15 and 16 describe the app as it was built. 01 to 08 and 11 were written before the build; where they differ, the main [README](../README.md) and 00 are right. 02 also holds the planner rules the code follows.

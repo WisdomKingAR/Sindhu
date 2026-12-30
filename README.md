@@ -7,6 +7,70 @@ The language model never produces a number. It picks what kind of question it is
 code finds the places and years, a fixed SQL query reads the figures, and every data answer shows the
 source, period and link.
 
+## How it works
+```mermaid
+flowchart TD
+  user(("User"))
+
+  subgraph fe["Frontend (React)"]
+    screen["Screen<br/>App.jsx, Composer"]
+    state["Chat state<br/>useChat.js"]
+    client["API client<br/>client.js"]
+    results["Answer, chart, source<br/>ResultPanel, chartSpec.js"]
+  end
+
+  subgraph be["Backend (FastAPI)"]
+    route["POST /api/chat<br/>chat/route.py"]
+    voice["POST /api/voice/transcribe<br/>IndicConformer"]
+    service["Chat service<br/>chat/service.py"]
+
+    subgraph plan["Understand the question"]
+      planner["Planner<br/>planner.py"]
+      explain["Fixed replies, no model<br/>explain.py"]
+      decision["Decision rules<br/>decision.py"]
+      places["Find places<br/>scan.py, matcher.py"]
+      model{{"AI model picks a choice<br/>Gemini, or our Qwen (off)"}}
+    end
+
+    subgraph ans["Fetch and word it"]
+      ground["Groundwater<br/>fixed SQL"]
+      levels["Water levels<br/>fixed SQL"]
+      ocean["Ocean<br/>fixed SQL"]
+      templates["Ready sentences<br/>en, hi, mr"]
+      translate["Translate the answer<br/>IndicTrans2, beta"]
+    end
+  end
+
+  db[("One SQLite file")]
+  load["Loading scripts, run beforehand<br/>reports, sensors, Argo"]
+
+  user -->|types or speaks| screen
+  screen --> state --> client
+  client -->|question| route
+  client -->|audio| voice
+  voice -->|text to check| client
+  route --> service
+  service --> planner
+  planner --> explain
+  planner --> decision
+  decision --> places
+  decision -->|only when needed| model
+  service -->|valid plan| ground
+  service --> levels
+  service --> ocean
+  ground --> db
+  levels --> db
+  ocean --> db
+  load --> db
+  ground --> templates
+  levels --> templates
+  ocean --> templates
+  service -->|beta languages only| translate
+  route -->|answer, chart, sources| client
+  client --> state --> results
+  results --> user
+```
+
 ## What it answers
 - Groundwater assessments for Maharashtra: stage of extraction, recharge, categories, comparisons,
   rankings and changes over 2023 to 2025.
@@ -14,6 +78,24 @@ source, period and link.
 - Arabian Sea temperature and salinity from Argo floats.
 
 It refuses forecasts, causes, other states and anything outside these.
+
+## What is where
+| Folder | What is in it |
+|---|---|
+| `backend/app/` | The API. `core/` holds shared parts; `features/` has one folder per feature |
+| `backend/ingest/` | Scripts that load the reports, sensor readings and Argo data into SQLite |
+| `backend/tests/` | Tests, the test questions and the exam results |
+| `backend/training/` | Makes the training lines and exam questions for our planner |
+| `backend/research/` | Two forecast experiments. Not used by the app |
+| `frontend/src/` | The web page: chat, results, trust panels, voice |
+| `data/tables/` | Tables taken from the published report PDFs |
+| `docs/` | Specifications and decisions. `docs/history/` holds the early plans |
+| `deck/` | Scripts that build the slides and the demo video |
+| `kaggle/` | Notebooks for training and speech trials |
+
+Inside `backend/app/features/`, a question passes through `chat`, then `planner` and `places`, then
+`groundwater`, `levels` or `ocean`, then `answer`. `translate`, `voice` and `speech` are the optional
+language parts.
 
 ## Limits
 - Maharashtra only so far.

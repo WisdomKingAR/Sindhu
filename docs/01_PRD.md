@@ -1,5 +1,7 @@
 # 01 — Product Requirements (PRD)
 
+> Written before the build. Where this differs from the app, [README](../README.md) and [00_DECISIONS_AND_CHANGES](00_DECISIONS_AND_CHANGES.md) are right.
+
 ## 1. Problem
 India's groundwater assessments (INGRES) and ocean profiles (ARGO) are public but need expert navigation: portals, block names, float IDs, file formats. People cannot simply ask a question in their own language and get a checked, cited answer.
 

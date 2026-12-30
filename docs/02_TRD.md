@@ -1,5 +1,7 @@
 # 02 — Technical Requirements (TRD)
 
+> Written before the build. Where this differs from the app, [README](../README.md) and [00_DECISIONS_AND_CHANGES](00_DECISIONS_AND_CHANGES.md) are right.
+
 ## 1. Core rule
 **The LLM never produces a number.** It turns a question into a query plan and may word a sentence with placeholders such as `{v1}`. Code fills every number, place and category, and produces charts and citations.
 

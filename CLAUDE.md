@@ -1,7 +1,7 @@
 # Sindhu (Webathon 3.0, PS38, team VAST)
 
 Multilingual assistant over western-India groundwater assessments and Arabian Sea Argo profiles.
-Start with HANDOFF.md. Specs are in docs/ (00 first). If docs disagree with the data, say so.
+Start with README.md, then docs/00. Specs are in docs/. If docs disagree with the data, say so.
 
 ## Rules
 - The LLM never produces a number. It returns a validated QueryPlan; code runs fixed parameterised SQL and fills values.

@@ -1,5 +1,7 @@
 # 03 — System Flow
 
+> Written before the build. Where this differs from the app, [README](../README.md) and [00_DECISIONS_AND_CHANGES](00_DECISIONS_AND_CHANGES.md) are right.
+
 ## 1. Overview
 ```mermaid
 flowchart LR

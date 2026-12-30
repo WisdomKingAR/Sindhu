@@ -1,5 +1,7 @@
 # 11 — Frontend Guidelines
 
+> Written before the build. Where this differs from the app, [README](../README.md) and [00_DECISIONS_AND_CHANGES](00_DECISIONS_AND_CHANGES.md) are right.
+
 Day-to-day coding rules. Structure is in 05, design direction in 07.
 
 ## Components

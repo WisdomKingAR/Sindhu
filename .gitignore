@@ -37,3 +37,6 @@ brag-output*/
 
 # Personal study notes, kept on this laptop
 .rederive/
+
+# Editor settings
+.vscode/

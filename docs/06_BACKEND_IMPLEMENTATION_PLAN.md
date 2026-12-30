@@ -1,5 +1,7 @@
 # 06 — Implementation Plan
 
+> Written before the build. Where this differs from the app, [README](../README.md) and [00_DECISIONS_AND_CHANGES](00_DECISIONS_AND_CHANGES.md) are right.
+
 Team: 4 people, 3-4 hours a day each until 4 January, mostly working with an AI assistant. Everyone must be able to explain the code they submit. Dates are targets, not measured estimates.
 
 ## Part A — Round 1 (28 Dec to 2 Jan)
