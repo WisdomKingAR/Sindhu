@@ -41,8 +41,27 @@ def stage_of(rows: list[Row]) -> float | None:
     return round(100 * pumped / sum(r.extractable_ham for r in usable), 2)
 
 
+def columns_of(metric: str) -> tuple[str, ...]:
+    """The stored columns a figure is worked out from."""
+    if metric == "left_ham":
+        return ("extractable_ham", "extract_total_ham")
+    return ("extract_total_ham",) if metric == "stage_pct" else (metric,)
+
+
+def left_of(rows: list[Row]) -> float | None:
+    """Usable minus pumped, over the rows that have both. It can be below 0."""
+    both = [
+        r.extractable_ham - r.extract_total_ham
+        for r in rows
+        if r.extractable_ham is not None and r.extract_total_ham is not None
+    ]
+    return round(sum(both), 2) if both else None
+
+
 def value_of(item: Item, metric: str) -> float | None:
     """A taluka keeps the report's own figure. A larger area is summed."""
+    if metric == "left_ham":
+        return left_of(item.rows)
     if item.is_unit:
         return getattr(item.rows[0], metric)
     return stage_of(item.rows) if metric == "stage_pct" else total(item.rows, metric)

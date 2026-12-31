@@ -9,8 +9,9 @@ import datetime
 import re
 
 from app.features.places.matcher import key
-from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, split_words
+from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, Found, split_words
 from app.features.places.vocabulary import word_list
+from app.features.planner import filters
 
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
@@ -141,6 +142,7 @@ def script_language(question: str) -> str | None:
 
 def years(question: str) -> list[int]:
     """Every year written in the question. "2023-24" gives both."""
+    question = filters.without_depths(question)
     found = set()
     for whole, short in YEAR.findall(question):
         year = int(whole)
@@ -489,3 +491,106 @@ def asks_estimate(question: str, other_words: list[str]) -> str | None:
             keys = [key(word.text) for word in split_words(question)]
             return kind if _is_target(keys, target, kind == "sea") else None
     return None
+
+
+# A whole Devanagari word: \b does not count a vowel sign as part of one.
+_DV = r"(?<![\u0900-\u097F])"
+_END = r"(?![\u0900-\u097F])"
+# "Available" is not here: it means all the water that may be taken out.
+_LEFT = re.compile(
+    r"(?<!on the )\bleft\b(?!\s+(?:out|the|bank|side|hand))|\bleft ?over\b|"
+    r"\bremain(?:s|ing)?\b(?!\s+(?:talukas?|districts?|places|years?)\b)|"
+    r"\b(?:bacha|bachaa|bachi|bache|shillak|urla|urle|urlela)\b|"
+    rf"{_DV}(?:बचा|बची|बचे|बचता|बाकी(?=\s+(?:है|आहे|रहा)))"
+    rf"{_END}|शिल्लक|{_DV}उर(?:ले|ला|ली|लं){_END}|{_DV}उरलेल",
+    re.IGNORECASE,
+)
+
+
+# "Remain safe" asks about a category, and "how can we save water" uses बचा too.
+_REMAINS_AS = re.compile(
+    r"\bremain(?:s|ing)?\s+(?:safe|semi|critical|over|saline|high|low)", re.IGNORECASE
+)
+_HOW_TO = re.compile(
+    r"कैसे|कसे|कसा|\bkaise|\bkasa\b|\bkase\b|सकत|शकत|\bsakt|\bshakt", re.IGNORECASE
+)
+
+
+def asks_left(question: str) -> bool:
+    """True for "how much water is left": what may be taken out, minus pumped."""
+    if _REMAINS_AS.search(question) or _HOW_TO.search(question):
+        return False
+    return bool(_LEFT.search(question))
+
+
+_SECTORS = {
+    "extract_irrigation_ham": re.compile(
+        r"irrigat|\bfarm(?:s|ing)?\b|agricultur|सिंचाई|सिंचन|शेती|खेती|कृषि|कृषी|"
+        r"\bsheti|\bkheti|\bsinchai",
+        re.IGNORECASE,
+    ),
+    "extract_domestic_ham": re.compile(
+        r"domestic|household|\bhomes\b|घरेलू|घरगुती|\bgharguti|\bgharelu",
+        re.IGNORECASE,
+    ),
+    "extract_industrial_ham": re.compile(
+        r"industr|factor(?:y|ies)|उद्योग|औद्योगिक|कारखान|\budyog|\bkarkhan",
+        re.IGNORECASE,
+    ),
+}
+# Counts, shares and categories are other questions than "who pumps most for it".
+_NOT_AN_AMOUNT = re.compile(
+    r"how many|number of|कितने|किती तालु|किती जिल|share|percent|%|प्रतिशत|टक्क|हिस्सा|"
+    r"वाटा|critical|exploited|\bsafe\b|गंभीर|सुरक्षित|शोषित|दोहित|"
+    r"recharge|extractable|available|\bstage\b|पुनर्भरण|उपलब्ध|स्तर|टप्पा",
+    re.IGNORECASE,
+)
+
+
+def sector_ranked(question: str, found: Found) -> str | None:
+    """The sector's figure when districts or talukas are to be ranked by one use."""
+    if _NOT_AN_AMOUNT.search(question):
+        return None
+    named = [m for m, pattern in _SECTORS.items() if pattern.search(question)]
+    if len(named) != 1 or not (found.lists_districts or found.lists_talukas):
+        return None
+    inside = [p for p in found.places if p.level != "state"]
+    if inside and not (
+        len(inside) == 1 and inside[0].level == "district" and found.lists_talukas
+    ):
+        return None
+    if filters.lowest_first(question) is None and not named_limit(question):
+        return None
+    return named[0]
+
+
+# A trend asked for in words, not "warmer than the deep water".
+_CHANGE = re.compile(
+    r"\bwarming\b|\bcooling\b|\btrend|over the years|year (?:by|on) year|every year|"
+    r"\b(?:getting|becoming|become|got|growing)\s+(?:\w+\s+)?"
+    r"(?:warm|hott?er|cool|cold|salt|saline)|\b(?:rising|risen|increasing|increased|"
+    r"decreasing|decreased|falling|warmed|cooled)\b|\bgo(?:ing|ne) (?:up|down)\b|"
+    r"गर्म हो|गरम हो|ठंडा हो|बढ़ (?:रह|गय)|बढ़ा|घट (?:रह|गय)|रुझान|साल दर साल|हर साल|"
+    rf"(?:गरम|थंड|गार) होत{_END}|तापत|वाढत|वाढल|वर्षानुवर्ष|दरवर्षी|"
+    r"\bgaram ho|\bbadh ?(?:rah|gay)|\bvadh(?:at|l)",
+    re.IGNORECASE,
+)
+_BY_MONTH = re.compile(r"\bmonth|महीन|महिन|\bmahin", re.IGNORECASE)
+_BY_DEPTH = re.compile(r"depth|deeper|खोली|गहरा|गहराई|खाली जा|नीचे जा", re.IGNORECASE)
+
+
+def asks_yearly(question: str) -> bool:
+    """True for "is the sea getting warmer" and for two or more years compared.
+
+    One month in two years is compared too. Month by month and single years are not.
+    """
+    if _BY_MONTH.search(question) or len({m for m, _ in _months(question)}) > 1:
+        return False
+    # The yearly figures are for the surface, so a depth keeps the other views.
+    if _BY_DEPTH.search(question) or any(d > 10 for d in filters.depths(question)):
+        return False
+    named = years(question)
+    if len(named) > 1:
+        return True
+    changing = bool(_CHANGE.search(question))
+    return changing and (not named or bool(SINCE.search(question)))

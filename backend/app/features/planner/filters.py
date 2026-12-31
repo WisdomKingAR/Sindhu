@@ -36,7 +36,7 @@ _HIGHEST = re.compile(
 _WORST = re.compile(r"\bworst\b|सब\s?से\s+(?:खराब|ख़राब|बुरा|बुरे)|सर्वात\s+(?:वाईट|खराब)", I)
 _BEST = re.compile(r"\bbest\b|सब\s?से\s+(?:अच्छ|बेहतर)|सर्वात\s+(?:चांगल|उत्तम)", I)
 # For these more is better, so the worst place is the lowest one.
-_MORE_IS_BETTER = {"recharge_ham", "extractable_ham"}
+_MORE_IS_BETTER = {"recharge_ham", "extractable_ham", "left_ham"}
 
 
 def lowest_first(question: str, metric: str | None = None) -> bool | None:
@@ -146,6 +146,11 @@ _DEPTH = re.compile(
 def depths(question: str) -> list[int]:
     """Depths asked for. A metre is read as a decibar (docs/02 section 7)."""
     return sorted({int(number) for number in _DEPTH.findall(question)})
+
+
+def without_depths(question: str) -> str:
+    """ "2000 m" is a depth, not the year 2000."""
+    return _DEPTH.sub(" ", question)
 
 
 _SEA_FIGURES = {

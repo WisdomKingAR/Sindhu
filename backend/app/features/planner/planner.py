@@ -15,16 +15,16 @@ from pydantic import ValidationError
 
 from app.core import llm, local_llm
 from app.core.config import get_settings
-from app.core.schema import Language, Place, QueryPlan
+from app.core.schema import CODE_METRICS, Language, Place, QueryPlan
 from app.features.places.matcher import Match, PlaceIndex, match_place
 from app.features.places.scan import DISTRICT_WORDS, UNIT_WORDS, scan
 from app.features.planner import filters, messages
-from app.features.planner.decision import Decide, draft_plan
+from app.features.planner.decision import Decide, by_code, draft_plan
 from app.features.planner.explain import explain
 from app.features.planner.messages import say
 from app.features.planner.prompt import HELD_YEARS, SYSTEM, ocean_years
 from app.features.planner.result import PlanResult, stop, suggestions_for
-from app.features.planner.words import spoken_years
+from app.features.planner.words import YEAR, spoken_years, years
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,9 @@ Generate = Callable[[str, str, dict], str]
 def plan_schema() -> dict:
     """The JSON schema sent to the model, with every field required."""
     schema = QueryPlan.model_json_schema()
+    for option in schema["properties"]["metric"]["anyOf"]:
+        if "enum" in option:
+            option["enum"] = [m for m in option["enum"] if m not in CODE_METRICS]
     for part in (schema, schema["$defs"]["Place"]):
         part["required"] = list(part["properties"])
     return schema
@@ -79,6 +82,7 @@ def make_plan(
         plan.language = chosen or plan.language
         if plan.action != "query":
             return _model_stop(plan)
+        plan = by_code(question, index, plan, previous)
         order = filters.lowest_first(question, plan.metric)
         plan.lowest_first = plan.lowest_first if order is None else order
         # "Talukas of Latur" names the district Latur, not Latur taluka. The model
@@ -147,10 +151,45 @@ def _check(
         texts = messages.WHICH_PLACE
         return stop("clarify", plan.language, texts, pending=plan, asked=0)
     result = _match_places(drafted, question, index, said_unit)
+    if result.plan.action == "query":
+        notes = result.notes + _left_out(question, index, result.plan)
+        result = PlanResult(result.plan, notes)
     if result.plan.intent == "compare" and len(result.plan.places) == 1:
         texts = messages.SECOND_PLACE
         return stop("clarify", plan.language, texts, pending=result.plan, asked=1)
     return result
+
+
+def _left_out(question: str, index: PlaceIndex, plan: QueryPlan) -> list[str]:
+    """A typed year the answer does not cover, or a place found and not used."""
+    if plan.metric == "water_level_m":  # sensors have their own years
+        return []
+    notes = []
+    covered = plan.years or HELD_YEARS[-1:]
+    if not plan.years and plan.intent in ("trend", "category_change", "coverage"):
+        covered = HELD_YEARS
+    said = filters.without_depths(question)
+    missing = []
+    for found in YEAR.finditer(said):
+        named = years(found.group())  # "2023-24" is one year, written as two
+        if named and not any(min(covered) <= y <= max(covered) for y in named):
+            missing.append(str(named[0]))
+    if missing:
+        listed = ", ".join(dict.fromkeys(missing))
+        notes.append(say(messages.YEAR_LEFT_OUT, plan.language, years=listed))
+    used = {p.name for p in plan.places} | {p.district for p in plan.places}
+    for place in scan(index, question).places:
+        if place.level == "state":
+            continue
+        match = match_place(index, place)
+        if (
+            match.place
+            and match.place.level != "state"
+            and match.place.name not in used
+        ):
+            name = match.place.name
+            notes.append(say(messages.PLACE_LEFT_OUT, plan.language, name=name))
+    return notes
 
 
 def _ask_model(
@@ -168,7 +207,7 @@ def _ask_model(
         reply = generate(SYSTEM, prompt, plan_schema())
         try:
             plan = QueryPlan.model_validate_json(reply)
-            plan.estimate = False  # only the words may set it
+            plan.estimate = plan.yearly = False  # only the words may set them
             return plan
         except ValidationError as error:
             problems = "; ".join(

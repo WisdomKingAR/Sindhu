@@ -94,6 +94,8 @@ def draft_plan(
     follows = previous and (
         kind == "missing" or answers["follow_up"].choice == "continues"
     )
+    if words.sector_ranked(question, found):  # a whole question, not a follow-up
+        follows = False
     if follows and filters.names_other_data(question, previous.domain == "ocean"):
         follows = False
         kind = "data"
@@ -313,11 +315,14 @@ def _new_plan(
         return None
 
     years = words.asked_years(question, HELD_YEARS)
-    intent = _intent(index, found, years, answers["intent"])
+    sector = words.sector_ranked(question, found)
+    intent = "rank" if sector else _intent(index, found, years, answers["intent"])
     if intent is None:
         return None
-    category = _category(question, intent, answers)
-    metric = _metric(intent, category, answers["metric"])
+    category = None if sector else _category(question, intent, answers)
+    metric = sector or _metric(intent, category, answers["metric"])
+    if intent in WITH_METRIC and not category and words.asks_left(question):
+        metric = "left_ham"
     if metric is None and intent in WITH_METRIC:
         return None
     places = _as_talukas(found, intent)
@@ -447,20 +452,82 @@ def _ocean(question: str, found: Found, answers: Answers) -> dict | None:
     one_month = first and last and (first.year, first.month) == (last.year, last.month)
     if intent == "timeseries" and depth and one_month:
         intent = "profile"  # one month at one depth has no change to show
-    return {
+    fields = {
         "domain": "ocean",
         "intent": intent,
         "metric": None if intent == "float_map" else metric,
         "basin": BASIN,
-        "places": _named_at_sea(found),
+        "places": _named_at_sea(found, question),
         "depth_dbar": depth,
     } | period
+    return fields | (_yearly(question) if intent != "float_map" else {})
 
 
-def _named_at_sea(found: Found) -> list[Place]:
-    """Any place named, so the answer can say that it covers the whole sea."""
-    region = [Place(level="district", name=found.region)] if found.region else []
-    return (found.places + region)[:10]
+def _yearly(question: str) -> dict:
+    """One figure for each year, for a trend or for years compared."""
+    held = tuple(ocean_years())
+    if not words.asks_yearly(question):
+        return {}
+    years = words.asked_years(question, held)
+    if len(years) > 10:  # all a plan can hold
+        years = words.years(question)[:10]
+    fields = {"yearly": True, "years": years or None}
+    if not words.names_month(question):  # a month's dates say which month
+        fields |= {"date_from": None, "date_to": None}
+    return fields
+
+
+def _said_as_place(name: str, question: str) -> bool:
+    """An unread word is a place only when it is used as one: "near Alibag"."""
+    if name.endswith("जवळ"):  # Marathi writes "near" on the end of the name
+        return True
+    said = re.escape(name)
+    before = rf"\b(near|off|at|around|in)\s+(the\s+)?{said}"
+    after = rf"{said}\s*(के पास|के निकट|जवळ|पास|में|मध्ये)"
+    return bool(re.search(f"{before}|{after}", question, re.IGNORECASE))
+
+
+# The place reader can take the first word of an order for a town.
+_COMMANDS = frozenset(
+    [
+        "draw",
+        "plot",
+        "chart",
+        "graph",
+        "visualise",
+        "visualize",
+        "display",
+        "show",
+        "give",
+        "tell",
+        "explain",
+        "describe",
+        "summarise",
+        "summarize",
+        "list",
+        "find",
+        "get",
+        "compare",
+    ]
+)
+
+
+def _named_at_sea(found: Found, question: str) -> list[Place]:
+    """Any place named, so the answer can say that it covers the whole sea.
+
+    Names we could not read are kept too: they are never looked up at sea.
+    """
+    names = [found.region] if found.region else []
+    if found.region in [p.name for p in found.places]:  # "Konkan" is read as both
+        names = []
+    names += [
+        n
+        for n in found.ignored
+        if not words.estimate_word(n) and _said_as_place(n, question)
+    ]
+    other = [Place(level="district", name=n) for n in names]
+    places = [p for p in found.places if p.name.casefold() not in _COMMANDS]
+    return (places + other)[:10]
 
 
 def _one_depth(question: str) -> int | None:
@@ -538,6 +605,9 @@ def _land_changes(
     in_categories = previous.intent in ("category_count", "category_change")
     in_categories = in_categories or bool(previous.category)
     metric = _pick(answers["metric"])
+    takes_left = previous.intent in WITH_METRIC and not in_categories
+    if takes_left and words.asks_left(question):
+        metric = "left_ham"
     if metric not in (None, "not_said", previous.metric):
         if in_categories and metric != "stage_pct":
             return None  # categories come from the stage only
@@ -589,11 +659,45 @@ def _ocean_changes(question: str, found: Found, previous: QueryPlan) -> dict | N
         return None  # float positions have no figure
     if metric:
         changes["metric"] = metric
-    if places := _named_at_sea(found):
+    if places := _named_at_sea(found, question):
         changes["places"] = places
     if depth := _one_depth(question):
         changes["depth_dbar"] = depth
+    if previous.intent != "float_map":
+        if yearly := _yearly(question):
+            changes |= yearly
+        elif "years" in changes:
+            changes["yearly"] = False
     return changes
+
+
+def by_code(
+    question: str, index: PlaceIndex, plan: QueryPlan, previous: QueryPlan | None
+) -> QueryPlan:
+    """What the words settle, applied to a plan a text model wrote."""
+    found = scan(index, question)
+    changes: dict = {}
+    if plan.domain == "ocean" and plan.intent != "float_map":
+        changes = _yearly(question)
+        if _one_depth(question):  # "and at 500 m?" leaves the yearly view
+            changes["yearly"] = False
+    if plan.domain == "ocean" and not plan.places:
+        changes["places"] = _named_at_sea(found, question)
+    if plan.domain == "groundwater":
+        if sector := words.sector_ranked(question, found):
+            places = plan.places or [
+                Place(level="state", name=HELD_STATE, state=HELD_STATE)
+            ]
+            inside = any(p.level != "state" for p in places)
+            group = "unit" if inside or found.lists_talukas else "district"
+            changes = {"intent": "rank", "metric": sector, "category": None}
+            changes |= {"places": places, "group_by": group}
+        elif plan.intent in WITH_METRIC and not plan.category:
+            # The model cannot write left_ham, so a follow-up may fall back.
+            kept = previous and previous.metric == "left_ham"
+            if words.asks_left(question) or (kept and plan.metric == "extractable_ham"):
+                changes["metric"] = "left_ham"
+    return plan.model_copy(update=changes)
 
 
 def _last_year(previous: QueryPlan) -> int:

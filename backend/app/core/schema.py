@@ -40,6 +40,11 @@ Metric = Literal[
     "extract_total_ham",
     "recharge_ham",
     "extractable_ham",
+    # Set from the words by code, never offered to a model (CODE_METRICS).
+    "left_ham",
+    "extract_irrigation_ham",
+    "extract_domestic_ham",
+    "extract_industrial_ham",
     "water_level_m",
     "temp_c",
     "psal",
@@ -55,6 +60,12 @@ Basin = Annotated[
 ]
 
 OCEAN_METRICS = {"temp_c", "psal"}
+CODE_METRICS = {
+    "left_ham",
+    "extract_irrigation_ham",
+    "extract_domestic_ham",
+    "extract_industrial_ham",
+}
 INTENTS_NEEDING_METRIC = {"value", "compare", "trend", "rank", "profile", "timeseries"}
 
 
@@ -91,6 +102,9 @@ class QueryPlan(StrictModel):
     # A tested guess about a month not measured yet. Set from the words by code only,
     # so it is left out of the schema a model is given.
     estimate: SkipJsonSchema[bool] = Field(default=False, exclude_if=lambda on: not on)
+    # Sea only, set by code: give one figure for each year, for "is it getting warmer"
+    # and for two years compared.
+    yearly: SkipJsonSchema[bool] = Field(default=False, exclude_if=lambda on: not on)
 
     @model_validator(mode="after")
     def check_query(self) -> "QueryPlan":

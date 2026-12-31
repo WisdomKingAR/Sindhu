@@ -201,8 +201,11 @@ def test_previous_plan_and_question_are_sent_as_data(index: PlaceIndex) -> None:
 
 def test_the_model_must_fill_every_field(index: PlaceIndex) -> None:
     _, fake = plan_with(index, BASE)
-    # "estimate" is set from the words by code, never by a model.
-    assert set(fake.schema["required"]) == set(QueryPlan.model_fields) - {"estimate"}
+    # "estimate" and "yearly" are set from the words by code, never by a model.
+    assert set(fake.schema["required"]) == set(QueryPlan.model_fields) - {
+        "estimate",
+        "yearly",
+    }
     assert fake.schema["additionalProperties"] is False
 
 

@@ -46,7 +46,11 @@ REPEATED = "SELECT unit_name FROM unit GROUP BY unit_name HAVING COUNT(*) > 1"
 GIVEN = (
     "SELECT assessment_year, COUNT(recharge_ham) AS recharge_ham,"
     " COUNT(extractable_ham) AS extractable_ham,"
-    " COUNT(extract_total_ham) AS extract_total_ham, COUNT(stage_pct) AS stage_pct"
+    " COUNT(extract_total_ham) AS extract_total_ham, COUNT(stage_pct) AS stage_pct,"
+    " COUNT(extractable_ham - extract_total_ham) AS left_ham,"  # rows with both
+    " COUNT(extract_irrigation_ham) AS extract_irrigation_ham,"
+    " COUNT(extract_domestic_ham) AS extract_domestic_ham,"
+    " COUNT(extract_industrial_ham) AS extract_industrial_ham"
     " FROM gw_assessment GROUP BY assessment_year ORDER BY assessment_year"
 )
 SOURCE = "SELECT title, url, retrieved_on FROM source WHERE source_id = :id"

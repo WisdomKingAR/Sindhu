@@ -130,6 +130,17 @@ ONE_DEPTH: Texts = {
     "mr": "मी एका वेळी एकच खोली दाखवू शकतो, म्हणून हे संपूर्ण प्रोफाइल आहे.",
 }
 
+YEAR_LEFT_OUT: Texts = {
+    "en": "You asked about {years}. This answer does not cover it.",
+    "hi": "आपने {years} के बारे में पूछा। यह उत्तर उसके बारे में नहीं है।",
+    "mr": "तुम्ही {years} बद्दल विचारले. हे उत्तर त्याबद्दल नाही.",
+}
+PLACE_LEFT_OUT: Texts = {
+    "en": "You also named {name}. This answer does not use it.",
+    "hi": "आपने {name} का भी नाम लिया। यह उत्तर उसका उपयोग नहीं करता।",
+    "mr": "तुम्ही {name} चेही नाव घेतले. हे उत्तर ते वापरत नाही.",
+}
+
 SECOND_PLACE: Texts = {
     "en": "I could read only one place. Which places should I compare?",
     "hi": "मुझे केवल एक जगह का नाम समझ आया। किन जगहों की तुलना करनी है?",

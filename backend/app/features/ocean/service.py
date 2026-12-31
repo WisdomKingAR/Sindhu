@@ -25,7 +25,8 @@ Window = tuple[datetime.date, datetime.date]  # both days included
 def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     warnings = [] if lang in LANGUAGES else [ENGLISH_ONLY]
     words = TEXT[lang if lang in LANGUAGES else "en"]
-    builder = BUILDERS.get(plan.intent or "")
+    by_year = plan.yearly and plan.metric is not None
+    builder = yearly if by_year else BUILDERS.get(plan.intent or "")
     if plan.action != "query" or plan.domain != "ocean" or builder is None:
         return refuse(words["unsupported"], warnings)
 
@@ -35,32 +36,43 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
         return refuse(words["no_data"], warnings)
     held = (datetime.date.fromisoformat(first[:10]), to_date(last))
 
-    windows = asked_windows(plan, held[1])
-    if plan.date_from and plan.date_to and not plan.years:  # the year was assumed
-        windows = [newest_held(window, held[1]) for window in windows]
+    years_held = queries.years(conn, BASIN)
+    missing = sorted(set(plan.years or []) - years_held)
+    if missing:
+        warnings.append(words["no_year"].format(years=", ".join(map(str, missing))))
     asked = bool(plan.date_from or plan.date_to or plan.years)
-    if not asked:
+    if by_year:
+        windows = yearly_windows(plan, years_held)
+    else:
+        windows = asked_windows(plan, held[1])
+        if plan.date_from and plan.date_to and not plan.years:  # the year was assumed
+            windows = [newest_held(window, held[1]) for window in windows]
+    if not asked and not by_year:
         warnings.append(words["latest"].format(year=held[1].year))
     clipped = [(max(a, held[0]), min(b, held[1])) for a, b in windows]
     used = [(a, b) for a, b in clipped if a <= b]
     dates = {"start": held[0].isoformat(), "end": held[1].isoformat()}
     if not used:
         return refuse(words["no_period"].format(**dates), warnings)
-    if asked and outside_data(windows, held):
+    if (asked or by_year) and outside_data(windows, held):
         warnings.append(words["partial"].format(**dates))
 
     built = builder(
-        plan, words | {"lang": lang if lang in LANGUAGES else "en"}, conn, used
+        plan,
+        words | {"lang": lang if lang in LANGUAGES else "en"},
+        conn,
+        windows if by_year else used,
     )
     if built is None:
         return refuse(words["no_period"].format(**dates), warnings)
     text, chart, notes, period = built
-    if plan.metric == "psal" and plan.intent != "float_map":
+    if plan.metric == "psal" and builder is not float_map:
         warnings.append(words["bad_salinity"].format(wmo=BAD_SALINITY_WMO))
-    if plan.depth_dbar is not None and plan.intent != "profile":
+    if plan.depth_dbar is not None and builder is not profile:
         warnings.append(words["no_depth_here"].format(depth=plan.depth_dbar))
     if plan.places:
-        warnings.append(words["place"])
+        named = ", ".join(dict.fromkeys(place.name for place in plan.places))
+        warnings.append(words["place"].format(place=named))
     warnings += notes + [words["offshore"]]
     title, url, retrieved_on = origin
     sources = [
@@ -99,6 +111,33 @@ def asked_windows(plan: QueryPlan, latest: datetime.date) -> list[Window]:
         for y in years
         if datetime.MINYEAR <= y <= datetime.MAXYEAR
     ]
+
+
+def yearly_windows(plan: QueryPlan, held: set[int]) -> list[Window]:
+    """One window for each asked year we hold, or for every year held.
+
+    Dates narrow each year. A month named for comparing years, as in "March 2024 and
+    March 2025", is that month of each year and not everything in between.
+    """
+    years = sorted(held & set(plan.years) if plan.years else held)
+    first, last = plan.date_from, plan.date_to
+    repeat = bool(first and last and first.month <= last.month) and (
+        not plan.years
+        or any(not first.year <= y <= last.year for y in plan.years)
+        or (first.month == last.month and first.year != last.year)
+    )
+    windows = []
+    for year in years:
+        start, end = datetime.date(year, 1, 1), datetime.date(year, 12, 31)
+        if repeat:
+            start = datetime.date(year, first.month, 1)
+            days = calendar.monthrange(year, last.month)[1]
+            end = datetime.date(year, last.month, days)
+        else:
+            start, end = max(start, first or start), min(end, last or end)
+        if start <= end:
+            windows.append((start, end))
+    return windows
 
 
 def newest_held(window: Window, latest: datetime.date) -> Window:
@@ -167,6 +206,9 @@ def profile(
         f=len(floats),
     )
     notes = [words["mixed"]]
+    years = sorted({row[2][:4] for row in rows if row[0] in profiles})
+    if len(years) > 1:
+        notes.append(words["pooled"].format(years=", ".join(years)))
     if plan.depth_dbar is not None:
         text, note = at_depth(plan.depth_dbar, rows, text, words, period, label)
         notes.insert(0, note)
@@ -253,6 +295,66 @@ def months_between(first: datetime.date, last: datetime.date) -> list[str]:
     start = first.year * 12 + first.month - 1
     end = last.year * 12 + last.month - 1
     return [f"{n // 12}-{n % 12 + 1:02d}" for n in range(start, end + 1)]
+
+
+def yearly(
+    plan: QueryPlan, words: dict, conn: sqlite3.Connection, windows: list[Window]
+) -> tuple | None:
+    """One surface figure for each year, each from that year's own readings."""
+    years, means, counts, times = [], [], [], []
+    spans: list[Window] = []
+    empty: list[Window] = []
+    for window in windows:
+        rows = read(
+            conn,
+            queries.LEVELS,
+            [window],
+            metric=plan.metric,
+            max_pres=charts.SURFACE_DBAR,
+        )
+        by_month, floats = charts.monthly_surface(rows)
+        if not by_month:
+            empty.append(window)
+            continue
+        years.append(str(window[0].year))
+        means.append(charts.mean([v for month in by_month.values() for v in month]))
+        counts.append(len(floats))
+        times += [row[2] for row in rows]
+        spans.append(window)
+    if not years:
+        return None
+    label = words[plan.metric]
+    figures = "; ".join(
+        words["year_figure"].format(year=year, value=f"{value:.2f}", f=count)
+        for year, value, count in zip(years, means, counts, strict=True)
+    )
+    text = words["yearly"].format(label=label, figures=figures)
+    chart = charts.chart(
+        "bar",
+        years,
+        [(label, means), (words["floats"], counts)],
+        x_label=words["year"],
+        y_label=label,
+    )
+    chart["series"][1]["table_only"] = True  # a count, not a temperature
+    notes = [words["mixed"]]
+    if len(set(counts)) > 1:
+        notes.append(words["float_counts"])
+    if plan.date_from or plan.date_to:
+        notes.append(words["counted"].format(parts=parts_of(spans, words)))
+    if empty:
+        notes.append(words["no_year"].format(years=parts_of(empty, words)))
+    return text, chart, notes, period_of(times)
+
+
+def parts_of(spans: list[Window], words: dict) -> str:
+    """The months each window covers, as "Mar 2024; Mar 2025"."""
+    parts = []
+    for first, last in spans:
+        start = month_name(f"{first.year}-{first.month:02d}", words["lang"])
+        end = month_name(f"{last.year}-{last.month:02d}", words["lang"])
+        parts.append(start if start == end else f"{start} - {end}")
+    return "; ".join(parts)
 
 
 def float_map(

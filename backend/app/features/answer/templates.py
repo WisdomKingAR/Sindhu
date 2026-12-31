@@ -33,6 +33,39 @@ TEXTS: dict[str, dict[str, str]] = {
     "extract_total_ham": _t("water pumped out", "निकाला गया पानी", "उपसलेले पाणी"),
     "recharge_ham": _t("recharge", "पुनर्भरण", "पुनर्भरण"),
     "extractable_ham": _t("extractable water", "निकालने योग्य पानी", "उपसायोग्य पाणी"),
+    "left_ham": _t(
+        "usable water minus water pumped",
+        "उपयोग लायक पानी घटाव निकाला गया पानी",
+        "वापरण्यायोग्य पाणी वजा उपसलेले पाणी",
+    ),
+    "overdrawn": _t(
+        "none, {value} more was pumped than is usable",
+        "कुछ नहीं, उपयोग लायक से {value} अधिक निकाला गया",
+        "काहीच नाही, वापरण्यायोग्यपेक्षा {value} जास्त उपसले",
+    ),
+    "left_meaning": _t(
+        "This is one year's figure from the assessment: usable water minus water"
+        " pumped. It is not water stored underground.",
+        "यह आकलन के एक साल का आँकड़ा है: उपयोग लायक पानी घटाव निकाला गया पानी। यह ज़मीन के"
+        " नीचे जमा पानी नहीं है।",
+        "हा मूल्यांकनातील एका वर्षाचा आकडा आहे: वापरण्यायोग्य पाणी वजा उपसलेले पाणी. हे"
+        " जमिनीखाली साठलेले पाणी नाही.",
+    ),
+    "extract_irrigation_ham": _t(
+        "water pumped for irrigation",
+        "सिंचाई के लिए निकाला गया पानी",
+        "सिंचनासाठी उपसलेले पाणी",
+    ),
+    "extract_domestic_ham": _t(
+        "water pumped for homes",
+        "घरों के लिए निकाला गया पानी",
+        "घरांसाठी उपसलेले पाणी",
+    ),
+    "extract_industrial_ham": _t(
+        "water pumped for industry",
+        "उद्योग के लिए निकाला गया पानी",
+        "उद्योगासाठी उपसलेले पाणी",
+    ),
     "irrigation": _t("irrigation", "सिंचाई", "सिंचन"),
     "domestic": _t("domestic", "घरेलू", "घरगुती"),
     "industrial": _t("industrial", "औद्योगिक", "औद्योगिक"),

@@ -6,6 +6,10 @@ COVERAGE = """
 SELECT MIN(time), MAX(time) FROM argo_profile WHERE basin = :basin
 """
 
+YEARS = """
+SELECT DISTINCT substr(time, 1, 4) FROM argo_profile WHERE basin = :basin
+"""
+
 SOURCE = """
 SELECT title, url, retrieved_on FROM source WHERE source_id = 'argo_gdac'
 """
@@ -32,6 +36,10 @@ ORDER BY p.profile_id, l.pres_dbar
 
 def coverage(conn: sqlite3.Connection, basin: str) -> tuple[str | None, str | None]:
     return conn.execute(COVERAGE, {"basin": basin}).fetchone()
+
+
+def years(conn: sqlite3.Connection, basin: str) -> set[int]:
+    return {int(row[0]) for row in conn.execute(YEARS, {"basin": basin})}
 
 
 def source(conn: sqlite3.Connection) -> tuple[str, str, str] | None:

@@ -9,7 +9,7 @@ from sqlalchemy import Connection
 from app.core.schema import Place, QueryPlan
 from app.features.answer.templates import hectare_metres, percent, say
 from app.features.groundwater import queries
-from app.features.groundwater.measures import Item
+from app.features.groundwater.measures import Item, columns_of
 from app.features.groundwater.queries import Row
 
 
@@ -60,6 +60,8 @@ class Context:
 
     def show(self, value: float | None, metric: str | None = None) -> str:
         is_stage = (metric or self.metric) == "stage_pct"
+        if (metric or self.metric) == "left_ham" and value is not None and value < 0:
+            return self.say("overdrawn", value=hectare_metres(-value, self.language))
         return (percent if is_stage else hectare_metres)(value, self.language)
 
     def y_label(self) -> str:
@@ -135,6 +137,8 @@ class Context:
 
     def use(self, items: list[Item]) -> None:
         """Record the rows shown and add the notes that go with them."""
+        if self.metric == "left_ham":
+            self.warn("left_meaning")
         for item in items:
             self.used += item.rows
             missing = self.not_printed(item.rows[0].assessment_year)
@@ -148,8 +152,10 @@ class Context:
             self.warn("computed")
             if len({r.assessed_as for r in item.rows}) > 1:
                 self.warn("mixed_total")
-            column = "extract_total_ham" if self.metric == "stage_pct" else self.metric
-            if not missing and any(getattr(r, column) is None for r in item.rows):
+            columns = columns_of(self.metric)
+            if not missing and any(
+                getattr(r, c) is None for r in item.rows for c in columns
+            ):
                 self.warn("missing_in_sum")
 
     def no_data(self) -> Result:
