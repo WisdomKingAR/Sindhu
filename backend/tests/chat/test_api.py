@@ -89,6 +89,7 @@ def client(
     app.dependency_overrides[db.get_engine] = lambda: engine
     app.dependency_overrides[route.get_generate] = lambda: model
     app.dependency_overrides[route.get_translator] = lambda: translator
+    app.dependency_overrides[route.get_web] = lambda: None  # never a live search
     route.reset_state()
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()

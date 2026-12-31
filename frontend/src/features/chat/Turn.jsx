@@ -2,6 +2,7 @@ import ErrorState from '../../shared/ErrorState.jsx'
 import Loading from '../../shared/Loading.jsx'
 import { useI18n } from '../../shared/i18n/I18nContext.jsx'
 import ResultPanel from '../results/ResultPanel.jsx'
+import WebCard from '../results/WebCard.jsx'
 import PlayButton, { textToRead } from '../voice/PlayButton.jsx'
 import Warnings from '../trust/Warnings.jsx'
 import SuggestionChips from './SuggestionChips.jsx'
@@ -38,6 +39,8 @@ export default function Turn(props) {
           <p lang={response.language} className="whitespace-pre-wrap wrap-anywhere">
             {response.text}
           </p>
+
+          {response.web && <WebCard web={response.web} lang={response.language} />}
 
           {readable && <PlayButton text={spoken} language={response.language} />}
 

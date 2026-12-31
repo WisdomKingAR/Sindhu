@@ -1,5 +1,6 @@
 // The only file that talks to the server (contract: docs/02 section 6).
 // Everything that comes back is treated as untrusted and reduced to known shapes.
+import { httpsUrl } from '../format.js'
 
 export const TIMEOUT_MS = 30_000
 // The first recording also loads the speech model.
@@ -97,6 +98,18 @@ function toQuery(query) {
   }
 }
 
+// Links that are not https are dropped, not shown.
+function toWeb(web) {
+  if (!isObject(web) || typeof web.text !== 'string' || !web.text.trim()) return null
+  const links = asList(web.links)
+    .filter(isObject)
+    .flatMap((link) => {
+      const url = httpsUrl(link.url)
+      return url ? [{ title: asText(link.title), url, host: new URL(url).hostname }] : []
+    })
+  return { text: web.text, links, ours: asText(web.ours) || null }
+}
+
 export function toAnswer(body) {
   if (!isObject(body) || !['answer', 'clarify', 'refuse'].includes(body.type)) {
     throw new ApiError('BAD_RESPONSE')
@@ -111,6 +124,7 @@ export function toAnswer(body) {
     query: toQuery(body.query),
     warnings: asTexts(body.warnings),
     suggestions: asTexts(body.suggestions),
+    web: body.type === 'refuse' ? toWeb(body.web) : null,
   }
 }
 

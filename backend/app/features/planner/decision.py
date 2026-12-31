@@ -11,6 +11,7 @@ import datetime
 import logging
 import re
 from collections.abc import Callable
+from dataclasses import replace
 
 from pydantic import ValidationError
 
@@ -49,6 +50,9 @@ OTHER_SEAS = re.compile(
     r"प्रशांत महासागर|अटलांटिक",
     re.IGNORECASE,
 )
+# A refusal with real doubt for one of these is never given a web answer.
+RISKY = ("forecast", "cause", "advice", "unrelated")
+WEB_SURE = 0.7
 STATE_WIDE = {"rank", "category_count", "category_change"}
 WITH_METRIC = {"value", "compare", "trend", "rank"}
 
@@ -84,10 +88,19 @@ def draft_plan(
         return plan
     ocean = answers["domain"].choice == "ocean"
     kind, reason = _request(answers["request"], found.known, ocean)
+    said_by_model = kind == "refuse"
     if OTHER_SEAS.search(question) and kind != "refuse":
         kind, reason = "refuse", "other_sea"
     if kind == "refuse":
-        return stop("refuse", language, messages.REASONS[reason])
+        refused = stop("refuse", language, messages.REASONS[reason])
+        if not said_by_model:
+            return refused
+        chances = answers["request"].probabilities
+        # Doubt: the share given to the risky reasons, or all of it when the
+        # model is not sure that the measurement is simply one we do not hold.
+        sure = chances.get("other_data", 0.0) >= WEB_SURE
+        risk = sum(chances.get(name, 0.0) for name in RISKY) if sure else 1.0
+        return replace(refused, reason=reason, risk=risk)
     if found.places and kind == "missing":
         kind = "data"  # the place is there, and an unnamed figure means the stage
 

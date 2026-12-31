@@ -23,6 +23,7 @@ from app.features.planner.planner import Generate, PlanResult, make_plan
 from app.features.planner.prompt import PROMPT_VERSION
 from app.features.planner.words import script_language
 from app.features.translate.service import Translator
+from app.features.web import service as web
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +54,12 @@ def reply_to(
     generate: Generate | None,
     decide: Decide | None = None,
     translator: Translator | None = None,
+    search: web.Search | None = None,
 ) -> Reply:
-    """`generate` is used when it is given, otherwise `decide` (see route.py)."""
+    """`generate` is used when it is given, otherwise `decide` (see route.py).
+
+    `search` is the web fallback, or None when it is off.
+    """
     session = str(request.session_id)
     last = sessions.get(session)
     with engine.connect() as connection:
@@ -83,6 +88,15 @@ def reply_to(
         reply = _run(planned, connection)
         if planned.plan.action == "query" and planned.plan.language not in CHECKED:
             reply = _in_beta(reply, planned.plan.language, index, translator)
+        facts = None  # None: no web answer for this one
+        if search and web.wanted(planned):
+            language = planned.plan.language
+            facts = web.district_facts(request.message, index, language, connection)
+    # Outside the block: a slow web call must not hold the database open.
+    if facts is not None:
+        found = web.answer(request.message, planned.plan.language, facts, search)
+        if found:
+            reply = reply.model_copy(update={"web": found})
     logger.info("intent=%s type=%s", planned.plan.intent, reply.type)
     sessions.put(session, _next_turn(planned))
     # An estimate expires with its month, so it is not kept.

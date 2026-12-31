@@ -21,6 +21,7 @@ from app.features.groundwater.queries import held_years
 from app.features.planner.decision import Decide
 from app.features.planner.planner import Generate
 from app.features.translate.service import Translator
+from app.features.web import service as web
 
 PER_MINUTE = SlidingWindow(limit=10, seconds=60)
 LLM_PER_DAY = SlidingWindow(limit=500, seconds=24 * 60 * 60)
@@ -34,6 +35,7 @@ def reset_state() -> None:
     """Forget sessions, cached answers and counts. Used by tests."""
     for store in (service.sessions, service.answers, PER_MINUTE, LLM_PER_DAY):
         store.clear()
+    web.reset()
 
 
 def key_is_set() -> bool:
@@ -75,6 +77,20 @@ def get_decide() -> Decide:
     return _call_decisions
 
 
+def get_web() -> web.Search | None:
+    """The web search, only when it is switched on and has its key."""
+    if not key_is_set():
+        return None
+    settings = get_settings()
+    if not settings.web_fallback or not settings.web_api_key:
+        return None
+    return partial(
+        llm.web_search,
+        api_key=settings.web_api_key.get_secret_value(),
+        model=settings.web_model,
+    )
+
+
 @lru_cache
 def get_translator() -> Translator:
     translator = Translator(enabled=public_settings().translation)
@@ -98,9 +114,10 @@ def chat(
     generate: Annotated[Generate | None, Depends(get_generate)],
     decide: Annotated[Decide, Depends(get_decide)],
     translator: TranslatorDep,
+    search: Annotated[web.Search | None, Depends(get_web)],
 ) -> Reply:
     try:
-        return service.reply_to(body, engine, generate, decide, translator)
+        return service.reply_to(body, engine, generate, decide, translator, search)
     except llm.LLMError:
         raise ApiError(
             "LLM_UNAVAILABLE", "The language model is not reachable. Try again."

@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     local_confidence: float = Field(default=0.6, ge=0, le=1)
     gemini_decision_model: str = Field(default="gemini-decision-2", min_length=1)
 
+    # A web answer from Groq beside the refusal, for a measurement we do not hold.
+    # The question is sent to Groq. Off unless asked for, and needs the key.
+    web_fallback: bool = False
+    web_api_key: SecretStr | None = None
+    web_model: str = Field(default="openai/gpt-oss-120b", min_length=1)
+
     # The API can only read. Ingest scripts use the second address to write.
     database_url: str = "sqlite:///file:data/sindhu.db?mode=ro&uri=true"
     ingest_database_url: str = "sqlite:///data/sindhu.db"

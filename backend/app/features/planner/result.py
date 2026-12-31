@@ -17,6 +17,10 @@ class PlanResult:
     # about (its position in pending.places). The next message fills it in.
     pending: QueryPlan | None = None
     asked: int | None = None
+    # Set only when the decision model's refusal option stopped the question: which
+    # one, and the chance it gave to forecast, advice or off topic.
+    reason: str | None = None
+    risk: float = 0.0
 
 
 def suggestions_for(action: str, language: Language) -> list[str]:

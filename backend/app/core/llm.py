@@ -1,11 +1,15 @@
-"""The only file that calls Gemini.
+"""The only file that calls a hosted model: Gemini, and Groq for the web fallback.
 
 generate_json() has a text model write JSON, which the caller must check.
 decide() has the decision model pick one option for each question.
-Both make one call, never retry, and turn every failure into LLMError.
+web_search() has a Groq model search the web and reply in its own words.
+Each makes one call, never retries, and turns every failure into LLMError.
 """
 
 import logging
+import ssl
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -24,9 +28,15 @@ DECISION_TIMEOUT_SECONDS = 10  # it usually answers in about a second
 # Gemini text model in the thinking guide (read 27 Dec 2026).
 THINKING_LEVEL = "low"
 
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+WEB_TIMEOUT_SECONDS = 15  # for the whole call, not for each read
+WEB_MAX_TOKENS = 700
+# A thread is how the whole call gets one deadline: httpx only times each step.
+_web_calls = ThreadPoolExecutor(max_workers=2, thread_name_prefix="web")
+
 
 class LLMError(Exception):
-    """Gemini could not be reached, refused the call, or did not finish."""
+    """A model could not be reached, refused the call, or did not finish."""
 
 
 class Choice(NamedTuple):
@@ -115,3 +125,53 @@ def decide(text: str, questions: dict[str, dict]) -> dict[str, Choice]:
         every = {option: chances.get(option, 0.0) for option in options}
         found[name] = Choice(picked, every[picked], every)
     return found
+
+
+def make_web_client() -> httpx.Client:
+    # The system's certificates: an antivirus may re-sign TLS on this computer.
+    return httpx.Client(
+        verify=ssl.create_default_context(), timeout=WEB_TIMEOUT_SECONDS
+    )
+
+
+def web_search(
+    messages: list[dict],
+    *,
+    api_key: str,
+    model: str,
+    http_client: httpx.Client | None = None,
+) -> dict:
+    """One Groq reply that had to use web search: its message, unchecked.
+
+    Tests pass an http_client that never touches the network.
+    """
+    body = {
+        "model": model,
+        "tools": [{"type": "browser_search"}],
+        "tool_choice": "required",
+        "reasoning_effort": "low",
+        "max_completion_tokens": WEB_MAX_TOKENS,
+        "messages": messages,
+    }
+
+    def post() -> httpx.Response:
+        opened = nullcontext(http_client) if http_client else make_web_client()
+        with opened as client:
+            headers = {"Authorization": f"Bearer {api_key}"}
+            return client.post(GROQ_URL, json=body, headers=headers)
+
+    call = None
+    try:
+        call = _web_calls.submit(post)
+        response = call.result(timeout=WEB_TIMEOUT_SECONDS)
+        if response.status_code != 200:
+            kind = f"status {response.status_code}"
+        else:
+            return response.json()["choices"][0]["message"]
+    except Exception as error:  # noqa: BLE001
+        kind = type(error).__name__
+        if call:  # a call still waiting must not send the question later
+            call.cancel()
+    # Only the kind: the error body and the request hold the question and the key.
+    logger.warning("Web search call failed: %s", kind)
+    raise LLMError(kind)

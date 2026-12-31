@@ -118,6 +118,8 @@ language parts.
 | Water level sensors | 1,616 sensors in 34 districts | January to 30 December 2026 |
 | Argo profiles, Arabian Sea | 6,369 profiles from 113 floats | January 2023 to 30 December 2026 |
 
+The optional web answer is off unless `WEB_FALLBACK=true` and `WEB_API_KEY` (a Groq key) are in `backend/.env`. Its words and figures are not checked; see `docs/00`.
+
 With `AUTO_UPDATE=true` in `backend/.env`, the running app refreshes the sensor and Argo data once
 a week, as a separate process, and keeps the old data if the new data fails its checks. By hand,
 from `backend/`: `python -m ingest.update`. Assessments are yearly and are not automated.
