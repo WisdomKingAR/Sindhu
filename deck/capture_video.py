@@ -29,6 +29,8 @@ CONVERSATIONS = [
     [("profile", "Show a temperature and depth profile in the Arabian Sea")],
     [("series", "How has sea surface temperature changed in the Arabian Sea?")],
     [("refuse", "What is the nitrate level in Nagpur's water?")],
+    [("estimate", "Estimate the water level in Pune for October 2027")],
+    [("download", "Which talukas in Jalgaon district are over-exploited?")],
 ]
 
 
@@ -68,6 +70,20 @@ def trust(page, record):
     page.screenshot(path=OUT / "trust.png")
     record["trust"] = {"panel": box(page, "main > section:nth-of-type(2)"),
                        "query": box(page, "details")}
+    page.set_viewport_size(WIDE)
+
+
+def download(page, record):
+    """Find the CSV button under the chart, press it and keep the file it gives."""
+    page.set_viewport_size(TALL)
+    button = page.get_by_role("button", name="Download CSV")
+    button.wait_for()
+    page.wait_for_timeout(1200)
+    page.screenshot(path=OUT / "download_tall.png")
+    record["download"]["button"] = button.bounding_box()
+    with page.expect_download() as info:
+        button.click()
+    info.value.save_as(OUT / "download.csv")
     page.set_viewport_size(WIDE)
 
 
@@ -124,6 +140,8 @@ def main():
                 ask(page, name, question, record)
                 if name == "jalgaon":
                     trust(page, record)
+                if name == "download":
+                    download(page, record)
                 page.wait_for_timeout(GAP_MS)
             page.close()
         browser.close()
