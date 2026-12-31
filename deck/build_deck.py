@@ -279,7 +279,7 @@ def technical(slide):
 
     zone(1.3, 4.3, "1  Understand", "model", llm=True)
     step(1.45, 5.15, 4.0, 0.66,
-         ["Code first: places, dates, greetings. Water depth needs no model"], "search")
+         ["Code first: places, dates, greetings. Water depth and estimates need no model"], "search")
     step(1.45, 5.89, 4.0, 0.8,
          [[("Model picks from fixed options", {"bold": True})],
           "Gemini (hosted); our Qwen3-0.6B: off"], "choose", fill=BROWN, line=RED)
@@ -289,7 +289,7 @@ def technical(slide):
 
     zone(6.25, 3.25, "2  Fetch", "no model")
     for i, (label, mark) in enumerate((("Groundwater assessments", "document"),
-                                       ("Sensor water levels", "calculator"),
+                                       ("Sensor levels and estimates", "calculator"),
                                        ("Arabian Sea Argo", "globe"))):
         step(6.37, 5.15 + i * 0.74, 3.01, 0.66, [label], mark)
     text(slide, 6.45, 7.45, 2.9, 0.65,
@@ -299,7 +299,7 @@ def technical(slide):
     step(10.3, 5.15, 3.95, 0.8,
          ["Ready sentence in English, Hindi or Marathi; code fills the figures"],
          "calculator")
-    step(10.3, 6.03, 3.95, 0.66, ["Chart or table"], "choose")
+    step(10.3, 6.03, 3.95, 0.66, ["Chart or table, CSV download"], "choose")
     step(10.3, 6.77, 3.95, 0.66, ["Source, period, link and the query"], "document")
     step(10.3, 7.51, 3.95, 0.6, ["Other languages: IndicTrans2, beta"], "globe",
          fill=DARK, line=GREY, dashed=True)
@@ -317,7 +317,8 @@ def technical(slide):
     box(slide, 1.13, 8.95, 3.55, 1.65, fill=DARK2)
     text(slide, 1.3, 8.95, 3.3, 1.65,
          ["GSDA and CGWB report PDFs", "Water sensors, weekly",
-          "Argo floats, weekly"], size=14, anchor=MSO_ANCHOR.MIDDLE, gap=7)
+          "Argo floats, weekly", "Past data, for estimates"],
+         size=13, anchor=MSO_ANCHOR.MIDDLE, gap=3)
     box(slide, 5.15, 8.95, 2.2, 1.65, fill=DARK2)
     text(slide, 5.25, 8.95, 2.0, 1.65, ["Loading scripts", "check the data first"],
          size=14, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, gap=5)
@@ -365,8 +366,8 @@ def technical(slide):
                  fill=DARK if later else DARK2, logo=logos.get(item))
         y += (len(items) if wide else (len(items) + 1) // 2) * 0.40 + 0.1
     text(slide, 1.13, 10.82, 17.7, 0.25,
-         "Built: web app, API, planner, answers, water levels, plain-word explanations, "
-         "Hindi voice input (Marathi untested), beta translation.",
+         "Built: web app, API, planner, answers, water levels, two estimates, CSV download, "
+         "explanations, Hindi voice input (Marathi untested), beta translation.",
          size=13, color=GREY, font=MONO)
 
 
