@@ -16,6 +16,7 @@ from pydantic import (
     WithJsonSchema,
     model_validator,
 )
+from pydantic.json_schema import SkipJsonSchema
 
 Language = Literal["en", "hi", "mr", "gu", "kn", "kok", "ml"]
 Action = Literal["query", "clarify", "refuse"]
@@ -87,6 +88,9 @@ class QueryPlan(StrictModel):
     message: str | None = Field(default=None, max_length=500)
     # "details of Satara": say the other figures too. Left out of the plan when off.
     overview: bool = Field(default=False, exclude_if=lambda on: not on)
+    # A tested guess about a month not measured yet. Set from the words by code only,
+    # so it is left out of the schema a model is given.
+    estimate: SkipJsonSchema[bool] = Field(default=False, exclude_if=lambda on: not on)
 
     @model_validator(mode="after")
     def check_query(self) -> "QueryPlan":

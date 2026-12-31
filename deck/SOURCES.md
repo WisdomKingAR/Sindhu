@@ -19,6 +19,7 @@ Jalgaon district are over-exploited?" Raver 135.34% and Yawal 109.48% match
 | 4 | Maharashtra 2023 to 2025 loaded | `gw_assessment` joined to `unit`: 353, 359, 359 rows, Maharashtra only |
 | 1, 4 | Argo 2023 to 2026 | `argo_profile`: 1,112 (2023), 1,429 (2024), 1,629 (2025) and 2,199 (2026, to 30 Dec) profiles |
 | 4, 7 | Sensor water levels, 2026, to 30 Dec, refreshed weekly (`ingest/update.py`) | `water_reading`: 1,616 sensors, 34 districts, from the CGWB and GSDA telemetry files on the National Water Data Portal |
+| 7 | Two estimates and their tested misses | `python -m ingest.build_estimates`, output of 31 Dec 2026; methods in `backend/research/` |
 | 5, 6 | Of 100 each: English 89, Hindi 88, Marathi 85 correct plans; 27 of 38 misses show the same words and figures; no missed refusal | `python -m app.features.planner.score --file tests/exam_questions.jsonl`, one run, 29 Dec, report in `backend/tests/exam_results/2026-12-29_gemini.txt`. "Same words" was compared after the run. Wording checked by a second AI, not by speakers |
 | 6 | 20 of each 100 should be refused or asked back | 16 refuse and 4 clarify per language in `backend/training/golden_cases.py` |
 | 5 | AquaRAG: 60 queries, 88.3% ran | AquaRAG PDF, Table I |

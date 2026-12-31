@@ -12,6 +12,7 @@ from app.core.db import data_version
 from app.core.schema import ChatRequest, QueryInfo, QueryPlan, Source
 from app.features.answer.templates import CHECKED, say
 from app.features.chat.shapes import CellChart, Reply
+from app.features.estimate import service as estimates
 from app.features.groundwater.executor import execute
 from app.features.levels import service as levels
 from app.features.places.matcher import PlaceIndex
@@ -84,7 +85,8 @@ def reply_to(
             reply = _in_beta(reply, planned.plan.language, index, translator)
     logger.info("intent=%s type=%s", planned.plan.intent, reply.type)
     sessions.put(session, _next_turn(planned))
-    if reply.type == "answer":
+    # An estimate expires with its month, so it is not kept.
+    if reply.type == "answer" and not planned.plan.estimate:
         answers.put(key, (reply, planned.plan))
     return reply
 
@@ -145,6 +147,8 @@ def _run(planned: PlanResult, connection: Connection) -> Reply:
     language = plan.language
     if language not in CHECKED:
         language = "en"  # reply_to translates it, if it can
+    if plan.estimate:
+        return _estimate(plan, language, notes, connection)
     if plan.domain == "ocean":
         return _ocean(plan, language, notes, connection)
     if plan.intent == "side_by_side":
@@ -182,6 +186,19 @@ def _stopped(planned: PlanResult) -> Reply:
         text=text,
         warnings=planned.notes,
         suggestions=planned.suggestions,
+    )
+
+
+def _estimate(
+    plan: QueryPlan, language: str, notes: list[str], connection: Connection
+) -> Reply:
+    found = estimates.run(plan, language, connection.connection.driver_connection)
+    return Reply(
+        type=found["status"],
+        language=language,
+        text=found["text"],
+        sources=[Source.model_validate(s) for s in found["sources"]],
+        warnings=notes + found["warnings"],
     )
 
 

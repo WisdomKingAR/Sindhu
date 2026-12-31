@@ -25,6 +25,7 @@ TEST = range(2015, 2026)
 MIN_WELLS = 5  # a district needs this many in a year
 NAMES = {
     "Ahmadnagar": "Ahilyanagar",
+    "Ahmednagar": "Ahilyanagar",  # as the manual file spells it
     "Aurangabad": "Chhatrapati Sambhajinagar",
     "Buldana": "Buldhana",
     "Osmanabad": "Dharashiv",
@@ -54,15 +55,21 @@ def octobers() -> tuple[pd.DataFrame, pd.Series]:
     return data.pivot_table("depth", "year", "Well ID", "median"), district
 
 
-def errors(table: pd.DataFrame, district: pd.Series, years: range) -> pd.DataFrame:
-    """One row per district and year: how far each method missed, in metres."""
+def errors(
+    table: pd.DataFrame, district: pd.Series, years: range, ahead: int = 1
+) -> pd.DataFrame:
+    """One row per district and year: how far each method missed, in metres.
+
+    `ahead` is how many years before the measured one the last known reading is.
+    """
     rows = []
     for year in years:
-        past = table.loc[: year - 1]
-        # Same wells for every method: read this year, last year and 5 times before.
+        past = table.loc[: year - ahead]
+        # Same wells for every method: read this year, `ahead` years before and
+        # 5 times up to then.
         wells = table.columns[
             table.loc[year].notna()
-            & table.loc[year - 1].notna()
+            & table.loc[year - ahead].notna()
             & (past.notna().sum() >= 5)
         ]
         history = past[wells].ffill()

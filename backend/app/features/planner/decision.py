@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from app.core.llm import Choice
 from app.core.schema import Language, Place, QueryPlan
 from app.features.answer.templates import say as say_word
-from app.features.places.matcher import PlaceIndex
+from app.features.places.matcher import PlaceIndex, match_place
 from app.features.places.scan import (
     DISTRICT_WORDS,
     UNIT_WORDS,
@@ -61,7 +61,11 @@ def draft_plan(
     decide: Decide,
 ) -> PlanResult | None:
     """A plan with names as typed. None when the question is not clear enough."""
+    if previous and previous.estimate:  # "and in 2023?" must not stay a guess
+        previous = None
     found = scan(index, question)
+    if estimate := _estimate(question, chosen, index, found):  # no model needed
+        return estimate
     if report := _state_report(question, chosen, found):  # no model needed
         return report
     if words.asks_water_level(question):  # no model needed
@@ -195,6 +199,40 @@ def _water_level(
         return stop("clarify", language, messages.WHICH_PLACE, pending=pending, asked=0)
     plan = _build(language, fields)
     return PlanResult(plan, _notes(question, found, plan)) if plan else None
+
+
+def _estimate(
+    question: str, chosen: Language | None, index: PlaceIndex, found: Found
+) -> PlanResult | None:
+    """A guess for the sea, or for districts we hold. None leaves the question be."""
+    places, other = [], list(found.other_words)
+    for place in found.places:
+        if words.estimate_word(place.name):
+            other += [word.key for word in split_words(place.name)]
+        else:
+            places.append(place)
+    unread = [name for name in found.ignored if not words.estimate_word(name)]
+    kind = words.asks_estimate(question, other)
+    if not kind or found.region or unread:
+        return None
+    language = chosen or words.script_language(question)
+    language = language or _devanagari_or_english(question)
+    if kind == "sea":
+        if places:  # there is no estimate for one part of the sea
+            return None
+        fields = {"domain": "ocean", "metric": "temp_c", "basin": BASIN}
+    else:
+        held = ("ok", "ambiguous")
+        if any(p.level == "state" for p in places):
+            return None
+        if any(match_place(index, p).status not in held for p in places):
+            return None
+        fields = {"domain": "groundwater", "metric": "water_level_m", "places": places}
+    fields |= {"intent": "compare" if len(places) > 1 else "value", "estimate": True}
+    plan = _build(language, fields)
+    if kind == "water" and not places:
+        return stop("clarify", language, messages.WHICH_PLACE, pending=plan, asked=0)
+    return PlanResult(plan)
 
 
 def _build(language: Language, fields: dict) -> QueryPlan | None:

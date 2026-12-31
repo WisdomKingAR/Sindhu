@@ -79,7 +79,19 @@ flowchart TD
 - Water depth from sensors, by district.
 - Arabian Sea temperature and salinity from Argo floats.
 
-It refuses forecasts, causes, other states and anything outside these.
+- A CSV download of the data behind a chart or table.
+- Two tested estimates, plain averaging of past measurements:
+
+| Estimate | Missed by, in past tests | A simple guess missed by |
+|---|---|---|
+| Arabian Sea surface temperature, January 2027 | 0.26 C | 0.44 C (same month last year) |
+| District groundwater depth, October 2027 | 1.04 m | 1.27 m (repeat the last reading) |
+
+The water estimate is only a little better than the simple guess, and uses hand measured dug wells,
+which read much shallower than today's sensors. Build both with `python -m ingest.build_estimates`
+from `backend/`.
+
+It refuses other forecasts, causes, other states and anything outside these.
 
 ## What is where
 | Folder | What is in it |
@@ -88,7 +100,7 @@ It refuses forecasts, causes, other states and anything outside these.
 | `backend/ingest/` | Scripts that load the reports, sensor readings and Argo data into SQLite |
 | `backend/tests/` | Tests, the test questions and the exam results |
 | `backend/training/` | Makes the training lines and exam questions for our planner |
-| `backend/research/` | Two forecast experiments. Not used by the app |
+| `backend/research/` | The two forecast tests. The estimates reuse their methods |
 | `frontend/src/` | The web page: chat, results, trust panels, voice |
 | `data/tables/` | Tables taken from the published report PDFs |
 | `docs/` | Specifications and decisions. `docs/history/` holds the early plans |

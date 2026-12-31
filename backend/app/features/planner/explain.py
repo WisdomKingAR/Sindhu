@@ -186,7 +186,8 @@ AGAIN = _phrases(
 MARATHI = {
     key(w)
     for w in word_list(
-        "म्हणजे काय आहे सांगा सोप्या समजले शकता नमस्कार किती पातळी पाणी पाण्याची मधील"
+        "म्हणजे काय आहे सांगा सोप्या समजले शकता नमस्कार किती पातळी पाणी पाण्याची मधील "
+        "असेल राहील खोल पुढच्या पुढील येत्या"
     )
 }
 
@@ -275,6 +276,10 @@ def explain(
         result = stop("clarify", language, HELP, pending=previous)
         return replace(result, suggestions=messages.SUGGESTIONS[language])
     if words in AGAIN:
+        if previous and previous.estimate:  # say the same guess again
+            return PlanResult(
+                QueryPlan(**previous.model_dump() | {"language": language})
+            )
         ground = previous and previous.domain == "groundwater"
         if ground and len(previous.places) == 1:
             again = previous.model_dump() | {

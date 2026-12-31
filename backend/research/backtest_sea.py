@@ -77,17 +77,21 @@ def year_of_readings(year: int) -> pd.DataFrame:
     return pd.concat([pd.read_csv(path, skiprows=[1]) for path in paths])
 
 
-def monthly() -> pd.Series:
-    """Mean surface temperature of each month: one value per profile, then averaged."""
+def profiles() -> pd.DataFrame:
+    """One surface temperature and time per float cycle."""
     data = pd.concat([year_of_readings(y) for y in YEARS])
     adjusted = data.data_mode.isin(["A", "D"])
     temp = data.temp.where(~adjusted, data.temp_adjusted)
     flag = data.temp_qc.where(~adjusted, data.temp_adjusted_qc)
     data = data.assign(t=temp)[pd.to_numeric(flag, errors="coerce").isin(QC_GOOD)]
     data = data.dropna(subset=["t"])
-    profile = data.groupby(["platform_number", "cycle_number"]).agg(
+    return data.groupby(["platform_number", "cycle_number"]).agg(
         t=("t", "mean"), time=("time", "first")
     )
+
+
+def monthly(profile: pd.DataFrame) -> pd.Series:
+    """Mean surface temperature of each month: one value per profile, then averaged."""
     month = pd.to_datetime(profile.time).dt.strftime("%Y-%m")
     floats = profile.index.get_level_values(0)
     grouped = profile.assign(month=month, float=floats).groupby("month")
@@ -120,7 +124,7 @@ def estimates(series: pd.Series, ahead: int) -> pd.DataFrame:
 
 
 def main() -> None:
-    series = monthly()
+    series = monthly(profiles())
     print(
         f"{series.notna().sum()} months, {series.index.min()} to {series.index.max()}"
     )

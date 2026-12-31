@@ -130,6 +130,10 @@ def spoken_years(text: str) -> str:
     return SPOKEN_YEAR.sub(lambda said: str(2000 + SPOKEN_NUMBERS[said.group(1)]), text)
 
 
+def today() -> datetime.date:
+    return datetime.date.today()
+
+
 def script_language(question: str) -> str | None:
     """A language that has a script of its own. Devanagari and Latin are shared."""
     return next((lang for lang, s in SCRIPTS.items() if s.search(question)), None)
@@ -305,6 +309,10 @@ _WATER_LEVEL = re.compile(
 _NOT_A_READING = re.compile(
     r"\bwhy\b|\bwill\b|\bpredict|\bforecast|\bfuture\b|\bnext\b|\bvillage\b|\bwell\b|"
     r"borewell|\bmy\b|\bsea\b|क्यों|का घसर|कारण|भविष्य|अगले|पुढ|होईल|(?<![\u0900-\u097F])(गाव|गांव)|विहीर|"
+    # Another time than now: today's reading would be the wrong answer.
+    r"\btomorrow\b|\byesterday\b|\bsummer\b|\bwinter\b|\bmonsoon\b|\bago\b|\bagle\b|"
+    r"\b(last|this) (year|month|week|october)\b|\b(\d+|two|three|five|ten) years\b|"
+    r"पिछले|पिछली|मागील|(?<![\u0900-\u097F])(कल|उद्या)(?![\u0900-\u097F])|"
     r"बोअर|कुआँ|कुएँ|माझ्या|मेरे|समुद्र|सागर|"
     # A question about the government rating or the reserve is not a sensor reading.
     r"critical|\bsafe\b|exploit|abundant|reserve|categor|\bstage\b|extract|recharge|"
@@ -347,3 +355,137 @@ def asks_state_report(question: str, names_state: bool) -> bool:
     if _STRESSED.search(question) and _PLENTY.search(question):
         return True
     return names_state and bool(_REPORT.search(question))
+
+
+# The two estimates held: (year, month). ingest/build_estimates.py builds these.
+SEA_TARGET = (2027, 1)
+WATER_TARGET = (2027, 10)
+
+
+def _keys(text: str) -> set[str]:
+    return {key(word) for word in word_list(text)}
+
+
+# An estimate is given only when every word besides the place is on these lists, so
+# anything else asked (why, recharge, my well, salinity, a summer) never matches.
+_GUESS = _keys(
+    "estimate estimated estimation predict predicted prediction forecast expect "
+    "expected likely future अनुमान अनुमानित पूर्वानुमान भविष्यवाणी अंदाज अंदाज़ा अंदाजा"
+)
+# "How deep will it be", which asks for a guess without saying so.
+_FUTURE = _keys("will would going होगा होगी रहेगा रहेगी असेल राहील होईल")
+_HOW = _keys("how what कितना कितनी कितने क्या किती काय")
+_NEXT = _keys("next coming upcoming अगले अगला अगली आने पुढच्या पुढील पुढचा येत्या येणाऱ्या")
+_THIS = _keys("this इस या")
+_MONTH = _keys("month महीने महीना महिन्यात महिन्यामध्ये महिन्याचे महिन्याचा महिना")
+_YEAR = _keys("year साल वर्ष वर्षी वर्षीच्या वर्षात वर्षाच्या वर्षाचा वर्षाची")
+_AFTER_NEXT = _keys("वाले वाला वाली")  # "आने वाले साल"
+_COMMON = _keys(
+    "a an the of in for at on by to be is are s it its me us please pls can could you "
+    "do tell give show say get about value average will how what would going and "
+    "और आणि "
+    "का की के को में लिए लिये क्या है हैं तक बताओ बताइए बताएं दो दीजिए दें मुझे जरा ज़रा "
+    "कर करें करो सकते सकता हो आप होगा होगी रहेगा रहेगी कितना कितनी कितने "
+    "चा ची चे च्या साठी मध्ये मधील आहे असेल राहील होईल सांगा द्या करा मला जरा किती काय "
+    "शकता का तुम्ही"
+)
+_WATER_THING = _keys(
+    "water groundwater ground पानी पाणी जल भूजल पाण्याची पाण्याचा भूजलाची भूजलाचा "
+    "जलस्तर जलपातळी"
+)
+_WATER_DEPTH = _keys(
+    "depth deep level table गहरा गहरी गहराई स्तर जलस्तर खोल खोली खोलीवर पातळी पातळीचा "
+    "पातळीची खाली नीचे जलपातळी groundwater भूजल"
+)
+_WATER = (
+    _WATER_THING
+    | _WATER_DEPTH
+    | _keys(
+        "district taluka tehsil जिले ज़िले जिला ज़िला "
+        "जिल्हा जिल्ह्यात जिल्ह्याची जिल्ह्यातील तालुका तालुके तालुक्यात तालुक्यातील"
+    )
+)
+_SEA_THING = _keys("sea सागर समुद्र समुद्राचे समुद्राचं समुद्राच्या समुद्राचा समुद्रातील")
+_SEA_HEAT = _keys(
+    "temperature temperatures warm hot तापमान तापमानाचा तापमानाची गर्म गरम उष्ण"
+)
+_SEA = (
+    _SEA_THING | _SEA_HEAT | _keys("arabian अरब अरबी surface सतह सतही पृष्ठभाग पृष्ठभागाचे")
+)
+
+
+def _after(start: datetime.date, month: int) -> tuple[int, int]:
+    """The next time this month comes round, strictly after today."""
+    return start.year + (month <= start.month), month
+
+
+def _is_target(keys: list[str], target: tuple[int, int], sea: bool) -> bool:
+    """True when no period is named, or every one named is the target."""
+    now = today()
+    named_months, named_years, next_month = set(), set(), False
+    for at, word in enumerate(keys):
+        if month := _month(word):
+            named_months.add(month)
+        if word.isdecimal():
+            named_years.add(int(word))  # any other number is refused here too
+        if word in _THIS:  # "this month" is now, "this October" this year's
+            unit = keys[at + 1] if at + 1 < len(keys) else ""
+            if unit in _MONTH:
+                if (now.year, now.month) != target:
+                    return False
+                next_month = True  # one month is named, as sea needs
+            elif (
+                (month := _month(unit))
+                and (now.year, month) != target
+                or unit in _YEAR
+                and now.year != target[0]
+            ):
+                return False
+        if word not in _NEXT:
+            continue
+        rest = [w for w in keys[at + 1 :] if w not in _AFTER_NEXT]
+        unit = rest[0] if rest else ""
+        if unit in _MONTH:
+            next_month = True
+            if (now.year + now.month // 12, now.month % 12 + 1) != target:
+                return False
+        elif unit in _YEAR:
+            named_years.add(now.year + 1)
+        elif not (month := _month(unit)) or _after(now, month) != target:
+            return False
+    if named_years - {target[0]} or named_months - {target[1]}:
+        return False
+    if named_months and _after(now, target[1]) != target:
+        return target[1] == now.month and named_years <= {target[0]}
+    # A year alone is not one month of the sea.
+    return not (sea and named_years and not (named_months or next_month))
+
+
+_PERIODS = _NEXT | _MONTH | _YEAR | _AFTER_NEXT | _THIS
+
+
+def estimate_word(name: str) -> bool:
+    """True when every word is one of ours, so it was not the name of a place.
+
+    The scanner takes an unknown first word, such as "Forecast", for a place.
+    """
+    ours = _GUESS | _FUTURE | _COMMON | _PERIODS | _WATER | _SEA
+    keys = [key(word.text) for word in split_words(name)]
+    return all(w in ours or _month(w) for w in keys)
+
+
+def asks_estimate(question: str, other_words: list[str]) -> str | None:
+    """ "water", "sea" or None. `other_words` are the words that name no place."""
+    said = set(other_words)
+    future = said & _FUTURE and said & _HOW
+    if not (said & _GUESS or future):
+        return None
+    rest = {w for w in said - _GUESS - _PERIODS if not (_month(w) or w.isdecimal())}
+    for kind, allowed, needed, target in (
+        ("water", _WATER, (_WATER_THING, _WATER_DEPTH), WATER_TARGET),
+        ("sea", _SEA, (_SEA_THING, _SEA_HEAT), SEA_TARGET),
+    ):
+        if rest <= _COMMON | allowed and all(said & group for group in needed):
+            keys = [key(word.text) for word in split_words(question)]
+            return kind if _is_target(keys, target, kind == "sea") else None
+    return None

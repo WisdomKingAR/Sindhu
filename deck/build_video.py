@@ -258,7 +258,7 @@ def compose() -> None:
     # 16. Limits and close.
     card_scene("end", 119.3, TOTAL,
                f'<div class="lockup">{mark("end-m2", 119.4, 230)}<div id="end-t" class="title">Sindhu</div></div>'
-               '<div id="end-s" class="sub">Maharashtra first. Yearly assessments, no forecasts yet.</div>'
+               '<div id="end-s" class="sub">Maharashtra first. Yearly assessments, two tested estimates.</div>'
                '<div id="end-v" class="heading">Team VAST · Webathon 3.0</div>'
                '<div id="end-m" class="credit">Music: Sascha Ende, ende.app (CC BY 4.0)</div>', "iris")
     rise("end-t", 119.6, 60)

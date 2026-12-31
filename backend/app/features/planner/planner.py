@@ -71,6 +71,8 @@ def make_plan(
         else:
             decide = llm.decide
     if generate:
+        if previous and previous.estimate:  # see draft_plan
+            previous = None
         plan = _ask_model(question, previous, generate)
         if plan is None:
             return stop("clarify", chosen or "en", messages.UNCLEAR)
@@ -158,12 +160,16 @@ def _ask_model(
     # The question travels as a JSON string, so it cannot pose as another field.
     request: dict = {"question": question}
     if previous:
-        request["previous_plan"] = previous.model_dump(mode="json")
+        request["previous_plan"] = previous.model_dump(
+            mode="json", exclude={"estimate"}
+        )
     for _ in range(2):
         prompt = json.dumps(request, ensure_ascii=False)
         reply = generate(SYSTEM, prompt, plan_schema())
         try:
-            return QueryPlan.model_validate_json(reply)
+            plan = QueryPlan.model_validate_json(reply)
+            plan.estimate = False  # only the words may set it
+            return plan
         except ValidationError as error:
             problems = "; ".join(
                 f"{'.'.join(str(part) for part in e['loc']) or 'plan'}: {e['msg']}"
