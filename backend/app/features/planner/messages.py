@@ -139,9 +139,9 @@ SECOND_PLACE: Texts = {
 # Why a question is refused, one for each refusing option in choices.py.
 REASONS: dict[str, Texts] = {
     "forecast": {
-        "en": "I cannot predict the future. We hold only published past figures.",
-        "hi": "मैं भविष्य का अनुमान नहीं लगा सकता। हमारे पास केवल प्रकाशित पुराने आँकड़े हैं।",
-        "mr": "मी भविष्याचा अंदाज देऊ शकत नाही. आमच्याकडे फक्त प्रकाशित जुनी आकडेवारी आहे.",
+        "en": "I cannot predict that. I only estimate two things: Arabian Sea surface temperature for January 2027, and a district's water depth for October 2027.",
+        "hi": "मैं इसका अनुमान नहीं लगा सकता। मैं केवल दो अनुमान देता हूँ: जनवरी 2027 के लिए अरब सागर की सतह का तापमान, और अक्टूबर 2027 के लिए किसी जिले में पानी की गहराई।",
+        "mr": "मी याचा अंदाज देऊ शकत नाही. मी फक्त दोन अंदाज देतो: जानेवारी 2027 साठी अरबी समुद्राच्या पृष्ठभागाचे तापमान, आणि ऑक्टोबर 2027 साठी एखाद्या जिल्ह्यातील पाण्याची खोली.",
     },
     "cause": {
         "en": "I cannot explain causes. Our data holds figures, not reasons.",
