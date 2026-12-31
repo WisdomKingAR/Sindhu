@@ -20,24 +20,24 @@ TEXT = {
         "{sensors} सेन्सरने मोजले. शेवटची नोंद: {day}.",
     ),
     "steady": _t(
-        "Compared with May, before the rains, it is about the same.",
-        "बारिश से पहले, मई की तुलना में लगभग उतना ही है।",
-        "पावसाआधीच्या मे महिन्याच्या तुलनेत जवळपास तेवढेच आहे.",
+        "Compared with May {year}, before the rains, it is about the same.",
+        "बारिश से पहले, मई {year} की तुलना में लगभग उतना ही है।",
+        "पावसाआधीच्या मे {year} महिन्याच्या तुलनेत जवळपास तेवढेच आहे.",
     ),
     "risen": _t(
-        "Compared with May, before the rains, the water is {metres} metres higher, "
+        "Compared with May {year}, before the rains, the water is {metres} metres higher, "
         "so wells reach it more easily.",
-        "बारिश से पहले, मई की तुलना में पानी {metres} मीटर ऊपर आया है, इसलिए कुओं "
+        "बारिश से पहले, मई {year} की तुलना में पानी {metres} मीटर ऊपर आया है, इसलिए कुओं "
         "को आसानी से मिलता है।",
-        "पावसाआधीच्या मे महिन्याच्या तुलनेत पाणी {metres} मीटर वर आले आहे, त्यामुळे "
+        "पावसाआधीच्या मे {year} महिन्याच्या तुलनेत पाणी {metres} मीटर वर आले आहे, त्यामुळे "
         "विहिरींना ते सहज मिळते.",
     ),
     "fallen": _t(
-        "Compared with May, before the rains, the water is {metres} metres deeper, "
+        "Compared with May {year}, before the rains, the water is {metres} metres deeper, "
         "so wells have to reach further down.",
-        "बारिश से पहले, मई की तुलना में पानी {metres} मीटर और नीचे गया है, इसलिए "
+        "बारिश से पहले, मई {year} की तुलना में पानी {metres} मीटर और नीचे गया है, इसलिए "
         "कुओं को ज़्यादा गहराई तक जाना पड़ता है।",
-        "पावसाआधीच्या मे महिन्याच्या तुलनेत पाणी {metres} मीटर खोल गेले आहे, त्यामुळे "
+        "पावसाआधीच्या मे {year} महिन्याच्या तुलनेत पाणी {metres} मीटर खोल गेले आहे, त्यामुळे "
         "विहिरींना अधिक खोल जावे लागते.",
     ),
     "verdict": _t(

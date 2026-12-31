@@ -44,7 +44,7 @@ flowchart TD
   end
 
   db[("One SQLite file")]
-  load["Loading scripts, run beforehand<br/>reports, sensors, Argo"]
+  load["Loading scripts<br/>reports by hand, sensors and Argo weekly"]
 
   user -->|types or speaks| screen
   screen --> state --> client
@@ -103,8 +103,12 @@ language parts.
 | Data | How much | Period |
 |---|---|---|
 | Groundwater assessments, Maharashtra | 1,071 rows for 359 talukas | 2023 to 2025 |
-| Water level sensors | 1,616 sensors in 34 districts | January to 27 December 2026 |
-| Argo profiles, Arabian Sea | 6,308 profiles from 102 floats | January 2023 to 27 December 2026 |
+| Water level sensors | 1,616 sensors in 34 districts | January to 30 December 2026 |
+| Argo profiles, Arabian Sea | 6,369 profiles from 113 floats | January 2023 to 30 December 2026 |
+
+With `AUTO_UPDATE=true` in `backend/.env`, the running app refreshes the sensor and Argo data once
+a week, as a separate process, and keeps the old data if the new data fails its checks. By hand,
+from `backend/`: `python -m ingest.update`. Assessments are yearly and are not automated.
 
 The database is not in git. The loading steps below build it. Sources are in
 [docs/DATA_LINKS.md](docs/DATA_LINKS.md).

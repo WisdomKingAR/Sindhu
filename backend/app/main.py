@@ -5,7 +5,8 @@ Run from backend/:  uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 import logging
 import traceback
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -14,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.core import updater
 from app.core.db import public_settings
 from app.features.chat.errors import ApiError
 from app.features.chat.route import router
@@ -44,7 +46,17 @@ def where(error: BaseException) -> str:
     return " > ".join(f"{Path(s.filename).name}:{s.lineno} {s.name}" for s in steps)
 
 
-app = FastAPI(title="Sindhu", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    stop = updater.start(public_settings().auto_update)
+    yield
+    if stop:
+        stop.set()
+
+
+app = FastAPI(
+    title="Sindhu", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
+)
 app.include_router(router)
 app.include_router(voice_router)
 app.include_router(speech_router)

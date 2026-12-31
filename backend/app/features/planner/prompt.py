@@ -4,6 +4,7 @@ The examples were written for this file. They are never copied from
 tests/gold_questions.jsonl, because that would spoil the score.
 """
 
+import datetime
 import json
 
 PROMPT_VERSION = "planner-4"
@@ -11,8 +12,13 @@ PROMPT_VERSION = "planner-4"
 # Update these when more data is loaded.
 HELD_STATE = "Maharashtra"
 HELD_YEARS = (2023, 2024, 2025)
-OCEAN_YEARS = (2023, 2024, 2025, 2026)  # Argo profiles, 2026 up to the last load
 YEARS_TEXT = ", ".join(str(year) for year in HELD_YEARS)
+
+
+def ocean_years() -> tuple[int, ...]:
+    """Years an Argo profile can be from. The app may run across a new year."""
+    return tuple(range(2023, datetime.date.today().year + 1))
+
 
 RULES = f"""\
 You turn one question into a JSON query plan. You never answer the question.

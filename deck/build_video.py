@@ -17,7 +17,7 @@ SHOTS = ROOT / "brag-output" / "assets"
 FONTS = ROOT / "frontend" / "node_modules" / "@fontsource"
 BRAG = Path.home() / ".claude" / "skills" / "brag" / "assets"
 MUSIC = "happy-beats-business-moves-vol-12-by-ende-dot-app.mp3"
-TOTAL = 117.3
+TOTAL = 124.3
 
 # The app window on the 1920x1080 canvas, and how screenshot pixels map into it.
 WIN_X, WIN_Y, WIN_W, WIN_H = 192, 184, 1536, 864
@@ -242,17 +242,30 @@ def compose() -> None:
         rise(f"how-{n}", 105.2 + i * 1.09, 60)
         sound(105.2 + i * 1.09, "casino/card-place-1.ogg", 0.5)
 
-    # 15. Limits and close.
-    card_scene("end", 112.3, TOTAL,
-               f'<div class="lockup">{mark("end-m2", 112.4, 230)}<div id="end-t" class="title">Sindhu</div></div>'
+    # 15. Keeping the data current.
+    facts = [("Weekly", "While the app runs, it fetches new sensor and ocean readings."),
+             ("Checked", "A download that is short or fails is turned away."),
+             ("Kept", "The old data stays until the new data passes."),
+             ("Yearly", "Assessments are not automated.")]
+    cards = "".join(f'<div id="fresh-{i}" class="step"><div class="st">{a}</div><div class="sd">{b}</div></div>'
+                    for i, (a, b) in enumerate(facts))
+    card_scene("fresh", 112.3, 119.3, f'<div id="fresh-t" class="heading">The data keeps up</div><div class="steps">{cards}</div>', "up")
+    rise("fresh-t", 112.6)
+    for i in range(len(facts)):
+        rise(f"fresh-{i}", 113.2 + i * 0.8, 60)
+        sound(113.2 + i * 0.8, "casino/card-place-1.ogg", 0.5)
+
+    # 16. Limits and close.
+    card_scene("end", 119.3, TOTAL,
+               f'<div class="lockup">{mark("end-m2", 119.4, 230)}<div id="end-t" class="title">Sindhu</div></div>'
                '<div id="end-s" class="sub">Maharashtra first. Yearly assessments, no forecasts yet.</div>'
                '<div id="end-v" class="heading">Team VAST · Webathon 3.0</div>'
                '<div id="end-m" class="credit">Music: Sascha Ende, ende.app (CC BY 4.0)</div>', "iris")
-    rise("end-t", 112.6, 60)
-    rise("end-s", 113.1)
-    rise("end-v", 113.8)
-    rise("end-m", 114.4, 10)
-    sound(112.6, "impact/impactBell_heavy_000.ogg", 0.45)
+    rise("end-t", 119.6, 60)
+    rise("end-s", 120.1)
+    rise("end-v", 120.8)
+    rise("end-m", 121.4, 10)
+    sound(119.6, "impact/impactBell_heavy_000.ogg", 0.45)
 
 
 def audio() -> str:
@@ -261,7 +274,9 @@ def audio() -> str:
     for ident, start, length, volume, fade_in, fade_out in (
             ("m1", 0.0, 53.8, 0.30, 0.8, 0.4), ("m2", 53.8, 5.8, 0.07, 0.3, 0.3),
             ("m3", 59.6, TOTAL - 59.6, 0.30, 0.6, 3.0)):
-        tags.append(f'<audio id="{ident}" data-start="{t(start)}" data-duration="{t(length)}" data-media-start="{t(start)}" '
+        # The track is 117.3 s long, so the last part resumes 7 s back, from under the voice.
+        media = start - 7.0 if ident == "m3" else start
+        tags.append(f'<audio id="{ident}" data-start="{t(start)}" data-duration="{t(length)}" data-media-start="{t(media)}" '
                     f'data-track-index="10" data-volume="{volume}" data-fade-in="{fade_in}" data-fade-out="{fade_out}" '
                     f'src="assets/music/{MUSIC}"></audio>')
     tags.append('<audio id="vo" data-start="54.00" data-duration="5.26" data-track-index="11" data-volume="1" src="assets/voice.wav"></audio>')

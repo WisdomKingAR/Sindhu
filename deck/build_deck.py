@@ -316,8 +316,8 @@ def technical(slide):
          font=MONO, bold=True)
     box(slide, 1.13, 8.95, 3.55, 1.65, fill=DARK2)
     text(slide, 1.3, 8.95, 3.3, 1.65,
-         ["GSDA and CGWB report PDFs", "Water level sensors, 2026",
-          "Argo floats, 2023 to 2026"], size=14, anchor=MSO_ANCHOR.MIDDLE, gap=7)
+         ["GSDA and CGWB report PDFs", "Water sensors, weekly",
+          "Argo floats, weekly"], size=14, anchor=MSO_ANCHOR.MIDDLE, gap=7)
     box(slide, 5.15, 8.95, 2.2, 1.65, fill=DARK2)
     text(slide, 5.25, 8.95, 2.0, 1.65, ["Loading scripts", "check the data first"],
          size=14, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, gap=5)
@@ -693,7 +693,7 @@ def feasibility(slide):
           "SQLite file; no GPU needed for planning.",
           "Planner model is a hosted API.",
           "Hindi voice input; Marathi untested.",
-          "District water levels from sensors, to 27 Dec 2026.",
+          "Sensor and ocean data refresh weekly, with checks.",
           "Explains terms in plain words.",
           "Own planner runs on the laptop; hosted model still ahead."]),
         ("Limits and risks", RED,

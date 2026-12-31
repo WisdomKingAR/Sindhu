@@ -67,9 +67,10 @@ def clean(table: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
         depth_m=-pd.to_numeric(table[DEPTH], errors="coerce"),
         district=table["District"].str.strip().replace(DISTRICTS),
         # Some names are shared by different wells, so the position is part of the id.
-        station_id=table[["Agency", "Station", "Latitude", "Longitude"]]
+        # Joined by column: row by row took minutes and 3.7 GB on a laptop.
+        station_id=table["Agency"]
         .astype(str)
-        .agg("|".join, axis=1),
+        .str.cat(table[["Station", "Latitude", "Longitude"]].astype(str), sep="|"),
     )
     unreadable = table["when"].isna() | table["depth_m"].isna()
     faulty = ~unreadable & ~table["depth_m"].between(0, MAX_DEPTH_M, inclusive="right")

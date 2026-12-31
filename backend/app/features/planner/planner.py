@@ -22,7 +22,7 @@ from app.features.planner import filters, messages
 from app.features.planner.decision import Decide, draft_plan
 from app.features.planner.explain import explain
 from app.features.planner.messages import say
-from app.features.planner.prompt import HELD_YEARS, OCEAN_YEARS, SYSTEM
+from app.features.planner.prompt import HELD_YEARS, SYSTEM, ocean_years
 from app.features.planner.result import PlanResult, stop, suggestions_for
 from app.features.planner.words import spoken_years
 
@@ -120,10 +120,9 @@ def _check(
         return drafted
     plan.years = sorted(set(plan.years or [])) or None
     if plan.domain != "groundwater":
-        if plan.years and not set(plan.years) & set(OCEAN_YEARS):
-            years = ", ".join(str(year) for year in OCEAN_YEARS)
-            texts = messages.OCEAN_YEAR_NOT_HELD
-            return stop("refuse", plan.language, texts, pending=plan, years=years)
+        if plan.years and not set(plan.years) & set(ocean_years()):
+            texts, first = messages.OCEAN_YEAR_NOT_HELD, str(ocean_years()[0])
+            return stop("refuse", plan.language, texts, pending=plan, years=first)
         return drafted
     region = scan(index, question).region
     if region:
@@ -136,7 +135,9 @@ def _check(
             asked=0,
             name=region,
         )
-    if plan.years and not set(plan.years) <= set(HELD_YEARS):
+    # Sensor readings have their own years, which the levels answer checks.
+    sensors = plan.metric == "water_level_m"
+    if plan.years and not sensors and not set(plan.years) <= set(HELD_YEARS):
         years = ", ".join(str(year) for year in HELD_YEARS)
         texts = messages.YEAR_NOT_HELD
         return stop("refuse", plan.language, texts, pending=plan, years=years)

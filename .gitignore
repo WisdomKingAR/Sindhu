@@ -40,3 +40,8 @@ brag-output*/
 
 # Editor settings
 .vscode/
+
+# written by the weekly update
+data/update_status.json*
+data/update.lock
+*.bak

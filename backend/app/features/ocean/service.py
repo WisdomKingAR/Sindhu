@@ -4,6 +4,7 @@ run() is the only entry point. It reads the database, never writes, and fills ev
 number from code.
 """
 
+import calendar
 import datetime
 import sqlite3
 from itertools import groupby
@@ -35,6 +36,8 @@ def run(plan: QueryPlan, lang: str, conn: sqlite3.Connection) -> dict:
     held = (datetime.date.fromisoformat(first[:10]), to_date(last))
 
     windows = asked_windows(plan, held[1])
+    if plan.date_from and plan.date_to and not plan.years:  # the year was assumed
+        windows = [newest_held(window, held[1]) for window in windows]
     asked = bool(plan.date_from or plan.date_to or plan.years)
     if not asked:
         warnings.append(words["latest"].format(year=held[1].year))
@@ -96,6 +99,21 @@ def asked_windows(plan: QueryPlan, latest: datetime.date) -> list[Window]:
         for y in years
         if datetime.MINYEAR <= y <= datetime.MAXYEAR
     ]
+
+
+def newest_held(window: Window, latest: datetime.date) -> Window:
+    """A month said with no year means the newest one the data has reached."""
+    first, last = window
+    while first > latest:
+        first, last = year_before(first), year_before(last)
+    return first, last
+
+
+def year_before(day: datetime.date) -> datetime.date:
+    """The same day a year earlier. A month's end stays a month's end."""
+    ends = [calendar.monthrange(y, day.month)[1] for y in (day.year, day.year - 1)]
+    number = ends[1] if day.day == ends[0] else min(day.day, ends[1])
+    return day.replace(year=day.year - 1, day=number)
 
 
 def outside_data(windows: list[Window], held: Window) -> bool:

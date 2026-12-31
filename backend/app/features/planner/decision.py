@@ -29,7 +29,7 @@ from app.features.places.scan import (
 from app.features.planner import choices, filters, messages, words
 from app.features.planner.explain import devanagari_language
 from app.features.planner.messages import say
-from app.features.planner.prompt import HELD_STATE, HELD_YEARS, OCEAN_YEARS
+from app.features.planner.prompt import HELD_STATE, HELD_YEARS, ocean_years
 from app.features.planner.result import PlanResult, stop
 
 logger = logging.getLogger(__name__)
@@ -404,7 +404,7 @@ def _ocean(question: str, found: Found, answers: Answers) -> dict | None:
     if intent is None or (metric is None and intent != "float_map"):
         return None
     depth = _one_depth(question)
-    period = _ocean_period(question, OCEAN_YEARS[-1])
+    period = _ocean_period(question, ocean_years()[-1])
     first, last = period["date_from"], period["date_to"]
     one_month = first and last and (first.year, first.month) == (last.year, last.month)
     if intent == "timeseries" and depth and one_month:
@@ -544,7 +544,7 @@ def _ocean_changes(question: str, found: Found, previous: QueryPlan) -> dict | N
         changes |= _ocean_period(question, _last_year(previous))
     elif years := words.years(question):
         changes |= _same_months(previous, years) or _ocean_period(
-            question, OCEAN_YEARS[-1]
+            question, ocean_years()[-1]
         )
     metric = filters.sea_figure(question)
     if metric and previous.metric is None:
@@ -562,7 +562,7 @@ def _last_year(previous: QueryPlan) -> int:
     """ "And in July?" after June 2024 is July 2024."""
     if previous.date_to:
         return previous.date_to.year
-    return (previous.years or OCEAN_YEARS)[-1]
+    return (previous.years or ocean_years())[-1]
 
 
 def _same_months(previous: QueryPlan, years: list[int]) -> dict | None:

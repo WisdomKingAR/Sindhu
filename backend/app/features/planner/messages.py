@@ -39,9 +39,9 @@ PLACE_NOT_HELD: Texts = {
     "mr": "आमच्याकडे फक्त महाराष्ट्राची भूजल माहिती आहे.",
 }
 OCEAN_YEAR_NOT_HELD: Texts = {
-    "en": "We hold Arabian Sea profiles for {years} only.",
-    "hi": "हमारे पास अरब सागर के केवल {years} के प्रोफ़ाइल हैं।",
-    "mr": "आमच्याकडे अरबी समुद्राचे फक्त {years} चे प्रोफाइल आहेत.",
+    "en": "We hold Arabian Sea profiles from {years} up to the latest update only.",
+    "hi": "हमारे पास अरब सागर के प्रोफ़ाइल केवल {years} से पिछले अपडेट तक के हैं।",
+    "mr": "आमच्याकडे अरबी समुद्राचे प्रोफाइल {years} पासून शेवटच्या अपडेटपर्यंतच आहेत.",
 }
 YEAR_NOT_HELD: Texts = {
     "en": "We hold groundwater assessments for {years} only.",

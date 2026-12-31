@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///file:data/sindhu.db?mode=ro&uri=true"
     ingest_database_url: str = "sqlite:///data/sindhu.db"
     frontend_origin: str = "http://localhost:5173"
+    # Weekly refresh of sensor levels and Argo data while the app runs. It downloads
+    # from the internet and writes to the database, so it is off unless asked for.
+    auto_update: bool = False
 
     # Voice input (docs/14). Works only if requirements-voice.txt is installed and
     # the model is downloaded. "rnnt" is the model's other decoder, and is slower.
