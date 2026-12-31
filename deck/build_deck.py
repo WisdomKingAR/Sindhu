@@ -431,6 +431,13 @@ def difference(slide):
             run.font.bold = r == 0 or c == 0 or ours
             run.font.color.rgb = GREY if value in ("not stated", "not found") else CREAM
 
+    # Beside the title, which ends a little before the middle of the slide.
+    text(slide, 8.4, 1.45, 10.47, 0.9,
+         [[("USP: ", {"bold": True, "color": RED}),
+           ("no model writes a data figure. Plans are checked, code computes, every "
+            "data answer shows its source.", {})]],
+         size=18, anchor=MSO_ANCHOR.MIDDLE)
+
     cards = [
         ("01", "Numbers come from code",
          "The model returns a plan. Fixed, parameterised SQL fetches the rows and "
@@ -679,8 +686,8 @@ def results(slide):
     profile_chart(slide, panels[2] + 0.05, 3.85, width - 0.1, 5.3, points)
     text(slide, panels[2] + 0.2, 9.25, width - 0.4, 1.25,
          f"{points[0][1]:.2f} \u00b0C at {points[0][0]} dbar, {points[-1][1]:.2f} "
-         f"\u00b0C at {points[-1][0]} dbar. {n_profiles:,} profiles, {n_floats} floats, "
-         "all offshore.", size=13, color=GREY)
+         f"\u00b0C at {points[-1][0]} dbar (dbar \u2248 depth in metres). "
+         f"{n_profiles:,} profiles, {n_floats} floats, all offshore.", size=13, color=GREY)
 
     text(slide, 1.13, 10.78, 17.7, 0.25,
          "Charts drawn from the app's database: GSDA and CGWB reports [4]-[6], Argo [7].",
