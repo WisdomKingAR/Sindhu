@@ -212,3 +212,11 @@ def say(texts: Texts, language: Language, **values: str) -> str:
     for slot, value in values.items():
         sentence = sentence.replace("{" + slot + "}", value)
     return sentence
+
+COAST_READ = {
+    "en": "I read “near the sea” as the coastal districts. Mumbai has no taluka"
+    " assessment.",
+    "hi": "“समुद्र के पास” को मैंने तटीय ज़िले माना है। मुंबई का तालुका आकलन नहीं है।",
+    "mr": "“समुद्राजवळ” म्हणजे मी किनारपट्टीचे जिल्हे धरले आहेत. मुंबईचे तालुका"
+    " मूल्यांकन नाही.",
+}

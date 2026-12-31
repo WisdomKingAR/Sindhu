@@ -193,6 +193,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "आकलन वर्ष के अनुसार {metric}। {items}।",
         "मूल्यांकन वर्षानुसार {metric}. {items}.",
     ),
+    "in_chart": _t(
+        "Top {top} shown here. The chart has {shown}.",
+        "यहाँ पहले {top} हैं। चार्ट में {shown} हैं।",
+        "येथे पहिले {top} आहेत. आलेखात {shown} आहेत.",
+    ),
     "rank_high": _t(
         "In the {year} assessment, {units} in {scope} by {metric}, highest first:"
         " {items}.",

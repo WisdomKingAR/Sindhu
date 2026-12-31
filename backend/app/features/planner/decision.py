@@ -278,6 +278,8 @@ def _notes(question: str, found: Found, plan: QueryPlan) -> list[str]:
         several = len(filters.depths(question)) > 1
         return [say(messages.ONE_DEPTH, plan.language)] if several else []
     notes = [say(messages.NOT_READ, plan.language, name=n) for n in found.ignored]
+    if words.near_coast(question) and plan.places == _coast():
+        notes.append(say(messages.COAST_READ, plan.language))
     if plan.category and filters.share_limit(question) == plan.category:
         name = say_word(plan.category, plan.language)
         notes.append(say(messages.SHARE_READ, plan.language, name=name))
@@ -339,6 +341,8 @@ def _new_plan(
     if metric is None and intent in WITH_METRIC:
         return None
     places = _as_talukas(found, intent)
+    if not places and intent in STATE_WIDE and words.near_coast(question):
+        places = _coast()
     if not places and intent in STATE_WIDE:
         places = [Place(level="state", name=HELD_STATE, state=HELD_STATE)]
     group = _group_by(question, places, intent, answers["group_by"])
@@ -355,6 +359,10 @@ def _new_plan(
         "limit": limit or words.DEFAULT_LIMIT,
         "lowest_first": lists and bool(filters.lowest_first(question, metric)),
     }
+
+
+def _coast() -> list[Place]:
+    return [Place(level="district", name=n, state=HELD_STATE) for n in words.COASTAL]
 
 
 def _intent(

@@ -16,6 +16,19 @@ from app.features.planner import filters
 DEFAULT_LIMIT = 20
 MAX_LIMIT = 100
 
+# The districts on the sea, for "talukas near the Arabian Sea". Mumbai is left out:
+# it has no taluka assessment.
+COASTAL = ("Palghar", "Thane", "Raigad", "Ratnagiri", "Sindhudurg")
+_COAST = re.compile(
+    r"\b(?:coast(?:al)?|konkan|sea\s?shore|arabian\s+sea)\b|\b(?:near|by)\s+(?:the\s+)?sea\b|"
+    r"तटीय|समुद्र|किनार|कोकण|कोंकण",
+    re.IGNORECASE,
+)
+
+
+def near_coast(question: str) -> bool:
+    return bool(_COAST.search(question))
+
 YEAR = re.compile(r"(?<!\d)(\d{4})(?:\s*[-–/]\s*(\d{2})(?!\d))?(?!\d)")
 # "2023 to 2025", "2023 से 2025", "2023 ते 2025", "2023-2025"
 RANGE = re.compile(

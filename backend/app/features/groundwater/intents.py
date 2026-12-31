@@ -67,6 +67,7 @@ def value(ctx: Context) -> Result:
 
 
 ENDS = 5  # districts listed at each end
+LONG_LIST = 10  # a longer ranking is left to the chart, after the first ENDS
 LAKH = 100_000
 
 
@@ -287,7 +288,12 @@ def rank(ctx: Context) -> Result:
     shown = _cut(ctx, _ordered(ctx, ranked, ctx.metric))
     ctx.note_kinds(shown)
     figures = [value_of(i, ctx.metric) for i in shown]
-    listed = ", ".join(f"{i.name} ({ctx.show(v)})" for i, v in zip(shown, figures))
+    brief = len(shown) > LONG_LIST
+    listed = [f"{i.name} ({ctx.show(v)})" for i, v in zip(shown, figures)]
+    if brief:
+        listed = "".join(f"\n{n}. {line}" for n, line in enumerate(listed[:ENDS], 1))
+    else:
+        listed = ", ".join(listed)
     text = ctx.say(
         "rank_low" if ctx.plan.lowest_first else "rank_high",
         year=ctx.year,
@@ -296,6 +302,9 @@ def rank(ctx: Context) -> Result:
         metric=ctx.say(ctx.metric),
         items=listed,
     )
+    if brief:
+        text = text.removesuffix("।").removesuffix(".")
+        text += "\n" + ctx.say("in_chart", top=ENDS, shown=len(shown))
     drawn = chart(
         "hbar",
         [i.name for i in shown],
