@@ -478,11 +478,13 @@ def problem(slide):
          ["A district planner (a target user, not a confirmed customer):",
           [("\u201cWhich talukas in Jalgaon district are over-exploited?\u201d",
             {"bold": True})],
-          "Answers come in English, Hindi or Marathi."]),
+          "Answers come in English, Hindi or Marathi. Gujarati, Kannada, Konkani "
+          "and Malayalam: beta, some answers only."]),
         ("Sindhu answers", RED,
          ["1  Ask in plain words; get a plain answer and a chart.",
           "2  The same box answers sea temperature and salinity.",
-          "3  Code fills every number and shows the source."]),
+          "3  Code fills every number and shows the source.",
+          "4  One question instead of searching long report PDFs."]),
     ]
     for i, (title, edge, body) in enumerate(cards):
         y = 2.75 + i * 2.33
@@ -644,8 +646,7 @@ def results(slide):
         chip(slide, 4.6, y, 1.48, ours, size=14, h=0.42, dashed=True, color=CREAM)
     text(slide, 1.38, 7.45, 4.75, 3.1,
          [[("Ours: ", {"bold": True, "color": RED}),
-           ("Qwen3-0.6B trained by us. A second training round took a 45 question "
-            "check from 23 to 36.", {})],
+           ("Qwen3-0.6B trained by us.", {})],
           "Refusals: hosted answered none it should refuse; ours answered 5 of 48.",
           "27 of the hosted model\u2019s 38 misses still show the same words and figures.",
           "Plans are scored, not the figures. * Not yet checked by a speaker."],
@@ -705,12 +706,12 @@ def feasibility(slide):
           "Tested estimates: sea and water depth.",
           "Planner is hosted; ours is still behind."]),
         ("Limits and risks", RED,
-         ["Assessments are yearly. No village water levels.",
-          "Estimates miss by 0.26 C (sea), 1.04 m (water).",
-          "Sensor readings are the latest published, not instant.",
-          "Maharashtra only so far.",
+         ["Assessments are yearly. Maharashtra only.",
+          "No village levels; sensor readings are not live.",
+          "In past tests, estimates missed by 0.26 \u00b0C (sea) and 1.04 m (water).",
+          "No INGRES integration. We read report PDFs.",
           "No link shown between ocean and groundwater.",
-          "Free tier: Google may use question text to improve its products."]),
+          "Free tier: Google may use question text."]),
         ("Next steps", BROWN,
          ["Check Hindi and Marathi with speakers.",
           "Check answer values against the sources.",
